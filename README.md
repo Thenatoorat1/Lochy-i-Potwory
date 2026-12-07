@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.10.1** – muzyka na ekranie startowym rusza od razu (albo przy pierwszym dotknięciu, jeśli przeglądarka blokuje dźwięk), ikona głośnika do wyciszania
 - **0.10.0** – ekran startowy: animowane tło lochu z logo (otwierający się wirujący portal, ogień w paleniskach, iskry, mgła, świecące runy), „Naciśnij dowolny klawisz”, menu Zacznij grę / Opcje (głośność muzyki i efektów) / Podziękowania, ozdobne ramki 9-slice
 - **0.9.0** – dźwięk: efekty dla walki, czarów, mikstur, złota, skrzyń, sklepów, kowala, wróżki, bramy i portali; 3 generatywne melodie folk-fantasy (obóz, lochy, walka z bossem); przycisk dźwięku i klawisz M
 - **0.8.0** – nowa brama lochów w obozie: otwiera się, gdy podchodzisz (iskra → wir), i gaśnie, gdy odchodzisz; nowe animowane portale w lochach (kamienny łuk, wir, błyski; po zabiciu bossa portal pojawia się z animacją)
