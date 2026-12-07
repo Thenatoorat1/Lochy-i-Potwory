@@ -1,1 +1,30 @@
-# Lochy-i-Potwory
+# Lochy i Potwory
+
+Przeglądarkowe action RPG w stylu pixel art: obóz, trzy klasy, stałe lochy z bossami i losowe lochy bez końca.
+
+Zagraj: https://thenatoorat1.github.io/Lochy-i-Potwory/
+
+## Sterowanie
+
+- WASD / strzałki: ruch
+- LPM lub spacja: atak
+- PPM lub F: umiejętność klasy
+- E: interakcja (NPC, brama, schody, skrzynie, portal)
+- Q / R: mikstura życia / many
+- Esc: zamknij okno
+
+Na telefonie pojawia się joystick i przyciski.
+
+## Zawartość
+
+- Klasy: Wojownik (Wir ostrzy), Mag (Lodowa nowa), Łucznik (Salwa)
+- Obóz: Kowal (ulepszenia broni i pancerza), Handlarz (mikstury), Mistrz Gildii (zmiana klasy)
+- Stałe lochy: Pajęcze Gniazdo, Krypta Kości, Ognista Otchłań, każdy z bossem
+- Losowe Lochy: nowy układ przy każdym wejściu, rosnąca trudność, elitarne potwory
+- Postęp zapisuje się w przeglądarce (localStorage)
+
+## Wersje
+
+Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
+
+- **0.1.0** – pierwszy grywalny prototyp
