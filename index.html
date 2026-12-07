@@ -67,6 +67,27 @@ h2{font:clamp(13px,2.4vw,17px)/1.3 "Press Start 2P",monospace;margin:0;color:#ff
 #tui .tpanel{margin-bottom:0}
 @media (max-height:520px) and (orientation:landscape){#tmenu{flex-direction:row;flex-wrap:wrap;justify-content:center}.tbtn{min-width:0}}
 #title:not([hidden])~#touch,#title:not([hidden])~#zb,#title:not([hidden])~#sb{display:none!important}
+
+.ctabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 -2px;position:relative;z-index:1}
+.ctab{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 6px;background:rgba(14,10,20,.75);border:2px solid #3e3150;border-bottom:none;color:#a99bbd;font:700 clamp(12px,1.6vw,16px)/1.1 Cinzel,Georgia,serif;letter-spacing:.04em;cursor:pointer;border-radius:8px 8px 0 0;transition:color .15s,background .15s}
+.ctab img{width:36px;height:43px;image-rendering:pixelated;filter:grayscale(.7) brightness(.75);transition:filter .15s,transform .15s}
+.ctab:hover{color:#e6d8bd}.ctab:hover img{filter:none}
+.ctab[aria-selected=true]{background:#2a1f33;color:#f1c76a;border-color:#8a6a9e;box-shadow:0 -4px 14px rgba(150,90,220,.25)}
+.ctab[aria-selected=true] img{filter:none;transform:scale(1.12)}
+.ctab:focus-visible{outline:2px solid #f1c76a;outline-offset:-4px}
+.cpanel{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px;background:#2a1f33;border:2px solid #8a6a9e;padding:16px;border-radius:0 0 8px 8px}
+.cstage{display:grid;place-items:center;background:radial-gradient(circle at 50% 70%,rgba(170,110,255,.28),rgba(10,8,16,.9) 70%);border:2px solid #3e3150;border-radius:6px;min-height:230px}
+.cstage canvas{image-rendering:pixelated;width:220px;height:auto;max-width:100%}
+.cinfo h2{font:900 clamp(20px,2.6vw,28px)/1 Cinzel,Georgia,serif;color:#f1c76a;margin:0 0 10px;text-shadow:0 2px 0 #000}
+.bars{display:grid;gap:6px;margin:0 0 12px}
+.bar{display:grid;grid-template-columns:78px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:12px;color:#cdbfdc}
+.bar i{display:block;height:9px;background:#140f1a;border:1px solid #3e3150;border-radius:5px;overflow:hidden}
+.bar i b{display:block;height:100%;border-radius:4px}
+.bar span:last-child{text-align:right;color:#fff}
+.cinfo p{margin:0 0 10px;color:#d9cce6;font:15px/1.45 Georgia,serif}
+.cinfo .sk{font-size:13px;color:#a99bbd}.cinfo .sk b{color:#f1c76a;font-weight:700}
+#cpick{margin-top:4px;min-width:0;width:100%}
+@media(max-width:640px){.cpanel{grid-template-columns:1fr;padding:12px}.cstage{min-height:150px}.cstage canvas{width:128px}.ctab{flex-direction:column;gap:4px;font-size:11px}.ctab img{width:30px;height:36px}}
 #menu.tm{background:rgba(4,5,10,.55)}
 #menu.tm .box{background:none;box-shadow:none;border-width:40px;border-image:var(--nine) 136 fill / 40px stretch}
 #menu.tm h1{font:900 clamp(22px,4vw,34px)/1.1 Cinzel,Georgia,serif;color:#f1c76a;text-shadow:0 2px 0 #000,0 0 18px rgba(255,170,60,.35)}
@@ -124,9 +145,10 @@ h2{font:clamp(13px,2.4vw,17px)/1.3 "Press Start 2P",monospace;margin:0;color:#ff
     <h1>Lochy i Potwory</h1>
     <p class="tag">Wybierz bohatera, zbierz zapasy w obozie i zejdź w ciemność.</p>
     <div id="cont"></div>
-    <div class="classes" id="classes"></div>
+    <div class="ctabs" id="classes" role="tablist" aria-label="Klasa bohatera"></div>
+    <div class="cpanel" id="cpanel" role="tabpanel"></div>
     <p class="keys" id="ver" style="margin:0 0 12px"></p>
-    <button class="btn alt" id="mback" style="margin:0 0 12px">Wróć do menu</button>
+    <button class="tbtn nine" id="mback" style="margin:0 0 12px;min-width:0">Wróć do menu</button>
     <p class="keys">WASD / strzałki: ruch · LPM lub spacja: atak · PPM lub F: umiejętność · E: interakcja · Q / R: mikstury · Esc: zamknij okno</p>
   </div>
 </div>
@@ -148,7 +170,7 @@ h2{font:clamp(13px,2.4vw,17px)/1.3 "Press Start 2P",monospace;margin:0;color:#ff
 <script src="assets.js"></script>
 <script>
 {
-const VERSION='0.10.1',CS=1.8,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.11.0',CS=1.8,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight;SC=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));VW=Math.ceil(w/SC);VH=Math.ceil(h/SC);cv.width=VW;cv.height=VH;cv.style.width=VW*SC+'px';cv.style.height=VH*SC+'px';lc.width=VW;lc.height=VH;HW=VW/Z;HH=VH/Z;UZ=SC>=2?1:2;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -595,14 +617,22 @@ function titleDraw(now){const cv2=$('tcv'),dpr=Math.min(2,devicePixelRatio||1),W
  if(I.t_title&&I.t_title.complete){const A=ASSETS.t_title,k=cl((T-1.5)/.8),e=ease(k),dy=(1-e)*-60;g.globalAlpha=k;g.drawImage(I.t_title,A.x,A.y+dy);
   if(k>=1){g.globalCompositeOperation='lighter';g.globalAlpha=.10+.08*Math.sin(T*2);g.drawImage(I.t_title,A.x,A.y);g.globalCompositeOperation='source-over'}}
  g.globalAlpha=1;
- $('tui').style.opacity=cl((T-2.2)/.6);if(((T*4)|0)!==TS.lu){TS.lu=(T*4)|0;sndUI()}}
+ $('tui').style.opacity=cl((T-2.2)/.6);drawPrev(T);if(((T*4)|0)!==TS.lu){TS.lu=(T*4)|0;sndUI()}}
 
 function showMenu(){$('menu').classList.add('tm');$('title').hidden=false;$('menu').hidden=false;$('zb').hidden=true;$('sb').hidden=true;state='menu';$('ver').textContent='Wersja '+VERSION;
  $('cont').innerHTML=save?`<button class="btn" id="bcont">Kontynuuj: ${CLS[save.cls].name}, poziom ${save.lvl}</button><span class="tag" style="margin:0">albo zacznij od nowa:</span>`:'';
  if(save)$('bcont').onclick=()=>{P=newPlayer(0,0);enterCamp()};
- $('classes').innerHTML=Object.keys(CLS).map(k=>{const c=CLS[k];return`<button class="card" data-c="${k}"><canvas data-s="${k}"></canvas><b>${c.name}</b><span class="st"><i>Zdrowie ${c.hp}</i><i class="m">Mana ${c.mp}</i><i class="d">Atak ${c.dmg}</i></span><small>${c.desc}</small></button>`}).join('');
- document.querySelectorAll('#classes canvas').forEach(c=>{const im=PORT[c.dataset.s]||SPR[c.dataset.s][0];c.width=im.width+16;c.height=im.height+8;const g=c.getContext('2d');g.drawImage(im,8,4)});
- document.querySelectorAll('#classes .card').forEach(b=>b.onclick=()=>{save=DEF(b.dataset.c);P=newPlayer(0,0);persist();enterCamp()})}
+ const ks=Object.keys(CLS);if(!ks.includes(TS.sel))TS.sel=save?save.cls:'warrior';
+ $('classes').innerHTML=ks.map(k=>`<button class="ctab" role="tab" data-c="${k}" aria-selected="${k===TS.sel}" tabindex="${k===TS.sel?0:-1}"><img src="${HERO[k].g}" alt=""><span>${CLS[k].name}</span></button>`).join('');
+ document.querySelectorAll('.ctab').forEach(b=>{b.onclick=()=>selClass(b.dataset.c,true);b.onkeydown=e=>{const i=ks.indexOf(TS.sel);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();selClass(ks[(i+(e.key==='ArrowRight'?1:ks.length-1))%ks.length],true)}}});
+ selClass(TS.sel,false)}
+function selClass(k,focus){TS.sel=k;const c=CLS[k],MX={hp:150,mp:120,dmg:17,spd:70};
+ document.querySelectorAll('.ctab').forEach(b=>{const on=b.dataset.c===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;if(on&&focus)b.focus({preventScroll:true})});
+ const bar=(n,v,m,col)=>`<div class="bar"><span>${n}</span><i><b style="width:${Math.round(v/m*100)}%;background:${col}"></b></i><span>${v}</span></div>`;
+ $('cpanel').innerHTML=`<div class="cstage"><canvas id="cprev" width="48" height="36"></canvas></div><div class="cinfo"><h2>${c.name}</h2><div class="bars">${bar('Zdrowie',c.hp,MX.hp,'linear-gradient(90deg,#a3241f,#ff5a4a)')}${bar('Mana',c.mp,MX.mp,'linear-gradient(90deg,#1f4ea3,#5aa9ff)')}${bar('Atak',c.dmg,MX.dmg,'linear-gradient(90deg,#a37a1f,#f5c542)')}${bar('Szybkość',c.spd,MX.spd,'linear-gradient(90deg,#2a8a4a,#7be08a)')}</div><p>${c.desc}</p><p class="sk">Broń: <b>${c.wpn}</b> · Umiejętność: <b>${c.sk}</b> (${c.skc} many)</p><button class="tbtn nine" id="cpick">Wybierz: ${c.name}</button></div>`;
+ $('cpick').onclick=()=>{sfx('lvl');save=DEF(k);P=newPlayer(0,0);persist();enterCamp()};if(focus)sfx('ui')}
+function drawPrev(T){const cv=$('cprev');if(!cv||$('menu').hidden)return;const fs=SPR[TS.sel];if(!fs)return;const f0=fs[0];if(cv.width!==f0.width){cv.width=f0.width;cv.height=f0.height}
+ const g=cv.getContext('2d'),cyc=T%4,na=fs.length>4,i=cyc<2.6||!na?((T*7)|0)%4:4+Math.min(3,((cyc-2.6)*7)|0);g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=false;g.drawImage(fs[i]||f0,0,0)}
 
 /* ---------- input ---------- */
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&state==='play')e.preventDefault();if(!K[k])press(k);K[k]=1});
