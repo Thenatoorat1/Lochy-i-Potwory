@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.7.1** – postacie, potwory i NPC większe względem otoczenia (+50% względem pierwotnego rozmiaru)
 - **0.7.0** – zoom na 3 poziomy (Daleko / Normalnie / Blisko): przycisk z lupą, klawisze + i -, kółko myszy; wybór zapamiętywany
 - **0.6.3** – postacie, potwory i NPC powiększone do +20% (względem pierwotnego rozmiaru)
 - **0.6.2** – postacie, potwory i NPC powiększone o 5%
