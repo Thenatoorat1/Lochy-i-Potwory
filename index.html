@@ -47,12 +47,19 @@ h2{font:clamp(13px,2.4vw,17px)/1.3 "Press Start 2P",monospace;margin:0;color:#ff
 #touch{position:fixed;inset:auto 0 0 0;height:0}
 #joy{position:fixed;left:max(18px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:rgba(20,24,33,.55);border:3px solid rgba(93,101,121,.8);touch-action:none}
 #knob{position:absolute;left:41px;top:41px;width:44px;height:44px;border-radius:50%;background:#5d6579;border:3px solid #a2aabd}
-#btns{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,64px);gap:10px}
-#btns button{width:64px;height:64px;border-radius:50%;font:10px "Press Start 2P",monospace;color:#fff;border:3px solid #07080c;touch-action:none;background:#3a3f4d;box-shadow:inset 0 0 0 2px #6a7286}
-#bA{background:#8a2420!important;box-shadow:inset 0 0 0 2px #e0503f!important}
-#bM,#bH{width:52px!important;height:52px!important;justify-self:center;background:#5a3c8a!important;box-shadow:inset 0 0 0 2px #b48aff!important}
-#bS{background:#2f4f8a!important;box-shadow:inset 0 0 0 2px #6a9ae8!important}
+#btns{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:214px;height:164px}
+#btns button{position:absolute;border-radius:50%;font:10px "Press Start 2P",monospace;color:#fff;border:3px solid #07080c;touch-action:none;background:#3a3f4d;box-shadow:inset 0 0 0 2px #6a7286;padding:0}
+#bA{right:0;bottom:0;width:78px;height:78px;background:#8a2420!important;box-shadow:inset 0 0 0 2px #e0503f!important}
+#bS{right:86px;bottom:0;width:62px;height:62px;background:#2f4f8a!important;box-shadow:inset 0 0 0 2px #6a9ae8!important}
+#bE{right:92px;bottom:70px;width:52px;height:52px}
+#bM,#bH{width:48px;height:48px;right:158px;background:#5a3c8a!important;box-shadow:inset 0 0 0 2px #b48aff!important}
+#bM{bottom:0}#bH{bottom:56px}
 #bE.on{background:#a07a10;box-shadow:inset 0 0 0 2px #ffd257}
+.pot{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;width:42px;height:54px;bottom:86px}
+.pot svg{width:100%;height:100%;shape-rendering:crispEdges;filter:drop-shadow(0 2px 0 #07080c)}
+#bHP{right:44px}#bMP{right:0}
+.cnt{position:absolute;right:-4px;bottom:-4px;min-width:20px;height:20px;padding:0 3px;border-radius:10px;background:#07080c;border:2px solid #ffd257;color:#fff;font:9px/16px "Press Start 2P",monospace;text-align:center}
+.pot.empty svg{opacity:.4}
 </style>
 
 <canvas id="game" aria-label="Plansza gry Lochy i Potwory"></canvas>
@@ -77,13 +84,13 @@ h2{font:clamp(13px,2.4vw,17px)/1.3 "Press Start 2P",monospace;margin:0;color:#ff
 
 <div id="touch" hidden>
   <div id="joy"><div id="knob"></div></div>
-  <div id="btns"><button id="bE">E</button><button id="bP">Mik</button><button id="bS">Moc</button><button id="bA">Atak</button><button id="bM">Czar</button><button id="bH">Dom</button></div>
+  <div id="btns"><button id="bE">E</button><button id="bHP" class="pot" aria-label="Mikstura życia"><svg viewBox="0 0 16 20" aria-hidden="true"><rect x="6" y="0" width="4" height="2" fill="#8a5a2b"/><rect x="5" y="2" width="6" height="3" fill="#07080c"/><rect x="6" y="2" width="4" height="3" fill="#cfe0ee"/><rect x="2" y="5" width="12" height="14" fill="#07080c"/><rect x="1" y="7" width="14" height="10" fill="#07080c"/><rect x="3" y="6" width="10" height="12" fill="#cfe0ee"/><rect x="2" y="8" width="12" height="8" fill="#cfe0ee"/><rect x="3" y="9" width="10" height="8" fill="#e0353a"/><rect x="2" y="10" width="12" height="5" fill="#e0353a"/><rect x="4" y="10" width="2" height="4" fill="#ff9a9a"/></svg><span class="cnt" id="cHP">0</span></button><button id="bMP" class="pot" aria-label="Mikstura many"><svg viewBox="0 0 16 20" aria-hidden="true"><rect x="6" y="0" width="4" height="2" fill="#8a5a2b"/><rect x="5" y="2" width="6" height="3" fill="#07080c"/><rect x="6" y="2" width="4" height="3" fill="#cfe0ee"/><rect x="2" y="5" width="12" height="14" fill="#07080c"/><rect x="1" y="7" width="14" height="10" fill="#07080c"/><rect x="3" y="6" width="10" height="12" fill="#cfe0ee"/><rect x="2" y="8" width="12" height="8" fill="#cfe0ee"/><rect x="3" y="9" width="10" height="8" fill="#2f7be8"/><rect x="2" y="10" width="12" height="5" fill="#2f7be8"/><rect x="4" y="10" width="2" height="4" fill="#9ac8ff"/></svg><span class="cnt" id="cMP">0</span></button><button id="bS">Moc</button><button id="bA">Atak</button><button id="bM">Czar<span class="cnt" id="cM">0</span></button><button id="bH">Dom<span class="cnt" id="cH">0</span></button></div>
 </div>
 
 <script src="assets.js"></script>
 <script>
 {
-const VERSION='0.6.0',T=16,$=id=>document.getElementById(id);
+const VERSION='0.6.1',T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const Z=2;let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight;SC=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));VW=Math.ceil(w/SC);VH=Math.ceil(h/SC);cv.width=VW;cv.height=VH;cv.style.width=VW*SC+'px';cv.style.height=VH*SC+'px';lc.width=VW;lc.height=VH;HW=VW/Z;HH=VH/Z;UZ=SC>=2?1:2;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -402,7 +409,8 @@ addEventListener('touchstart',enableTouch,{passive:true});
  const end=e=>{if(e.pointerId!==id)return;id=null;joy.active=false;joy.x=joy.y=0;kn.style.transform=''};j.addEventListener('pointerup',end);j.addEventListener('pointercancel',end)}
 $('bA').addEventListener('pointerdown',e=>{e.preventDefault();atkHeld=true});['pointerup','pointercancel','pointerleave'].forEach(t=>$('bA').addEventListener(t,()=>atkHeld=false));
 $('bS').addEventListener('pointerdown',e=>{e.preventDefault();skill()});
-$('bP').addEventListener('pointerdown',e=>{e.preventDefault();const s=stats();usePot(P&&P.hp<s.mhp?'hp':'mp')});
+$('bHP').addEventListener('pointerdown',e=>{e.preventDefault();usePot('hp')});$('bMP').addEventListener('pointerdown',e=>{e.preventDefault();usePot('mp')});
+const TC={};function touchCounts(){if(!touchMode||!save)return;const v={cHP:save.pots.hp,cMP:save.pots.mp,cM:save.scr?save.scr.meteor:0,cH:save.scr?save.scr.home:0};for(const k in v){if(TC[k]!==v[k]){TC[k]=v[k];$(k).textContent=v[k];$(k).parentNode.classList.toggle('empty',!v[k])}}}
 $('bM').addEventListener('pointerdown',e=>{e.preventDefault();useScroll('meteor')});$('bH').addEventListener('pointerdown',e=>{e.preventDefault();useScroll('home')});
 $('bE').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play'&&!paused)interact()});
 
@@ -538,7 +546,7 @@ function hud(){const VW=UW,VH=UH,s=stats(),c=CLS[save.cls],narrow=VW<330;
  if(!touchMode){const n=6,sx=Math.round(VW/2-(n*26+6)/2);const pre=VH-50;slot(sx,pre,save.cls,clamp(P.atkCd/s.cd,0,1),'LPM');slot(sx+26,pre,'skill',clamp(P.skCd/c.skcd,0,1),'PPM/F');slot(sx+52,pre,'hp',0,'Q',save.pots.hp);slot(sx+78,pre,'mp',0,'R',save.pots.mp);if(save.scr){slot(sx+110,pre,'meteor',0,'1',save.scr.meteor);slot(sx+136,pre,'home',0,'2',save.scr.home)}}
  txt(narrow?'Poz. '+save.lvl:c.name+' · Poz. '+save.lvl,6,tl,'#e8ebf2');bar(6,tl+12,narrow?60:96,3,save.xp/xpNeed(save.lvl),'#9b6bff','#c9a8ff');
  R(7,tl+20,6,6,'#f5c542');R(8,tl+21,2,2,'#fff6c0');R(7,tl+25,6,1,'#a07a10');txt(''+save.gold,17,tl+19,'#f5c542');
- if(touchMode)txt('Mikstury '+save.pots.hp+'/'+save.pots.mp,6,tl+31,'#ff9a8a','left',6);
+ if(touchMode)touchCounts();
  else txt(map.name||'Obóz',6,tl+32,'#a3abbd','left',8);
  {let by=tl+(touchMode?41:44);const BN={str:['Siła','#ff8a6a'],spd:['Zwinność','#8ae0a0'],def:['Tarcza','#9ad0ff']};if(blessed){txt('Błogosławieństwo',6,by,'#f0c8ff','left',6);by+=9}for(const b in BUF)if(BUF[b]>0){txt(BN[b][0]+' '+Math.ceil(BUF[b])+'s',6,by,BN[b][1],'left',6);by+=9}}
  if(map.kind!=='camp'&&mm){const mx=VW-map.w-8,my=tl;R(mx-2,my-2,map.w+4,map.h+4,'#07080c');R(mx-1,my-1,map.w+2,map.h+2,'#4b5265');R(mx,my,map.w,map.h,'#0b0d14');ctx.drawImage(mm,mx,my);
