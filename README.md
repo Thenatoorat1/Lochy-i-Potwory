@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.7.3** – poprawione proporcje: bohaterowie i NPC 1,8×, potwory 1,5×, bossowie 1,2×, drzewa w obozie większe
 - **0.7.2** – naprawiony zoom: postacie, potwory, NPC i przedmioty skalują się razem z otoczeniem; rozmiar postaci wrócił do +20%
 - **0.7.1** – postacie, potwory i NPC większe względem otoczenia (+50% względem pierwotnego rozmiaru)
 - **0.7.0** – zoom na 3 poziomy (Daleko / Normalnie / Blisko): przycisk z lupą, klawisze + i -, kółko myszy; wybór zapamiętywany
