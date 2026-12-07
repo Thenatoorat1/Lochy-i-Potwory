@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.12.1** – naprawione celowanie na telefonie: dotknięcia ekranu nie udają już myszy (postać nie obraca się i nie strzela w zapamiętany punkt, niezależnie od zoomu); automatyczne celowanie tylko we wrogów przed postacią, inaczej strzał w kierunku ruchu
 - **0.12.0** – ostrzejsza grafika w grze: rysowanie w pełnej rozdzielczości ekranu (na telefonie 2×), postacie skalowane o całkowitą wielokrotność (równe piksele, bez poszarpanych krawędzi), oświetlenie liczone w połowie rozdzielczości dla płynności
 - **0.11.0** – wybór bohatera na zakładkach (awatar + nazwa klasy), animowany podgląd postaci, paski statystyk, broń i umiejętność
 - **0.10.1** – muzyka na ekranie startowym rusza od razu (albo przy pierwszym dotknięciu, jeśli przeglądarka blokuje dźwięk), ikona głośnika do wyciszania
