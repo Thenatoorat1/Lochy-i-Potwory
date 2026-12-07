@@ -27,4 +27,5 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.2.0** – nowe postacie graczy (Wojownik, Mag, Łucznik) wycięte z grafik z Gemini, animacja chodu i wypadu przy ataku, duże portrety w menu
 - **0.1.0** – pierwszy grywalny prototyp
