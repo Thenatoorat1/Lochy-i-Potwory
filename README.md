@@ -11,7 +11,7 @@ Zagraj: https://thenatoorat1.github.io/Lochy-i-Potwory/
 - PPM lub F: umiejętność klasy
 - E: interakcja (NPC, brama, schody, skrzynie, portal)
 - Q / R: mikstura życia / many
-- + / - lub kółko myszy: zoom (3 poziomy); 1 / 2: zwój ognistego deszczu / zwój powrotu
+- + / - lub kółko myszy: zoom (3 poziomy); M: dźwięk (wszystko / bez muzyki / cisza); 1 / 2: zwój ognistego deszczu / zwój powrotu
 - Esc: zamknij okno
 
 Na telefonie pojawia się joystick i przyciski.
@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.9.0** – dźwięk: efekty dla walki, czarów, mikstur, złota, skrzyń, sklepów, kowala, wróżki, bramy i portali; 3 generatywne melodie folk-fantasy (obóz, lochy, walka z bossem); przycisk dźwięku i klawisz M
 - **0.8.0** – nowa brama lochów w obozie: otwiera się, gdy podchodzisz (iskra → wir), i gaśnie, gdy odchodzisz; nowe animowane portale w lochach (kamienny łuk, wir, błyski; po zabiciu bossa portal pojawia się z animacją)
 - **0.7.3** – poprawione proporcje: bohaterowie i NPC 1,8×, potwory 1,5×, bossowie 1,2×, drzewa w obozie większe
 - **0.7.2** – naprawiony zoom: postacie, potwory, NPC i przedmioty skalują się razem z otoczeniem; rozmiar postaci wrócił do +20%
