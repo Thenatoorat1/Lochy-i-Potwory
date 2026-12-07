@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.13.1** – dwukrotne kliknięcie (lub stuknięcie) zakładki bohatera od razu go wybiera
 - **0.13.0** – drogowskaz przy ognisku w obozie: migocząca latarnia, a gdy podejdziesz, przy deskach pojawiają się podpisy (Brama Lochów, Kowal, Handlarz, Mistrz Gildii, Wróżka)
 - **0.12.1** – naprawione celowanie na telefonie: dotknięcia ekranu nie udają już myszy (postać nie obraca się i nie strzela w zapamiętany punkt, niezależnie od zoomu); automatyczne celowanie tylko we wrogów przed postacią, inaczej strzał w kierunku ruchu
 - **0.12.0** – ostrzejsza grafika w grze: rysowanie w pełnej rozdzielczości ekranu (na telefonie 2×), postacie skalowane o całkowitą wielokrotność (równe piksele, bez poszarpanych krawędzi), oświetlenie liczone w połowie rozdzielczości dla płynności
