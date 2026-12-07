@@ -11,7 +11,7 @@ Zagraj: https://thenatoorat1.github.io/Lochy-i-Potwory/
 - PPM lub F: umiejętność klasy
 - E: interakcja (NPC, brama, schody, skrzynie, portal)
 - Q / R: mikstura życia / many
-- + / - lub kółko myszy: zoom (3 poziomy); M: dźwięk (wszystko / bez muzyki / cisza); 1 / 2: zwój ognistego deszczu / zwój powrotu
+- + / - lub kółko myszy: zoom (3 poziomy); M: dźwięk (wszystko / bez muzyki / cisza); I: ekwipunek; 1 / 2: zwój ognistego deszczu / zwój powrotu
 - Esc: zamknij okno
 
 Na telefonie pojawia się joystick i przyciski.
@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.14.0** – prawdziwe efekty dźwiękowe i 3 podkłady muzyczne wygenerowane w Magnific (folder `audio/`); ekwipunek: T-poza z 13 miejscami (broń, głowa, tułów, ręce, nogi, stopy, 2 pierścienie, amulet, kolczyki, 3 pojemniki), plecak 12 miejsc + pojemniki (+4 / +8 / +12), 95 przedmiotów w 4 rzadkościach, łup z potworów, elit, bossów i skrzyń, skup i pojemniki u Handlarza, klawisz I
 - **0.13.2** – drogowskaz przeniesiony na lewą górną stronę skrzyżowania, żeby deski lepiej wskazywały kierunki
 - **0.13.1** – dwukrotne kliknięcie (lub stuknięcie) zakładki bohatera od razu go wybiera
 - **0.13.0** – drogowskaz przy ognisku w obozie: migocząca latarnia, a gdy podejdziesz, przy deskach pojawiają się podpisy (Brama Lochów, Kowal, Handlarz, Mistrz Gildii, Wróżka)
