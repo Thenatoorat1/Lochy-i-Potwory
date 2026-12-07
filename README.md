@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.6.3** – postacie, potwory i NPC powiększone do +20% (względem pierwotnego rozmiaru)
 - **0.6.2** – postacie, potwory i NPC powiększone o 5%
 - **0.6.1** – na telefonie osobne przyciski mikstur życia i many w kształcie butelek z liczbą sztuk, liczniki na zwojach
 - **0.6.0** – Wróżka w obozie: błogosławieństwo (darmowe, raz na wyprawę), dopalacze na 2 minuty (siła, zwinność, tarcza) i zwoje: ognisty deszcz (klawisz 1) i powrót do obozu (klawisz 2)
