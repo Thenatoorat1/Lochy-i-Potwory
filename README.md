@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.14.4** – w lochach kamera zawsze trzyma gracza na środku ekranu, na każdym poziomie zoomu
 - **0.14.3** – na komputerze też ikona plecaka (nad miksturami na dolnym pasku) otwiera ekwipunek
 - **0.14.2** – na telefonie przycisk ekwipunku w kształcie skórzanego plecaka nad miksturami
 - **0.14.1** – grafiki 95 przedmiotów z Gemini (ikony w plecaku, na postaci, w sklepie i na ziemi) oraz T-pozy wojownika, maga i łucznika w oknie ekwipunku
