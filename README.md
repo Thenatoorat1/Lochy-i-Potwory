@@ -11,6 +11,7 @@ Zagraj: https://thenatoorat1.github.io/Lochy-i-Potwory/
 - PPM lub F: umiejętność klasy
 - E: interakcja (NPC, brama, schody, skrzynie, portal)
 - Q / R: mikstura życia / many
+- 1 / 2: zwój ognistego deszczu / zwój powrotu
 - Esc: zamknij okno
 
 Na telefonie pojawia się joystick i przyciski.
@@ -27,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.6.0** – Wróżka w obozie: błogosławieństwo (darmowe, raz na wyprawę), dopalacze na 2 minuty (siła, zwinność, tarcza) i zwoje: ognisty deszcz (klawisz 1) i powrót do obozu (klawisz 2)
 - **0.5.0** – nowe postacie w obozie: Kowal, Handlarz i Mistrz Gildii z animacją
 - **0.4.0** – cała grafika z arkuszy Gemini: kafelki lochu 32 px, ściany, beczki, skrzynie, pochodnie, kolce, schody, portal; 5 animowanych potworów; 3 bossów; nowy obóz z kramami, namiotami, drzewami i bramą. Grafiki są w `assets.js`
 - **0.3.0** – prawdziwe animacje postaci z nowego arkusza Gemini: 4 klatki chodu i 4 klatki ataku dla każdej klasy
