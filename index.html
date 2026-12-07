@@ -92,7 +92,7 @@ h2{font:clamp(13px,2.4vw,17px)/1.3 "Press Start 2P",monospace;margin:0;color:#ff
 <script src="assets.js"></script>
 <script>
 {
-const VERSION='0.7.3',CS=1.8,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.8.0',CS=1.8,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight;SC=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));VW=Math.ceil(w/SC);VH=Math.ceil(h/SC);cv.width=VW;cv.height=VH;cv.style.width=VW*SC+'px';cv.style.height=VH*SC+'px';lc.width=VW;lc.height=VH;HW=VW/Z;HH=VH/Z;UZ=SC>=2?1:2;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -229,7 +229,7 @@ function genCamp(){
 }
 
 /* ---------- static map art (32 px tiles from the tileset) ---------- */
-const A1=n=>AS[n]&&AS[n][0];
+const A1=n=>AS[n]&&AS[n][0],PLOOP=[8,1,2,9,10,9,2,1];
 function renderMap(m){
  const S=T*MZ,c=document.createElement('canvas');c.width=m.w*S;c.height=m.h*S;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
  const camp=m.theme==='camp',r=RNG((m.seed||99)*3+7),at=(x,y)=>x<0||y<0||x>=m.w||y>=m.h?0:m.t[y*m.w+x];
@@ -264,7 +264,6 @@ function renderMap(m){
   for(const tr of m.trees)items.push({y:(tr.y+1)*S,f:()=>img(tr.k,tr.x*S+16,(tr.y+1)*S+(tr.k.startsWith('rock')?0:4),hs(tr.x,tr.y)%2,tr.k.startsWith('rock')?1.25:1.5)});
   items.push({y:16*S,f:()=>img('campfire',17*S,15*S+22)});
   items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
-  img('gate',17*S,3*S+2);
  }
  return c;
 }
@@ -330,7 +329,7 @@ function kill(e){e.dead=1;puff(e.x,e.y,e.d.blood,e.d.boss?40:14,e.d.boss?120:60)
  if(e.d.boss)bossDown(e)}
 function bossDown(e){for(const o of enemies)if(o!==e&&!o.dead){o.dead=1;o.hp=0;puff(o.x,o.y,'#a0a0c0',10)}boss=null;shake=8;
  const id=run&&run.d?run.d.id:null;if(id&&!save.done[id]){save.done[id]=1;showBanner('Zwycięstwo!',e.d.n+' pokonany · nowy loch odblokowany','#ffd257')}else showBanner('Zwycięstwo!',e.d.n+' pokonany','#ffd257');
- objs.push({k:'chest',x:e.x-14,y:e.y+18,gold:Math.round(220+e.lvl*40),big:1},{k:'portal',x:e.x+18,y:e.y+18});persist()}
+ objs.push({k:'chest',x:e.x-14,y:e.y+18,gold:Math.round(220+e.lvl*40),big:1},{k:'portal',x:e.x+18,y:e.y+18,t0:tm});persist()}
 function gainXP(x){x=Math.round(x*(blessed?1.2:1));save.xp+=x;let up=false;while(save.xp>=xpNeed(save.lvl)){save.xp-=xpNeed(save.lvl);save.lvl++;up=true}if(up){const s=stats();P.hp=s.mhp;P.mp=s.mmp;showBanner('Awans!','Poziom '+save.lvl+' · pełne zdrowie i mana','#7ec8ff');fx.push({k:'ring',x:P.x,y:P.y-4,t:.6,m:.6,c:'#7ec8ff'});persist()}}
 function hurtP(d){if(P.inv>0||state!=='play')return;d=Math.max(1,Math.round(d*(1-stats().def)));P.hp-=d;P.inv=.35;flash=.35;shake=Math.max(shake,3);ftext(P.x,P.y-32,'-'+d,'#ff4a3a');puff(P.x,P.y,'#b02020',5);if(P.hp<=0)die()}
 function die(){state='dead';const lost=Math.round(save.gold*.25);save.gold-=lost;persist();
@@ -483,8 +482,8 @@ function render(){
  for(const o of objs){
   if(o.k==='spikes'&&spikeUp(o))drawSpr(A1('spikesup'),o.x+8,o.y+13);
   else if(o.k==='stairs'){drawSpr(A1('stairs'),o.x,o.y+9);lights.push({x:o.x,y:o.y,r:34,c:[255,210,90]})}
-  else if(o.k==='portal'){const s=1+Math.sin(tm*3)*.04;drawSpr(A1('portal'),o.x,o.y+9,false,false,s);lights.push({x:o.x,y:o.y,r:50,c:[110,120,255]})}
-  else if(o.k==='gate')lights.push({x:o.x,y:o.y-14,r:80,c:[120,110,255]});
+  else if(o.k==='portal'){const pf=AS.portal_all,age=o.t0!=null?tm-o.t0:9;let fr;if(pf){if(age<1.2)fr=pf[[6,7,3,4,5,5][Math.min(5,age*5|0)]];else fr=pf[PLOOP[(tm*6|0)%PLOOP.length]]};if(fr)drawSpr(fr,o.x,o.y+9);else drawSpr(A1('portal'),o.x,o.y+9);lights.push({x:o.x,y:o.y-6,r:56+Math.sin(tm*4)*4,c:[150,110,255]})}
+  else if(o.k==='gate'){const go=AS.gate_open,gl=AS.gate_loop;if(go&&gl){const near=P&&Math.hypot(P.x-o.x,P.y-o.y)<60;const gdt=Math.min(.1,tm-(o.lt??tm));o.lt=tm;o.op=clamp((o.op||0)+(near?1:-1)*gdt*2.2,0,1);const fr=o.op>=1?gl[(tm*7|0)%gl.length]:go[Math.min(3,o.op*4|0)];drawSpr(fr,o.x,o.y-3)}if((o.op||0)>.3)lights.push({x:o.x,y:o.y-16,r:40+70*o.op,c:[120,110,255]})}
   else if(o.k==='fire')lights.push({x:o.x,y:o.y-4,r:125+Math.sin(tm*11)*6,c:[255,140,50]})}
  const tor=AS.torch;
  for(const tc of map.torches){const f=Math.sin(tm*13+tc.x)*1.2;if(tor)drawSpr(tor[((tm*8+tc.x)|0)%tor.length],tc.x,tc.y+7);lights.push({x:tc.x,y:tc.y,r:62+f*2,c:map.kind==='camp'?[255,120,50]:TH.light})}

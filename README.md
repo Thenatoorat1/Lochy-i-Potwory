@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.8.0** – nowa brama lochów w obozie: otwiera się, gdy podchodzisz (iskra → wir), i gaśnie, gdy odchodzisz; nowe animowane portale w lochach (kamienny łuk, wir, błyski; po zabiciu bossa portal pojawia się z animacją)
 - **0.7.3** – poprawione proporcje: bohaterowie i NPC 1,8×, potwory 1,5×, bossowie 1,2×, drzewa w obozie większe
 - **0.7.2** – naprawiony zoom: postacie, potwory, NPC i przedmioty skalują się razem z otoczeniem; rozmiar postaci wrócił do +20%
 - **0.7.1** – postacie, potwory i NPC większe względem otoczenia (+50% względem pierwotnego rozmiaru)
