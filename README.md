@@ -11,7 +11,7 @@ Zagraj: https://thenatoorat1.github.io/Lochy-i-Potwory/
 - PPM lub F: umiejętność klasy
 - E: interakcja (NPC, brama, schody, skrzynie, portal)
 - Q / R: mikstura życia / many
-- 1 / 2: zwój ognistego deszczu / zwój powrotu
+- + / - lub kółko myszy: zoom (3 poziomy); 1 / 2: zwój ognistego deszczu / zwój powrotu
 - Esc: zamknij okno
 
 Na telefonie pojawia się joystick i przyciski.
@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.7.0** – zoom na 3 poziomy (Daleko / Normalnie / Blisko): przycisk z lupą, klawisze + i -, kółko myszy; wybór zapamiętywany
 - **0.6.3** – postacie, potwory i NPC powiększone do +20% (względem pierwotnego rozmiaru)
 - **0.6.2** – postacie, potwory i NPC powiększone o 5%
 - **0.6.1** – na telefonie osobne przyciski mikstur życia i many w kształcie butelek z liczbą sztuk, liczniki na zwojach
