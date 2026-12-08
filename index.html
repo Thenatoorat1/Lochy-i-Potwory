@@ -238,7 +238,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.38.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.39.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -313,7 +313,7 @@ const SND=(()=>{
   eshot:()=>nz(.15,{ft:'bandpass',f:1200,f2:500,q:2,v:.14}),
   deny:()=>tone(160,.14,{w:'square',v:.06,lp:600}),
   ui:()=>tone(1100,.04,{w:'triangle',v:.06})};
- const SFXN=['swing','hit','crit','bow','fire','boom','whirl','nova','volley','edie','bossdie','roar','hurt','death','pot','heal','coin','chest','lvl','buy','forge','bless','buff','meteor','home','warp','gate','stairs','eshot','deny','ui','equip','pickup','sp_web','sp_web_b','eq_t1','eq_t1_b','eq_t2','eq_t2_b','eq_t3','eq_t3_b','npc_smith','npc_smith_b','npc_shopa','npc_shopa_b','npc_shopb','npc_shopb_b','npc_guild','npc_guild_b','npc_fairy','npc_fairy_b','npc_fairyfly','npc_fairyfly_b','npc_smithtoss','npc_smithtoss_b','npc_fairyidle','npc_fairyidle_b','npc_shopmutter','npc_shopmutter_b','npc_guildidle','npc_guildidle_b','sp_acid','sp_acid_b','sp_lunge','sp_lunge_b','sp_rage','sp_rage_b','mb_fire','mb_fire_b','mb_claw','mb_claw_b','mb_dark','mb_dark_b','mb_wing','mb_wing_b','mb_rev','mb_rev_b'],BUFS={},LOADING={},VARY={npc_guildidle:1,npc_smithtoss:1,npc_fairyidle:1,npc_shopmutter:1,sp_web:1,eq_t1:1,eq_t2:1,eq_t3:1,npc_smith:1,npc_shopa:1,npc_shopb:1,npc_guild:1,npc_fairy:1,npc_fairyfly:1,sp_acid:1,sp_lunge:1,sp_rage:1,mb_fire:1,mb_claw:1,mb_dark:1,mb_wing:1,mb_rev:1,hit:1,swing:1,coin:1,bow:1,edie:1,hurt:1,eshot:1,pickup:1};let genMus=false;
+ const SFXN=['fire_camp','fire_forge','fire_torch','swing','hit','crit','bow','fire','boom','whirl','nova','volley','edie','bossdie','roar','hurt','death','pot','heal','coin','chest','lvl','buy','forge','bless','buff','meteor','home','warp','gate','stairs','eshot','deny','ui','equip','pickup','sp_web','sp_web_b','eq_t1','eq_t1_b','eq_t2','eq_t2_b','eq_t3','eq_t3_b','npc_smith','npc_smith_b','npc_shopa','npc_shopa_b','npc_shopb','npc_shopb_b','npc_guild','npc_guild_b','npc_fairy','npc_fairy_b','npc_fairyfly','npc_fairyfly_b','npc_smithtoss','npc_smithtoss_b','npc_fairyidle','npc_fairyidle_b','npc_shopmutter','npc_shopmutter_b','npc_guildidle','npc_guildidle_b','sp_acid','sp_acid_b','sp_lunge','sp_lunge_b','sp_rage','sp_rage_b','mb_fire','mb_fire_b','mb_claw','mb_claw_b','mb_dark','mb_dark_b','mb_wing','mb_wing_b','mb_rev','mb_rev_b'],BUFS={},LOADING={},VARY={npc_guildidle:1,npc_smithtoss:1,npc_fairyidle:1,npc_shopmutter:1,sp_web:1,eq_t1:1,eq_t2:1,eq_t3:1,npc_smith:1,npc_shopa:1,npc_shopb:1,npc_guild:1,npc_fairy:1,npc_fairyfly:1,sp_acid:1,sp_lunge:1,sp_rage:1,mb_fire:1,mb_claw:1,mb_dark:1,mb_wing:1,mb_rev:1,hit:1,swing:1,coin:1,bow:1,edie:1,hurt:1,eshot:1,pickup:1};let genMus=false;
  function load(n){if(!ac||BUFS[n]!==undefined||LOADING[n])return;LOADING[n]=1;fetch('audio/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>ac.decodeAudioData(a,ok,no))).then(b=>{BUFS[n]=b}).catch(()=>{BUFS[n]=null;if(n.startsWith('m_'))genMus=true})}
  function play(k,vol=1){if(!ac||mode===2)return;const now=performance.now();if(now-(lastT[k]||0)<45)return;lastT[k]=now;let b=BUFS[k];if(BUFS[k+'_b']&&Math.random()<.5)b=BUFS[k+'_b'];
   if(b){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;if(VARY[k])s.playbackRate.value=.93+Math.random()*.14;g.gain.value=(k==='ui'||k==='deny'?1.3:1)*vol;s.connect(g);g.connect(sfxG);s.start();return}
@@ -353,7 +353,8 @@ const SND=(()=>{
   const T=tr.T,b=60/T.bpm/2;while(tr.next<ac.currentTime+.25){const bar=Math.floor(tr.s/T.bar),ch=T.prog[bar%T.prog.length];T.play(tr.s,tr.next,b,ch,tr.st,tr.g);tr.s++;tr.next+=b}}
  function music(k){want=k}
  const unlock=()=>init();['pointerdown','pointerup','click','keydown','touchstart','touchend'].forEach(e=>addEventListener(e,unlock,{passive:true,capture:true}));
- return{init,get running(){return!!ac&&ac.state==='running'},play,music,setMode,setVol,get vm(){return VM},get vs(){return VS},get mode(){return mode}}})();
+ const AMB={};function amb(k,v){if(!ac)return;let a=AMB[k];if(!a){load(k);const b=BUFS[k];if(!b)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g);g.connect(sfxG);s.start(0,Math.random()*b.duration);a=AMB[k]={g}}a.g.gain.setTargetAtTime(v,ac.currentTime,.25)}
+ return{amb,init,get running(){return!!ac&&ac.state==='running'},play,music,setMode,setVol,get vm(){return VM},get vs(){return VS},get mode(){return mode}}})();
 const sfx=(k,v)=>SND.play(k,v);
 function setZoom(d){zi=clamp(zi+d,0,2);Z=ZL[zi];try{localStorage.setItem('lochy_zoom',zi)}catch(e){}resize();const b=$('zb');if(b)b.textContent='\u{1F50D} '+ZN[zi]}
 const RNG=s=>{s=Math.abs(Math.floor(s))%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647};
@@ -1110,6 +1111,10 @@ function render(){
   else if(o.k==='fire')lights.push({x:o.x,y:o.y-4,r:125+Math.sin(tm*11)*6,c:[255,140,50]})}
  const tor=AS['torch_'+map.theme]||AS.torch;
  if(map.props)for(const p of map.props){const a=AS[p.n];if(!a)continue;drawSpr(a[((tm*p.fps+p.o)|0)%a.length],p.x,p.y);if(p.lt)lights.push({x:p.x,y:p.y-8,r:52+Math.sin(tm*9+p.o)*3,c:TH.light})}
+ {const on=P&&state==='play'&&!paused,dv=(x,y,R)=>on?Math.pow(Math.max(0,1-Math.hypot(P.x-x,P.y-y)/R),2):0;let vc=0,vf=0,vt=0;
+  if(on){for(const o of objs){if(o.k==='fire')vc=Math.max(vc,dv(o.x,o.y,190));else if(o.k==='forge')vf=Math.max(vf,dv(o.x,o.y,140))}
+   for(const tc of map.torches)vt=Math.max(vt,dv(tc.x,tc.y,110))}
+  SND.amb('fire_camp',vc*.9);SND.amb('fire_forge',vf*.8);SND.amb('fire_torch',vt*.4)}
  for(const tc of map.torches){const f=Math.sin(tm*13+tc.x)*1.2;if(tor)drawSpr(tor[((tm*8+tc.x)|0)%tor.length],tc.x,tc.y+7);lights.push({x:tc.x,y:tc.y,r:62+f*2,c:map.kind==='camp'?[255,120,50]:TH.light})}
  if(map.lamps)for(const l of map.lamps)lights.push({x:l.x,y:l.y,r:60,c:[255,180,90]});
  for(const o of objs)if(o.who==='fairy'){if(rnd()<.25)parts.push({x:o.x+rnd()*16-8,y:o.y-6-rnd()*14,vx:rnd()*8-4,vy:-8-rnd()*8,life:.8,c:rnd()<.5?'#ffe8ff':'#c8e8ff',s:1,glow:1})}
