@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.30.0** — Nowa Olbrzymia Matka Pająków (boss Pajęczego Gniazda) z pełnym zestawem animacji: pajęczyna (spowalnia), plucie kwasem, skok z ugryzieniem (pudło ogłusza ją), przywoływanie młodych pająków, wściekłość przy 50% HP, animacje trafienia, ogłuszenia i śmierci. Nowy pocisk kwasu. Mocniejsza kwantyzacja grafik, żeby zmieścić się w limicie rozmiaru.
 - **0.29.0** — Nowy Król Kości (boss krypty, też Strażnik Ruin i Lodowy Lord): kula kości, uderzenie laską, wysysanie życia niebieskim promieniem (leczy bossa), rytuał przywołania szkieletów, rage przy 50% HP, ogłuszenie, trafienie i śmierć.
 - **0.28.0** — Demon Otchłani w pełni animowany: skok z lądowaniem, szarża, machnięcie ogniem, kula ognia, ryk z przywołaniem chochlików, power-up przy 50% HP (rage: szybszy, fala ognia), ogłuszenie po fali/uderzeniu w ścianę (+50% obrażeń), klatki trafienia i śmierci.
 - **0.27.0** — Nowy Demon Otchłani (boss): 16 klatek (chód + rzucanie kuli ognia), duży sprite zamiast starego pikselartu.
