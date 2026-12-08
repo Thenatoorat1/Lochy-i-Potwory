@@ -193,9 +193,10 @@ body.touch #ib{display:none!important}#bMP{right:0}
 </div>
 
 <script src="assets.js"></script>
+<script src="assets2.js"></script>
 <script>
 {
-const VERSION='0.31.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.32.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -626,7 +627,7 @@ let invSel=null;
 const FIGPOS={head:[50,8],earring:[74,6],amulet:[66,24],torso:[50,35],weapon:[8,36],hands:[92,36],ring1:[8,53],ring2:[92,53],bag1:[50,52],bag2:[15,74],bag3:[85,74],legs:[50,70],feet:[50,92]};
 function slotTarget(it){if(it.slot==='ring')return!save.eq.ring1?'ring1':!save.eq.ring2?'ring2':'ring1';if(it.slot==='bag')return!save.eq.bag1?'bag1':!save.eq.bag2?'bag2':!save.eq.bag3?'bag3':'bag1';return it.slot}
 function openInv(){if(!save)return;invInit();const cap=invCap(),c=CLS[save.cls],s=stats();
- const tp=window.ASSETS&&ASSETS['tp_'+save.cls],fig=tp?`<img class="tpose" src="${tp.u}" alt="">`:'';
+ const _ti=IT[save.eq&&save.eq.torso],_t=_ti&&itemOK(_ti)?_ti.tier:0,tp=window.ASSETS&&(ASSETS['tp_'+save.cls+'_'+_t]||ASSETS['tp_'+save.cls]),fig=tp?`<img class="tpose" src="${tp.u}" alt="">`:'';
  let slots='';for(const sl of EQS){const p=FIGPOS[sl],k=save.eq[sl],it=IT[k],bad=it&&!itemOK(it);slots+=`<button class="eslot${invSel&&invSel.eq===sl?' sel':''}${bad?' bad':''}" data-iv="eq:${sl}" style="left:${p[0]}%;top:${p[1]}%;${it?'border-color:'+RAR[it.tier].c:''}" title="${it?it.n:SLOTN[slotOf(sl)]}">${it?`<img src="${iconURL(k)}" alt="">`:`<span>${SLOTN[slotOf(sl)]}</span>`}</button>`}
  let grid='';for(let i=0;i<cap;i++){const k=save.inv[i],it=IT[k];grid+=`<button class="islot${invSel&&invSel.i===i?' sel':''}" data-iv="${it?'bp:'+i:'x'}" ${it?`style="border-color:${RAR[it.tier].c}" title="${it.n}"`:''}>${it?`<img src="${iconURL(k)}" alt="">`:''}</button>`}
  let info='<p class="sub" style="margin:0">Kliknij przedmiot, aby zobaczyć szczegóły. Dwuklik zakłada lub zdejmuje.</p>';
