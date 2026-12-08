@@ -195,7 +195,7 @@ body.touch #ib{display:none!important}#bMP{right:0}
 <script src="assets.js"></script>
 <script>
 {
-const VERSION='0.25.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.26.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -409,7 +409,7 @@ function genDungeon(seed,theme,o){
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!t[I(x,y)]){let f=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X>=0&&Y>=0&&X<W&&Y<H&&t[I(X,Y)]===1)f=1}if(f)t[I(x,y)]=2}
  for(let y=1;y<H-1;y++)for(let x=0;x<W;x++)if(!t[I(x,y-1)]&&t[I(x,y)]===2&&t[I(x,y+1)]===1)t[I(x,y-1)]=2;
  const start=rooms[0],far=o.boss?rooms.find(q=>q.boss):rooms.reduce((m,q)=>Math.hypot(q.cx-start.cx,q.cy-start.cy)>Math.hypot(m.cx-start.cx,m.cy-start.cy)?q:m,start);
- const objs=[],spawns=[],torches=[],deco=[],used=new Set();
+ const objs=[],spawns=[],torches=[],deco=[],props=[],used=new Set();
  const take=(x,y)=>{const k=I(x,y);if(t[k]!==1||used.has(k))return false;used.add(k);return true};
  const spot=q=>{for(let i=0;i<20;i++){const x=q.x+1+(r()*(q.w-2)|0),y=q.y+1+(r()*(q.h-2)|0);if(take(x,y))return{x,y}}return null};
  take(start.cx,start.cy);take(start.cx+1,start.cy);
@@ -423,6 +423,7 @@ function genDungeon(seed,theme,o){
   for(let i=0,n=1+(r()*3|0);i<n;i++){const s=spot(q);if(s)deco.push({k:r()<.5?'skull':'bones',x:s.x*T+4+(r()*8|0),y:s.y*T+4+(r()*8|0)})}
   if(q===start)continue;
   for(let i=0,n=r()*3|0;i<n;i++){const left=r()<.5,x=left?q.x:q.x+q.w-1,y=q.y+1+(r()*(q.h-2)|0);if(t[I(left?x-1:x+1,y)]===2&&t[I(x,y-1)]!==0&&take(x,y)){t[I(x,y)]=6;deco.push({k:r()<.6?'barrel':'crate',x:x*T,y:y*T})}}
+  {const tp=th(theme);if((tp.pr||tp.an)&&q.w>=5&&q.h>=5)for(let i=0,n=1+(r()*3|0);i<n;i++){const an=tp.an&&r()<.3,pool=an?tp.an:tp.pr,e=pool[r()*pool.length|0],s=spot(q);if(!s)continue;if(e[1]&&(an?e[2]:1))t[I(s.x,s.y)]=6;if(an)props.push({n:e[0],x:s.x*T+8,y:s.y*T+14,fps:e[1],o:r()*8,lt:e[3]});else deco.push({k:'p',n:e[0],x:s.x*T,y:s.y*T})}}
   if(q===chestRoom){const s=spot(q);if(s)objs.push({k:'chest',x:s.x*T+8,y:s.y*T+10,gold:Math.round(50+o.lvl*22+r()*40)})}
   if(q!==far&&r()<.35&&q.w>=7&&q.h>=6){const sx=q.x+2+(r()*(q.w-5)|0),sy=q.y+2+(r()*(q.h-4)|0);let ok=1;for(let j=0;j<2;j++)for(let i=0;i<3;i++)if(used.has(I(sx+i,sy+j)))ok=0;if(ok)for(let j=0;j<2;j++)for(let i=0;i<3;i++){used.add(I(sx+i,sy+j));objs.push({k:'spikes',x:(sx+i)*T,y:(sy+j)*T,ph:(i+j)*.15})}}
   const ens=th(theme).en,n=q.boss?2:clamp(Math.round(q.w*q.h/15*(.7+r()*.6)),2,7);
@@ -430,12 +431,15 @@ function genDungeon(seed,theme,o){
  }
  for(let y=1;y<H-1;y++){let last=-9;for(let x=1;x<W-1;x++){if(t[I(x,y)]===2&&t[I(x,y+1)]===1&&t[I(x,y-1)]===2&&x-last>3&&r()<.2){torches.push({x:x*T+8,y:y*T+7});last=x}}}
  let bw=0;for(let y=1;y<H-1&&bw<12;y++)for(let x=1;x<W-1&&bw<12;x++)if(!t[I(x,y)]&&(t[I(x+1,y)]===2||t[I(x,y+1)]===2)&&r()<.03){deco.unshift({k:'bigweb',x:x*T+8,y:y*T+8,s:18+r()*22});bw++}
- return{w:W,h:H,t,theme,objs,spawns,torches,deco,seed,start:{x:start.cx*T+16,y:start.cy*T+8},kind:'dun'};
+ return{w:W,h:H,t,theme,objs,spawns,torches,deco,props,seed,start:{x:start.cx*T+16,y:start.cy*T+8},kind:'dun'};
 }
 Object.assign(THEMES.spider,{fp:1});Object.assign(THEMES.crypt,{fp:6,light:[190,110,255],amb:'rgba(6,4,10,0.76)'});Object.assign(THEMES.fire,{fp:6});
 THEMES.ice=Object.assign({},THEMES.spider,{fp:7,light:[120,190,255],amb:'rgba(3,7,16,0.72)',webs:0,en:['skeleton','bat','imp','slime']});
 THEMES.ruins=Object.assign({},THEMES.spider,{fp:7,light:[255,190,80],amb:'rgba(4,10,6,0.74)',webs:.6,en:['spider','slime','skeleton','bat']});
 THEMES.sewer=Object.assign({},THEMES.spider,{fp:6,light:[150,255,90],amb:'rgba(5,9,4,0.76)',webs:.3,en:['slime','slime','bat','spider']});
+THEMES.ruins.pr=[['pr_fern',0],['pr_monstera',0],['pr_grass',0],['pr_col1',1],['pr_col2',1],['pr_fallen',1]];THEMES.ruins.an=[['an_statue_ruins',3,1,0]];
+THEMES.ice.pr=[['pr_coffin1',1],['pr_coffin2',1],['pr_statue_ice',1],['pr_col_ice1',1],['pr_col_ice2',1]];THEMES.ice.an=[['an_crystal_ice',5,1,1],['an_brazier_ice',8,1,1]];
+THEMES.fire.pr=[['pr_spikes1',1],['pr_spikes2',1],['pr_fcrys1',1],['pr_fcrys2',1],['pr_skull',1],['pr_pillar',1],['pr_bones',0]];THEMES.fire.an=[['an_brazier_fire',1,1,1]];
 const th=k=>THEMES[k]||THEMES.spider;
 
 function genCamp(){
@@ -506,7 +510,8 @@ const TH0=th(m.theme);
   else if(d.k==='skull')img('skull',x,y+6,r()<.5);
   else if(d.k==='bones')img('bones',x,y+8);
   else if(d.k==='barrel')img('barrel',x+16,y+31);
-  else if(d.k==='crate')img('crate',x+16,y+31)}
+  else if(d.k==='crate')img('crate',x+16,y+31);
+  else if(d.k==='p')img(d.n,x+16,y+30)}
  for(const o of m.objs)if(o.k==='spikes')img('spikesdn',o.x*MZ+16,o.y*MZ+24);
  if(camp){
   const items=[];
@@ -906,7 +911,8 @@ function render(){
   else if(o.k==='portal'){const pf=AS.portal_all,age=o.t0!=null?tm-o.t0:9;let fr;if(pf){if(pf.length===8)fr=age<1.2?pf[Math.min(7,age*7|0)]:pf[(tm*6|0)%8];else if(age<1.2)fr=pf[[6,7,3,4,5,5][Math.min(5,age*5|0)]];else fr=pf[PLOOP[(tm*6|0)%PLOOP.length]]};if(fr)drawSpr(fr,o.x,o.y+10,false,false,1.9);else drawSpr(A1('portal'),o.x,o.y+9);lights.push({x:o.x,y:o.y-6,r:56+Math.sin(tm*4)*4,c:[150,110,255]})}
   else if(o.k==='gate'){const gn=AS.gate_new,go=AS.gate_open,gl=AS.gate_loop;if(gn){const near=P&&Math.hypot(P.x-o.x,P.y-o.y)<60;if(near&&!(o.op>0))sfx('gate');const gdt=Math.min(.1,tm-(o.lt??tm));o.lt=tm;o.op=clamp((o.op||0)+(near?1:-1)*gdt*2.2,0,1);drawSpr(gn[(tm*5|0)%gn.length],o.x,o.y-3)}else if(go&&gl){const near=P&&Math.hypot(P.x-o.x,P.y-o.y)<60;if(near&&!(o.op>0))sfx('gate');const gdt=Math.min(.1,tm-(o.lt??tm));o.lt=tm;o.op=clamp((o.op||0)+(near?1:-1)*gdt*2.2,0,1);const fr=o.op>=1?gl[(tm*7|0)%gl.length]:go[Math.min(3,o.op*4|0)];drawSpr(fr,o.x,o.y-3)}if(AS.gate_new)lights.push({x:o.x,y:o.y-16,r:46+60*(o.op||0),c:[120,110,255]});else if((o.op||0)>.3)lights.push({x:o.x,y:o.y-16,r:40+70*o.op,c:[120,110,255]})}
   else if(o.k==='fire')lights.push({x:o.x,y:o.y-4,r:125+Math.sin(tm*11)*6,c:[255,140,50]})}
- const tor=AS.torch;
+ const tor=AS['torch_'+map.theme]||AS.torch;
+ if(map.props)for(const p of map.props){const a=AS[p.n];if(!a)continue;drawSpr(a[((tm*p.fps+p.o)|0)%a.length],p.x,p.y);if(p.lt)lights.push({x:p.x,y:p.y-8,r:52+Math.sin(tm*9+p.o)*3,c:TH.light})}
  for(const tc of map.torches){const f=Math.sin(tm*13+tc.x)*1.2;if(tor)drawSpr(tor[((tm*8+tc.x)|0)%tor.length],tc.x,tc.y+7);lights.push({x:tc.x,y:tc.y,r:62+f*2,c:map.kind==='camp'?[255,120,50]:TH.light})}
  if(map.lamps)for(const l of map.lamps)lights.push({x:l.x,y:l.y,r:60,c:[255,180,90]});
  for(const o of objs)if(o.who==='fairy'){if(rnd()<.25)parts.push({x:o.x+rnd()*16-8,y:o.y-6-rnd()*14,vx:rnd()*8-4,vy:-8-rnd()*8,life:.8,c:rnd()<.5?'#ffe8ff':'#c8e8ff',s:1,glow:1})}
@@ -996,5 +1002,6 @@ function start(data){save=(data&&data.save)||load();campMap=genCamp();P=null;map
 window.claude?.hot?.snapshot?.(()=>({save}));
 const boot=d=>Promise.all([heroReady,assetsReady]).then(()=>start(d));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+
 }
 </script>
