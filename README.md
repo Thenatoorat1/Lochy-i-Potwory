@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.33.0** – nowe ikony paska skrótów (atak wojownika, umiejętność, mikstura życia, mikstura many, zwój ognistego deszczu, zwój powrotu) w assets2.js; Mag i Łucznik mają nadal stare ikony ataku.
 - **0.32.3** – zakładki także u Kowala (Ulepszenia / Skup broni i zbroi) i Wróżki (Kup / Sprzedaj mikstury i zwoje, 40% ceny). Handlarz skupuje wszystko.
 - **0.32.2** – okno Handlarza ma zakładki KUP / SPRZEDAJ (sprzedaż pokazuje liczbę przedmiotów w plecaku).
 - **0.32.1** – wygląd postaci składa się z części: hełm (głowa), pancerz (tułów) i spodnie/buty (nogi) są brane z osobnych tierów, więc założenie samego hełmu zmienia tylko głowę. Wojownik i Mag; pozostałe sloty bez przedmiotu pokazują wygląd tier 0.
