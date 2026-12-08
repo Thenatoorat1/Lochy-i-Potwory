@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.22.0** – nowe rekwizyty, schody, podłogi, mury i trawa; ikony przedmiotów z arkusza Gemini (95 szt.); wygląd bohatera zależy od klasy pancerza na tułowiu (potrzebne arkusze hero_<klasa>_<tier>)
 - **0.21.0** – nowe animowane NPC (Kowal, Handlarz, Mistrz Gildii: idle + okresowe akcje) i animowany drogowskaz
 - **0.20.0** – nowa Wróżka: animacja idle i okresowy lot w obozie (pozostałe animacje czekają na misję)
 - **0.19.0** – animowane drzewa (kołyszą się na wietrze), nowe sprite'y: pająk, szlam, magma, chochlik, szkielet; nowe skały

@@ -195,7 +195,7 @@ body.touch #ib{display:none!important}#bMP{right:0}
 <script src="assets.js"></script>
 <script>
 {
-const VERSION='0.21.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.22.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -548,6 +548,7 @@ for(const c in ARMN)for(const s in ARMN[c])ARMN[c][s].forEach((n,t)=>{const m=SL
 [['b0','Sakiewka',0,4,'pouch',60],['b1','Torba podróżna',1,8,'satchel',180],['b2','Plecak awanturnika',2,12,'backpack',420]].forEach(([k,n,t,c,ic,p])=>addIt('c_'+k,n,'bag',t,{cap:c},ic,null,{lv:1,price:p}));
 const EQS=['weapon','head','torso','hands','legs','feet','ring1','ring2','amulet','earring','bag1','bag2','bag3'];
 const slotOf=s=>s.replace(/\d$/,'');
+const heroFr=()=>{const it=save&&save.eq&&IT[save.eq.torso],t=it&&itemOK(it)?it.tier:0;return(t&&AS['hero_'+CL1[save.cls]+t])||SPR[save.cls]};
 function invInit(){if(!save)return;if(!save.eq){const c=CL1[save.cls];save.eq={weapon:'w_'+c+'0',torso:'a_'+c+'to0'}}if(!save.inv)save.inv=[]}
 function invCap(){let c=BASECAP;for(const s of ['bag1','bag2','bag3']){const it=IT[save.eq[s]];if(it)c+=it.st.cap}return c}
 function itemOK(it){return!it.cls||it.cls===save.cls}
@@ -904,7 +905,7 @@ function render(){
  if(map.kind==='camp')for(const t of map.trees){if(t.k.startsWith('rock'))continue;const fs=AS[t.k];if(!fs)continue;const tx=t.x*T+8,ty=(t.y+1)*T+2,hh=(t.x*73856093^t.y*19349663)>>>0,fl=hh%2;list.push({y:ty-2,f:()=>drawSpr(fs[((tm*5+hh%8)|0)%fs.length],tx,ty,fl)})}
  for(const p of picks)list.push({y:p.y,f:()=>{if(p.k==='item'){const it=IT[p.key],ic=itemIcon(p.key),bob=Math.sin(tm*3+p.x)*1;ctx.globalAlpha=.35+.2*Math.sin(tm*4);R(p.x-1,p.y-14+p.z,2,12,RAR[it.tier].c);ctx.globalAlpha=1;shadow(p.x,p.y+1,4);ctx.imageSmoothingEnabled=true;ctx.drawImage(ic,p.x-7,p.y-13+p.z+bob,14,14);ctx.imageSmoothingEnabled=false;lights.push({x:p.x,y:p.y-4,r:it.tier>=2?26:16,c:it.tier===3?[255,140,40]:it.tier===2?[255,210,80]:it.tier===1?[90,160,255]:null});return}if(p.k==='gold'){R(p.x-2,p.y-3+p.z,4,4,'#f5c542');R(p.x-1,p.y-3+p.z,1,1,'#fff6c0');R(p.x-2,p.y+1+p.z,4,1,'#a07a10')}else{R(p.x-3,p.y-5+p.z,6,6,'#e0353a');R(p.x-2,p.y-4+p.z,2,2,'#ffb0b0')}}});
  for(const e of enemies)list.push({y:e.y+e.r,f:()=>{shadow(e.x,e.y+e.r*.9,e.r*1.2);const fs=SPR[e.d.spr],n=fs.length,[wn,an]=e.d.loop&&n>=8?[n,0]:n>=8?[4,4]:n===6?[4,2]:n===4?[2,2]:[n,0];let fi;if(an&&e.atkA>0)fi=wn+Math.min(an-1,Math.floor((1-e.atkA/.4)*an));else fi=((tm*(e.d.fly?10:7)+e.ph)|0)%wn;if(e.d.boss)lights.push({x:e.x,y:e.y,r:56,c:[255,40,40]});drawSpr(fs[fi],e.x,e.y+e.r+1-(e.d.fly?4+Math.sin(tm*6+e.ph)*2:0),e.face<0,e.hit>0,ESC(e));if(e.slow>0){ctx.fillStyle='rgba(120,200,255,.25)';ctx.fillRect(e.x-e.r-1,e.y-e.r*1.6,e.r*2+2,e.r*2.6)}}});
- if(P&&state!=='menu')list.push({y:P.y+P.r,f:()=>{shadow(P.x,P.y+P.r-1,6);const fs=SPR[save.cls],na=fs.length>4;let fi=0,bob=0;if(na&&P.atkA>0)fi=4+Math.min(3,Math.floor((1-P.atkA/P.atkM)*4));else if(P.moving)fi=na?(P.walk|0)%4:(P.walk|0)%2;else bob=Math.sin(tm*2.5)>.6?-.5:0;if(!(P.inv>0&&(tm*20|0)%2))drawSpr(fs[fi]||fs[0],P.x,P.y+P.r+1+bob,P.face<0,P.inv>.25,CS)}});
+ if(P&&state!=='menu')list.push({y:P.y+P.r,f:()=>{shadow(P.x,P.y+P.r-1,6);const fs=heroFr(),na=fs.length>4;let fi=0,bob=0;if(na&&P.atkA>0)fi=4+Math.min(3,Math.floor((1-P.atkA/P.atkM)*4));else if(P.moving)fi=na?(P.walk|0)%4:(P.walk|0)%2;else bob=Math.sin(tm*2.5)>.6?-.5:0;if(!(P.inv>0&&(tm*20|0)%2))drawSpr(fs[fi]||fs[0],P.x,P.y+P.r+1+bob,P.face<0,P.inv>.25,CS)}});
  list.sort((a,b)=>a.y-b.y);list.forEach(i=>i.f());
  for(const p of parts)if(!p.glow){ctx.globalAlpha=clamp(p.life*2.5,0,1);R(p.x,p.y,p.s,p.s,p.c)}ctx.globalAlpha=1;
  if(P&&state!=='menu')lights.push({x:P.x,y:P.y-4,r:map.kind==='camp'?80:92});
