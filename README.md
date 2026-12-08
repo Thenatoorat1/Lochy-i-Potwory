@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.17.0** – obóz renderowany w podwójnej rozdzielczości: grafiki z Gemini (drzewa, skały, namioty, kramy, ogniska, trawa) w pełnej jakości
 - **0.16.1** – podgląd bohatera przy wyborze postaci nie jest już ściśnięty
 - **0.16.0** – nowa grafika obozu z Gemini: trawa, drzewa, skały, namioty i kramy, animowane ognisko i palenisko kowala, ścieżki z poszarpaną krawędzią
 - **0.15.0** – nowe, dokładniejsze sprite'y bohaterów (Wojownik, Mag, Łucznik): 8 klatek z Gemini (chód + atak), 4x wyższa rozdzielczość

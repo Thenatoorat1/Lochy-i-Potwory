@@ -46,31 +46,31 @@ env=load('env')
 cells=[(17,164),(176,164),(335,164),(494,164),(17,323),(176,323)]
 names=['g00','g01','g02','g03','g10','g11']
 for n,(x,y) in zip(names,cells):
-    t=np.array(env.crop((x+4,y+4,x+154,y+154)).resize((32,32),Image.BOX)).astype(float)
-    w=np.sin(np.pi*(np.arange(32)+.5)/32);W2=np.outer(w,w)[...,None]
-    t=t*W2+np.roll(t,(16,16),(0,1))*(1-W2)
-    save(n,[Image.fromarray(np.dstack([np.clip(t,0,255),np.full((32,32,1),255)]).astype(np.uint8),'RGBA')])
+    t=np.array(env.crop((x+4,y+4,x+154,y+154)).resize((64,64),Image.BOX)).astype(float)
+    w=np.sin(np.pi*(np.arange(64)+.5)/64);W2=np.outer(w,w)[...,None]
+    t=t*W2+np.roll(t,(32,32),(0,1))*(1-W2)
+    save(n,[Image.fromarray(np.dstack([np.clip(t,0,255),np.full((64,64,1),255)]).astype(np.uint8),'RGBA')])
 # dense foliage tile (row3 col2)
-save('gdense',[env.crop((176+4,481+4,176+154,481+154)).resize((32,32),Image.BOX).convert('RGBA')])
+save('gdense',[env.crop((176+4,481+4,176+154,481+154)).resize((64,64),Image.BOX).convert('RGBA')])
 # env objects
 def obj(name,box,scale,shadow=True,rw=.8,h=6):
     arr=clean(env,box);arr,_=crop_alpha(arr);im=down(arr,scale)
     if shadow:im=shadow_under(im,rw,h,70)
     save(name,[im]);print(name,im.size)
-obj('tree1',(689,161,931,419),.31,True,.7,8)
-obj('tree2',(946,161,1139,419),.31,True,.7,8)
-obj('pine',(1147,161,1326,419),.31,True,.7,8)
-obj('rock1',(687,438,938,639),.243,True,.9,6)
-obj('rock2',(969,491,1121,606),.243,True,.9,5)
-obj('rock3',(1166,468,1309,608),.243,True,.9,5)
+obj('tree1',(689,161,931,419),.62,True,.7,16)
+obj('tree2',(946,161,1139,419),.62,True,.7,16)
+obj('pine',(1147,161,1326,419),.62,True,.7,16)
+obj('rock1',(687,438,938,639),.486,True,.9,12)
+obj('rock2',(969,491,1121,606),.486,True,.9,10)
+obj('rock3',(1166,468,1309,608),.486,True,.9,10)
 # tents
 gi=load('guild')
-arr=clean(gi,(40,250,990,1000));arr,_=crop_alpha(arr);im=down(arr,.13);save('guild',[shadow_under(im,.95,8,60)]);print('guild',im.size)
+arr=clean(gi,(40,250,990,1000));arr,_=crop_alpha(arr);im=down(arr,.26);save('guild',[shadow_under(im,.95,16,60)]);print('guild',im.size)
 st=load('stalls')
-arr=clean(st,(870,112,1330,445),drop=[(0,0,110,6)]);arr,_=crop_alpha(arr);im=down(arr,.26);save('tent',[shadow_under(im,.95,8,60)]);print('tent',im.size)
-arr=clean(st,(575,120,850,430));arr,_=crop_alpha(arr);im=down(arr,.33);save('shop',[shadow_under(im,.9,7,60)]);print('shop',im.size)
+arr=clean(st,(870,112,1330,445),drop=[(0,0,110,6)]);arr,_=crop_alpha(arr);im=down(arr,.52);save('tent',[shadow_under(im,.95,16,60)]);print('tent',im.size)
+arr=clean(st,(575,120,850,430));arr,_=crop_alpha(arr);im=down(arr,.66);save('shop',[shadow_under(im,.9,14,60)]);print('shop',im.size)
 # smith composite: anvil + awning (forge animated separately). work in stalls-image coords at scale .30
-SC=.30
+SC=.60
 full=clean(st,(20,115,530,420))  # coords offset (20,115)
 ox,oy=20,115
 # anvil: x 28..172 ; awning: x>=316
@@ -82,7 +82,7 @@ X0,X1,Y0,Y1=26,522,122,408
 can=np.zeros((Y1-Y0,X1-X0,4),np.uint8)
 for p in (anv,awn):
     sub=p[Y0-oy:Y1-oy,X0-ox:X1-ox];m=sub[...,3]>0;can[m]=sub[m]
-im=down(can,SC);save('smith',[shadow_under(im,.98,8,60)]);print('smith',im.size,'bottom src',Y1)
+im=down(can,SC);save('smith',[shadow_under(im,.98,16,60)]);print('smith',im.size,'bottom src',Y1)
 # forge animated (frames from forge sheet) -> scale so ring matches composite scale
 fg=load('forge');FW=512;fr=[]
 for i in range(4):
@@ -90,14 +90,14 @@ for i in range(4):
 # common window = union bbox
 ys=[np.nonzero(a[...,3]>0) for a in fr]
 x0=min(y[1].min() for y in ys);x1=max(y[1].max() for y in ys);y0=min(y[0].min() for y in ys);y1=max(y[0].max() for y in ys)
-fs=.1005
+fs=.201
 forge=[down(a[y0:y1+1,x0:x1+1],fs) for a in fr];save('forge',forge);print('forge',forge[0].size,(x0,x1,y0,y1))
 # campfire frames
 cf=load('fire');fr=[]
 for i in range(4):fr.append(clean(cf,(i*512,0,(i+1)*512,512)))
 ys=[np.nonzero(a[...,3]>0) for a in fr]
 x0=min(y[1].min() for y in ys);x1=max(y[1].max() for y in ys);y0=min(y[0].min() for y in ys);y1=max(y[0].max() for y in ys)
-fire=[down(a[y0:y1+1,x0:x1+1],.138) for a in fr];save('campfire',fire);print('fire',fire[0].size)
+fire=[down(a[y0:y1+1,x0:x1+1],.276) for a in fr];save('campfire',fire);print('fire',fire[0].size)
 # write to assets.js
 P='/home/claude/lochy-i-potwory/assets.js'
 s=open(P).read();J=json.loads(s[len('window.ASSETS='):].rstrip().rstrip(';'))
@@ -105,7 +105,7 @@ for k,fr in OUT.items():
     w,h=fr[0].size;sh=Image.new('RGBA',(w*len(fr),h),(0,0,0,0))
     for i,f in enumerate(fr):sh.paste(f,(i*w,0))
     b=io.BytesIO();sh.save(b,'PNG',optimize=True)
-    J[k]={'u':'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode(),'w':w,'h':h,'n':len(fr)}
+    J[k]={'u':'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode(),'w':w,'h':h,'n':len(fr),'hr':2}
     sh.save(f'out_{k}.png')
 open(P,'w').write('window.ASSETS='+json.dumps(J,separators=(',',':'))+';')
 print('ok',len(OUT))
