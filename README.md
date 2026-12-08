@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.23.2** – naprawione przezroczyste dziury w sprite'ach NPC (Kowal) i wróżki
 - **0.23.1** – poprawione opisy na drogowskazie (brama i wróżka zamienione)
 - **0.23.0** – nowa brama i portal powrotu (8 klatek), drzewa ruszają się tylko co jakiś czas, napisy przy drogowskazie
 - **0.22.1** – NPC, Wróżka i drogowskaz w podwójnej rozdzielczości (ostrość jak u bohaterów)
