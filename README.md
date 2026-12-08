@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.21.0** – nowe animowane NPC (Kowal, Handlarz, Mistrz Gildii: idle + okresowe akcje) i animowany drogowskaz
 - **0.20.0** – nowa Wróżka: animacja idle i okresowy lot w obozie (pozostałe animacje czekają na misję)
 - **0.19.0** – animowane drzewa (kołyszą się na wietrze), nowe sprite'y: pająk, szlam, magma, chochlik, szkielet; nowe skały
 - **0.18.0** – nowa grafika lochów: brama z animowanym portalem, podłogi i ściany, pochodnie, beczki, skrzynie, kości, pająki, nietoperze, schody, kolce, skrzynie ze skarbem, pajęczyna (wszystko w podwójnej rozdzielczości)
