@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.35.1** – przyciski dotykowe (telefon) używają nowych ikon: atak zależny od klasy, moc, mikstury, zwoje.
 - **0.35.0** – imię gracza: po wyborze klasy trzeba wpisać imię bohatera (max 14 znaków); widać je na ekranie gry, przy przycisku Kontynuuj i w High Score.
 - **0.34.1** – ikony ataku Maga (kula ognia) i Łucznika (strzała) na pasku skrótów.
 - **0.34.0** – High Score (lokalny, top 10: punkty za zabójstwa, piętra i bossów; przycisk w menu głównym) oraz menu pauzy pod Esc z przyciskiem „Wróć do ekranu głównego”.

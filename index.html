@@ -134,7 +134,10 @@ h2{font:clamp(13px,2.4vw,17px)/1.3 "Press Start 2P",monospace;margin:0;color:#ff
 #btns .bag:active{transform:scale(.92)}
 body.touch #ib{display:none!important}#bMP{right:0}
 .cnt{position:absolute;right:-4px;bottom:-4px;min-width:20px;height:20px;padding:0 3px;border-radius:10px;background:#07080c;border:2px solid #ffd257;color:#fff;font:9px/16px "Press Start 2P",monospace;text-align:center}
-.pot.empty svg{opacity:.4}
+.pot.empty svg,.pot.empty img{opacity:.4}
+#btns button img.ti{width:78%;height:78%;object-fit:contain;image-rendering:auto;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7))}
+#btns .pot img.ti{width:100%;height:100%}
+#bA img.ti{width:84%;height:84%}
 </style>
 
 <canvas id="game" aria-label="Plansza gry Lochy i Potwory"></canvas>
@@ -203,7 +206,7 @@ body.touch #ib{display:none!important}#bMP{right:0}
 <script src="assets2.js"></script>
 <script>
 {
-const VERSION='0.35.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.35.1',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -679,7 +682,7 @@ function setMap(m){map=m;if(!m.cv)m.cv=renderMap(m);objs=m.objs;enemies=[];projs
  for(const s of m.spawns){const e=spawn(s.k,s.x,s.y,s.lvl,s.el);if(e.d.boss)boss=e}
  m.explored=new Uint8Array(m.w*m.h);mm=document.createElement('canvas');mm.width=m.w;mm.height=m.h;mmg=mm.getContext('2d');
  P.x=m.start.x;P.y=m.start.y}
-function enterCamp(){recordScore();$('menu').hidden=true;hideTitle();invInit();$('ib').hidden=false;$('zb').hidden=false;$('sb').hidden=false;state='play';run=null;if(save&&!save.scr)save.scr={meteor:0,home:0};blessed=false;if(!P)P=newPlayer(0,0);setMap(campMap);const s=stats();P.hp=s.mhp;P.mp=s.mmp;persist();showBanner('Obóz','Kowal, handlarz i brama do lochów','#ffd257')}
+function enterCamp(){recordScore();setTouchIcons();$('menu').hidden=true;hideTitle();invInit();$('ib').hidden=false;$('zb').hidden=false;$('sb').hidden=false;state='play';run=null;if(save&&!save.scr)save.scr={meteor:0,home:0};blessed=false;if(!P)P=newPlayer(0,0);setMap(campMap);const s=stats();P.hp=s.mhp;P.mp=s.mmp;persist();showBanner('Obóz','Kowal, handlarz i brama do lochów','#ffd257')}
 function startRun(kind,id){closePanel();sfx('warp');if(kind==='f'){const d=DUN.find(x=>x.id===id);run={kind,d,floor:1,max:d.floors,lvl:d.lvl}}else run={kind:'r',floor:1,max:Infinity,lvl:Math.max(1,save.lvl-1),seed:(rnd()*1e9)|0};loadFloor()}
 function loadFloor(){let theme,seed,bossF=false,bossKey;
  if(run.kind==='f'){theme=run.d.theme;seed=run.d.seed*31+run.floor;bossF=run.floor===run.max;bossKey=run.d.boss}
@@ -984,6 +987,9 @@ addEventListener('touchstart',enableTouch,{passive:true});
  const end=e=>{if(e.pointerId!==id)return;id=null;joy.active=false;joy.x=joy.y=0;kn.style.transform=''};j.addEventListener('pointerup',end);j.addEventListener('pointercancel',end)}
 $('bA').addEventListener('pointerdown',e=>{e.preventDefault();atkHeld=true});['pointerup','pointercancel','pointerleave'].forEach(t=>$('bA').addEventListener(t,()=>atkHeld=false));
 {const A=window.ASSETS&&ASSETS.it_c_b2;if(A){$('bInvI').src=A.u;$('ibI').src=A.u}}
+function setTouchIcons(){const u=n=>window.ASSETS&&ASSETS['ico_'+n]&&ASSETS['ico_'+n].u,put=(id,n,lb)=>{const b=$(id),sr=u(n);if(!b||!sr)return;let im=b.querySelector('img.ti');if(!im){im=document.createElement('img');im.className='ti';im.alt='';b.prepend(im);[...b.childNodes].forEach(c=>{if(c.nodeType===3)c.remove()});const sv=b.querySelector('svg');if(sv)sv.remove();b.setAttribute('aria-label',lb)}im.src=sr};
+ put('bA',save?({warrior:'atk',mage:'mage',archer:'archer'})[save.cls]:'atk','Atak');put('bS','skill','Moc');put('bHP','hp','Mikstura życia');put('bMP','mp','Mikstura many');put('bM','meteor','Zwój ognistego deszczu');put('bH','home','Zwój powrotu')}
+setTouchIcons();
 $('bInv').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play'&&$('panel').hidden)openInv()});
 $('bS').addEventListener('pointerdown',e=>{e.preventDefault();skill()});
 $('bHP').addEventListener('pointerdown',e=>{e.preventDefault();usePot('hp')});$('bMP').addEventListener('pointerdown',e=>{e.preventDefault();usePot('mp')});
