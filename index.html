@@ -196,7 +196,7 @@ body.touch #ib{display:none!important}#bMP{right:0}
 <script src="assets2.js"></script>
 <script>
 {
-const VERSION='0.32.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.32.1',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -573,7 +573,18 @@ for(const c in ARMN)for(const s in ARMN[c])ARMN[c][s].forEach((n,t)=>{const m=SL
 [['b0','Sakiewka',0,4,'pouch',60],['b1','Torba podróżna',1,8,'satchel',180],['b2','Plecak awanturnika',2,12,'backpack',420]].forEach(([k,n,t,c,ic,p])=>addIt('c_'+k,n,'bag',t,{cap:c},ic,null,{lv:1,price:p}));
 const EQS=['weapon','head','torso','hands','legs','feet','ring1','ring2','amulet','earring','bag1','bag2','bag3'];
 const slotOf=s=>s.replace(/\d$/,'');
-const heroFr=()=>{const it=save&&save.eq&&IT[save.eq.torso],t=it&&itemOK(it)?it.tier:0;return(t&&AS['hero_'+CL1[save.cls]+t])||SPR[save.cls]};
+const heroTier=sl=>{const it=save&&save.eq&&IT[save.eq[sl]];return it&&itemOK(it)?it.tier:0};
+const HMIX={},HY1=36,HY2=88;
+function inkCx(c,y0,y1){const w=c.width,d=c.getContext('2d').getImageData(0,y0,w,y1-y0).data;let s=0,n=0;for(let y=0;y<y1-y0;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){s+=x;n++}return n?s/n:w/2}
+function heroMix(A,B,L){const W=Math.max(A[0].width,B[0].width,L[0].width),H=128,out=[];
+ for(let i=0;i<B.length;i++){const f=document.createElement('canvas');f.width=W;f.height=H;const g=f.getContext('2d'),a=A[i]||B[i],b=B[i],l=L[i]||B[i],ob=(W-b.width)/2|0;g.drawImage(b,ob,0);
+  const atk=i>=4&&i<=6;
+  const band=(src,y0,y1,hw)=>{if(src===b)return;const os=(W-src.width)/2|0,cb=ob+inkCx(b,y0,y1),cs=os+inkCx(src,y0,y1),dx=Math.max(-14,Math.min(14,Math.round(cb-cs))),x0=atk?Math.max(0,cb-hw):0,x1=atk?Math.min(W,cb+hw):W;
+   g.save();g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();g.clearRect(x0,y0,x1-x0,y1-y0);g.drawImage(src,os+dx,0);g.restore()};
+  band(a,0,HY1,19);band(l,HY2,H,20);
+  const wc=document.createElement('canvas');wc.width=W;wc.height=H;const wg=wc.getContext('2d');wg.drawImage(f,0,0);wg.globalCompositeOperation='source-in';wg.fillStyle='#fff';wg.fillRect(0,0,W,H);f.white=wc;f.hr=B[0].hr;out.push(f)}
+ return out}
+const heroFr=()=>{const c=CL1[save.cls],tt=[heroTier('head'),heroTier('torso'),Math.max(heroTier('legs'),heroTier('feet'))],src=t=>(t&&AS['hero_'+c+t])||SPR[save.cls],a=src(tt[0]),b=src(tt[1]),l=src(tt[2]);if(a===b&&b===l)return b;const k=save.cls+tt.join('');return HMIX[k]||(HMIX[k]=heroMix(a,b,l))};
 function invInit(){if(!save)return;if(!save.eq){const c=CL1[save.cls];save.eq={weapon:'w_'+c+'0',torso:'a_'+c+'to0'}}if(!save.inv)save.inv=[]}
 function invCap(){let c=BASECAP;for(const s of ['bag1','bag2','bag3']){const it=IT[save.eq[s]];if(it)c+=it.st.cap}return c}
 function itemOK(it){return!it.cls||it.cls===save.cls}
@@ -627,7 +638,7 @@ let invSel=null;
 const FIGPOS={head:[50,8],earring:[74,6],amulet:[66,24],torso:[50,35],weapon:[8,36],hands:[92,36],ring1:[8,53],ring2:[92,53],bag1:[50,52],bag2:[15,74],bag3:[85,74],legs:[50,70],feet:[50,92]};
 function slotTarget(it){if(it.slot==='ring')return!save.eq.ring1?'ring1':!save.eq.ring2?'ring2':'ring1';if(it.slot==='bag')return!save.eq.bag1?'bag1':!save.eq.bag2?'bag2':!save.eq.bag3?'bag3':'bag1';return it.slot}
 function openInv(){if(!save)return;invInit();const cap=invCap(),c=CLS[save.cls],s=stats();
- const _ti=IT[save.eq&&save.eq.torso],_t=_ti&&itemOK(_ti)?_ti.tier:0,tp=window.ASSETS&&(ASSETS['tp_'+save.cls+'_'+_t]||ASSETS['tp_'+save.cls]),fig=tp?`<img class="tpose" src="${tp.u}" alt="">`:'';
+ const _t=heroTier('torso'),tp=window.ASSETS&&(ASSETS['tp_'+save.cls+'_'+_t]||ASSETS['tp_'+save.cls]),fig=tp?`<img class="tpose" src="${tp.u}" alt="">`:'';
  let slots='';for(const sl of EQS){const p=FIGPOS[sl],k=save.eq[sl],it=IT[k],bad=it&&!itemOK(it);slots+=`<button class="eslot${invSel&&invSel.eq===sl?' sel':''}${bad?' bad':''}" data-iv="eq:${sl}" style="left:${p[0]}%;top:${p[1]}%;${it?'border-color:'+RAR[it.tier].c:''}" title="${it?it.n:SLOTN[slotOf(sl)]}">${it?`<img src="${iconURL(k)}" alt="">`:`<span>${SLOTN[slotOf(sl)]}</span>`}</button>`}
  let grid='';for(let i=0;i<cap;i++){const k=save.inv[i],it=IT[k];grid+=`<button class="islot${invSel&&invSel.i===i?' sel':''}" data-iv="${it?'bp:'+i:'x'}" ${it?`style="border-color:${RAR[it.tier].c}" title="${it.n}"`:''}>${it?`<img src="${iconURL(k)}" alt="">`:''}</button>`}
  let info='<p class="sub" style="margin:0">Kliknij przedmiot, aby zobaczyć szczegóły. Dwuklik zakłada lub zdejmuje.</p>';

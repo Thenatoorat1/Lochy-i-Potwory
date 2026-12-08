@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.32.1** – wygląd postaci składa się z części: hełm (głowa), pancerz (tułów) i spodnie/buty (nogi) są brane z osobnych tierów, więc założenie samego hełmu zmienia tylko głowę. Wojownik i Mag; pozostałe sloty bez przedmiotu pokazują wygląd tier 0.
 - **0.32.0** – grafiki ekwipunku na postaciach: Wojownik i Mag mają własne arty chodzenia/ataku dla tierów 1–3 (zależnie od założonego pancerza), a okno ekwipunku pokazuje T-pozę odpowiednią dla klasy i tieru (Łucznik: tylko T-pozy). Nowe grafiki w assets2.js.
 - **0.31.0** — Cztery mini bossy z arkuszy demonów: Diablik Ognia (kule ognia, szarża), Czerwona Furia (cięcie pazurami, skok, szarża), Demoniczny Czarownik (słup ognia w miejscu gracza po ostrzeżeniu, trzyma dystans, raz się odradza) i Skrzydlata Demonica (kule ognia, cięcie, furia). Każdy wpada w furię przy 50% HP i wyzwala pierścień ognia. Pojawiają się na 2. i 3. piętrze stałych lochów oraz losowo w losowych lochach; gwarantują drop.
 - **0.30.0** — Nowa Olbrzymia Matka Pająków (boss Pajęczego Gniazda) z pełnym zestawem animacji: pajęczyna (spowalnia), plucie kwasem, skok z ugryzieniem (pudło ogłusza ją), przywoływanie młodych pająków, wściekłość przy 50% HP, animacje trafienia, ogłuszenia i śmierci. Nowy pocisk kwasu. Mocniejsza kwantyzacja grafik, żeby zmieścić się w limicie rozmiaru.
