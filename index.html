@@ -51,7 +51,7 @@ h2{font:clamp(13px,2.4vw,17px)/1.3 "Press Start 2P",monospace;margin:0;color:#ff
 .eslot span{padding:2px}.eslot.sel,.islot.sel{outline:2px solid #fff;outline-offset:1px}.eslot.bad img{filter:grayscale(1) opacity(.5)}
 .eslot:hover,.islot:hover{background:#2a2036}
 .istats{margin-top:6px;font-size:12px;color:var(--dim);text-align:center;line-height:1.5}
-.ih{display:flex;justify-content:space-between;font:12px "Press Start 2P",monospace;color:#ffd257;margin:0 0 8px}.ih span{color:var(--dim)}
+.tabs{display:flex;gap:6px;margin:0 0 12px}.tab{flex:1;font:12px "Press Start 2P",monospace;color:var(--dim);background:#1b202b;border:2px solid #2f3546;padding:10px 8px;cursor:pointer}.tab.on{color:#ffd257;background:#262d3f;border-color:#5a6486}.ih{display:flex;justify-content:space-between;font:12px "Press Start 2P",monospace;color:#ffd257;margin:0 0 8px}.ih span{color:var(--dim)}
 .igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin-bottom:12px}
 .islot{aspect-ratio:1;background:#141019;border:2px solid #2f2840;border-radius:5px;display:grid;place-items:center;padding:0;cursor:pointer}
 .iinfo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;background:#1b202b;border:2px solid #2f3546;padding:10px;font-size:13px;line-height:1.45}
@@ -196,7 +196,7 @@ body.touch #ib{display:none!important}#bMP{right:0}
 <script src="assets2.js"></script>
 <script>
 {
-const VERSION='0.32.1',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.32.2',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -829,7 +829,7 @@ function bossAI(e,dt,a){if(!e.roared){e.roared=1;sfx('roar')}e.t1-=dt;e.t2-=dt;c
 const RANGE={npc:24,gate:30,portal:20,stairs:18,chest:20};
 const LABEL={npc:'Rozmawiaj',gate:'Wybierz loch',portal:'Wróć do obozu',stairs:'Zejdź niżej',chest:'Otwórz'};
 function interact(){if(!target)return;const o=target;
- if(o.k==='npc')({smith:openSmith,shop:openShop,guild:openGuild,fairy:openFairy})[o.who]();
+ if(o.k==='npc')({smith:openSmith,shop:()=>{shopTab='buy';openShop()},guild:openGuild,fairy:openFairy})[o.who]();
  else if(o.k==='gate')openGate();
  else if(o.k==='portal'){sfx('warp');enterCamp()}
  else if(o.k==='stairs'){sfx('stairs');run.floor++;if(run.kind==='r'&&run.floor>save.best){save.best=run.floor;persist()}loadFloor()}
@@ -838,7 +838,8 @@ let refresh=null;
 function panel(title,html,rf){sfx('ui');$('ptitle').textContent=title;$('pbody').innerHTML=html;$('panel').hidden=false;paused=true;refresh=rf||null}
 function closePanel(){invSel=null;if(state==='dead'){enterCamp()}$('panel').hidden=true;paused=false;refresh=null;resetArmed=false}
 function row(n,d,have,btn,a,dis,lock){return`<div class="row${lock?' lock':''}"><div><b>${n}</b><small>${d}</small></div><span class="have">${have}</span><button class="btn" data-a="${a}"${dis?' disabled':''}>${btn}</button></div>`}
-function openShop(){panel('Handlarz',`<p class="sub">„Mikstury, świeże jak poranna rosa!” Masz <b class="g">${save.gold} zł</b>.</p><div class="rows">${row('Mikstura życia','Leczy połowę zdrowia. Klawisz Q.',save.pots.hp+' / 9',save.pots.hp>=9?'Pełno':'25 zł','buy:hp',save.pots.hp>=9||save.gold<25)}${row('Mikstura many','Odnawia 60% many. Klawisz R.',save.pots.mp+' / 9',save.pots.mp>=9?'Pełno':'20 zł','buy:mp',save.pots.mp>=9||save.gold<20)}${['c_b0','c_b1','c_b2'].map(k=>{const it=IT[k];return row(`<img src="${iconURL(k)}" alt="" style="width:24px;height:24px;image-rendering:auto;vertical-align:middle;margin-right:6px">${it.n}`,`Pojemnik: +${it.st.cap} miejsc w plecaku. Załóż go w ekwipunku (3 miejsca na pojemniki).`,'',it.price+' zł','bag:'+k,save.gold<it.price||save.inv.length>=invCap())}).join('')}</div><h3 class="ih" style="margin-top:16px">Skup przedmiotów <span>${save.inv.length} / ${invCap()}</span></h3><div class="rows">${save.inv.length?save.inv.map((k,i)=>{const it=IT[k];return row(`<img src="${iconURL(k)}" alt="" style="width:24px;height:24px;image-rendering:auto;vertical-align:middle;margin-right:6px"><span style="color:${RAR[it.tier].c}">${it.n}</span>`,`${RAR[it.tier].n} · ${SLOTN[it.slot]}${it.cls?' · '+CLS[it.cls].name:''}`,'',`Sprzedaj ${Math.round(it.price*.4)} zł`,'sell:'+i,false)}).join(''):'<p class="sub">Plecak jest pusty. Przedmioty znajdziesz na potworach i w skrzyniach.</p>'}</div>`,openShop)}
+let shopTab='buy';
+function openShop(){panel('Handlarz',`<p class="sub">„Mikstury, świeże jak poranna rosa!” Masz <b class="g">${save.gold} zł</b>.</p><div class="tabs"><button class="tab${shopTab==='buy'?' on':''}" data-a="tab:buy">Kup</button><button class="tab${shopTab==='sell'?' on':''}" data-a="tab:sell">Sprzedaj (${save.inv.length})</button></div>${shopTab==='buy'?`<div class="rows">${row('Mikstura życia','Leczy połowę zdrowia. Klawisz Q.',save.pots.hp+' / 9',save.pots.hp>=9?'Pełno':'25 zł','buy:hp',save.pots.hp>=9||save.gold<25)}${row('Mikstura many','Odnawia 60% many. Klawisz R.',save.pots.mp+' / 9',save.pots.mp>=9?'Pełno':'20 zł','buy:mp',save.pots.mp>=9||save.gold<20)}${['c_b0','c_b1','c_b2'].map(k=>{const it=IT[k];return row(`<img src="${iconURL(k)}" alt="" style="width:24px;height:24px;image-rendering:auto;vertical-align:middle;margin-right:6px">${it.n}`,`Pojemnik: +${it.st.cap} miejsc w plecaku. Załóż go w ekwipunku (3 miejsca na pojemniki).`,'',it.price+' zł','bag:'+k,save.gold<it.price||save.inv.length>=invCap())}).join('')}</div>`:`<h3 class="ih">Skup przedmiotów <span>${save.inv.length} / ${invCap()}</span></h3><div class="rows">${save.inv.length?save.inv.map((k,i)=>{const it=IT[k];return row(`<img src="${iconURL(k)}" alt="" style="width:24px;height:24px;image-rendering:auto;vertical-align:middle;margin-right:6px"><span style="color:${RAR[it.tier].c}">${it.n}</span>`,`${RAR[it.tier].n} · ${SLOTN[it.slot]}${it.cls?' · '+CLS[it.cls].name:''}`,'',`Sprzedaj ${Math.round(it.price*.4)} zł`,'sell:'+i,false)}).join(''):'<p class="sub">Plecak jest pusty. Przedmioty znajdziesz na potworach i w skrzyniach.</p>'}</div>`}`,openShop)}
 function openSmith(){const c=CLS[save.cls],s=stats(true),wc=Math.round(60*Math.pow(1.55,save.wpn)),ac=Math.round(50*Math.pow(1.55,save.arm)),nd=(c.dmg+(save.lvl-1)*c.dmgL+IB().dmg)*(1+(save.wpn+1)*.18);
  panel('Kowal',`<p class="sub">„Dobra stal nie pyta o cenę.” Masz <b class="g">${save.gold} zł</b>.</p><div class="rows">${row(c.wpn+' +'+save.wpn,`Obrażenia ${Math.round(s.dmg)} → ${Math.round(nd)}`,'poz. '+save.wpn+'/10',save.wpn>=10?'Maks.':wc+' zł','up:wpn',save.wpn>=10||save.gold<wc)}${row('Pancerz +'+save.arm,`Zdrowie ${s.mhp} → ${s.mhp+16} · redukcja obrażeń ${Math.round(s.def*100)}% → ${Math.round(Math.min(.5,(save.arm+1)*.04)*100)}%`,'poz. '+save.arm+'/10',save.arm>=10?'Maks.':ac+' zł','up:arm',save.arm>=10||save.gold<ac)}</div>`,openSmith)}
 function openGuild(){const s=stats(),c=CLS[save.cls];
@@ -859,7 +860,8 @@ function openGate(){let h='<p class="sub">Stałe lochy mają zawsze ten sam ukł
  DUN.forEach((d,i)=>{const unl=i===0||save.done[DUN[i-1].id],done=save.done[d.id];h+=row(d.name+(done?' <span class="done">✓</span>':''),`Poziom ${d.lvl}–${d.lvl+d.floors} · ${d.floors} piętra · boss: ${EN[d.boss].n}`,unl?(done?'ukończony':'otwarty'):'zablokowany',unl?'Wejdź':'Zamknięte','run:f:'+d.id,!unl,!unl)});
  const L=Math.max(1,save.lvl-1);h+=row('Losowe Lochy',`Wrogowie od poziomu ${L}, z każdym piętrem silniejsi. Elitarne potwory dają więcej łupów.`,'rekord: '+save.best,'Wejdź','run:r',false)+'</div>';panel('Brama Lochów',h,openGate)}
 $('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const[k,v,w]=b.dataset.a.split(':');
- if(k==='bag'){const it=IT[v];if(save.gold>=it.price&&addItem(v)){save.gold-=it.price;sfx('buy')}}
+ if(k==='tab'){shopTab=v;sfx('ui')}
+ else if(k==='bag'){const it=IT[v];if(save.gold>=it.price&&addItem(v)){save.gold-=it.price;sfx('buy')}}
  else if(k==='sell'){const k2=save.inv[+v];if(k2){save.inv.splice(+v,1);save.gold+=Math.round(IT[k2].price*.4);sfx('coin')}}
  else if(k==='buy'){const cost=v==='hp'?25:20;if(save.gold>=cost&&save.pots[v]<9){save.gold-=cost;save.pots[v]++;sfx('buy')}}
  else if(k==='up'){const c=Math.round((v==='wpn'?60:50)*Math.pow(1.55,save[v]));if(save.gold>=c&&save[v]<10){save.gold-=c;save[v]++;sfx('forge');if(v==='arm')P.hp+=16}}
