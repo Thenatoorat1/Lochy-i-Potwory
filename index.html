@@ -195,7 +195,7 @@ body.touch #ib{display:none!important}#bMP{right:0}
 <script src="assets.js"></script>
 <script>
 {
-const VERSION='0.18.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.19.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -373,8 +373,8 @@ const EN={
  spider:{n:'Pająk',hp:20,dmg:6,spd:50,r:6,xp:7,spr:'spider',cd:.9,blood:'#6a2a5a'},
  bat:{n:'Nietoperz',hp:12,dmg:4,spd:66,r:4,xp:5,spr:'bat',cd:.8,fly:1,blood:'#5a3a6e'},
  skeleton:{n:'Szkielet',hp:34,dmg:8,spd:40,r:5,xp:11,spr:'skeleton',cd:1.1,blood:'#d8d4c4'},
- slime:{n:'Szlam',hp:28,dmg:6,spd:30,r:5,xp:8,spr:'slime',cd:1,blood:'#4cc35a'},
- fslime:{n:'Magma',hp:30,dmg:8,spd:32,r:5,xp:10,spr:'fslime',cd:1,blood:'#ff8a2a'},
+ slime:{n:'Szlam',hp:28,dmg:6,spd:30,r:5,xp:8,spr:'slime',loop:1,cd:1,blood:'#4cc35a'},
+ fslime:{n:'Magma',hp:30,dmg:8,spd:32,r:5,xp:10,spr:'fslime',loop:1,cd:1,blood:'#ff8a2a'},
  imp:{n:'Chochlik',hp:24,dmg:7,spd:46,r:5,xp:12,spr:'imp',cd:1.8,shoot:1,blood:'#c0392b'},
  queen:{n:'Matka Pająków',hp:520,dmg:14,spd:34,r:16,R:12,xp:260,spr:'queen',sc:3,cd:1.2,boss:1,summon:'spider',shot:'web',blood:'#6a2a5a'},
  boneking:{n:'Król Kości',hp:900,dmg:18,spd:36,r:13,R:10,xp:520,spr:'boneking',sc:2,cd:1.2,boss:1,summon:'skeleton',shot:'bone',blood:'#d8d4c4'},
@@ -497,7 +497,7 @@ function renderMap(m){
  if(camp){
   const items=[];
   for(const s of m.stalls)items.push({y:(s.y+s.h)*S,f:()=>img(s.spr,(s.x+s.w/2)*S,(s.y+s.h)*S+4)});
-  for(const tr of m.trees)items.push({y:(tr.y+1)*S,f:()=>img(tr.k,tr.x*S+16,(tr.y+1)*S+(tr.k.startsWith('rock')?0:4),hs(tr.x,tr.y)%2,1)});
+  for(const tr of m.trees)if(tr.k.startsWith('rock'))items.push({y:(tr.y+1)*S,f:()=>img(tr.k,tr.x*S+16,(tr.y+1)*S+(tr.k.startsWith('rock')?0:4),hs(tr.x,tr.y)%2,1)});
   items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
  }
  return c;
@@ -901,8 +901,9 @@ function render(){
   if(o.k==='forge'&&AS.forge){list.push({y:o.y,f:()=>drawSpr(AS.forge[(tm*7|0)%AS.forge.length],o.x,o.y)});lights.push({x:o.x,y:o.y-10,r:58+Math.sin(tm*12)*4,c:[255,130,40]})}
   if(o.k==='sign'){const sg=A1('sign');if(sg){list.push({y:o.y,f:()=>{shadow(o.x,o.y,7);drawSpr(sg,o.x,o.y+2)}});const f=Math.sin(tm*9)*2+Math.sin(tm*23)*1.2;lights.push({x:o.x+10.5,y:o.y-20,r:30+f,c:[255,150,60]})}}
   if(o.k==='npc')list.push({y:o.y,f:()=>{shadow(o.x,o.y,6);const fl=P&&P.x<o.x,nf=AS['npc_'+o.who];if(nf)drawSpr(nf[((tm*1.3+o.x*.01)|0)%nf.length],o.x,o.y+1,fl,false,CS);else drawSpr(SPR[o.who][(tm*1.5|0)%2],o.x,o.y+1,fl,false,CS)}})}
+ if(map.kind==='camp')for(const t of map.trees){if(t.k.startsWith('rock'))continue;const fs=AS[t.k];if(!fs)continue;const tx=t.x*T+8,ty=(t.y+1)*T+2,hh=(t.x*73856093^t.y*19349663)>>>0,fl=hh%2;list.push({y:ty-2,f:()=>drawSpr(fs[((tm*5+hh%8)|0)%fs.length],tx,ty,fl)})}
  for(const p of picks)list.push({y:p.y,f:()=>{if(p.k==='item'){const it=IT[p.key],ic=itemIcon(p.key),bob=Math.sin(tm*3+p.x)*1;ctx.globalAlpha=.35+.2*Math.sin(tm*4);R(p.x-1,p.y-14+p.z,2,12,RAR[it.tier].c);ctx.globalAlpha=1;shadow(p.x,p.y+1,4);ctx.imageSmoothingEnabled=true;ctx.drawImage(ic,p.x-7,p.y-13+p.z+bob,14,14);ctx.imageSmoothingEnabled=false;lights.push({x:p.x,y:p.y-4,r:it.tier>=2?26:16,c:it.tier===3?[255,140,40]:it.tier===2?[255,210,80]:it.tier===1?[90,160,255]:null});return}if(p.k==='gold'){R(p.x-2,p.y-3+p.z,4,4,'#f5c542');R(p.x-1,p.y-3+p.z,1,1,'#fff6c0');R(p.x-2,p.y+1+p.z,4,1,'#a07a10')}else{R(p.x-3,p.y-5+p.z,6,6,'#e0353a');R(p.x-2,p.y-4+p.z,2,2,'#ffb0b0')}}});
- for(const e of enemies)list.push({y:e.y+e.r,f:()=>{shadow(e.x,e.y+e.r*.9,e.r*1.2);const fs=SPR[e.d.spr],n=fs.length,[wn,an]=n>=8?[4,4]:n===6?[4,2]:n===4?[2,2]:[n,0];let fi;if(an&&e.atkA>0)fi=wn+Math.min(an-1,Math.floor((1-e.atkA/.4)*an));else fi=((tm*(e.d.fly?10:7)+e.ph)|0)%wn;if(e.d.boss)lights.push({x:e.x,y:e.y,r:56,c:[255,40,40]});drawSpr(fs[fi],e.x,e.y+e.r+1-(e.d.fly?4+Math.sin(tm*6+e.ph)*2:0),e.face<0,e.hit>0,ESC(e));if(e.slow>0){ctx.fillStyle='rgba(120,200,255,.25)';ctx.fillRect(e.x-e.r-1,e.y-e.r*1.6,e.r*2+2,e.r*2.6)}}});
+ for(const e of enemies)list.push({y:e.y+e.r,f:()=>{shadow(e.x,e.y+e.r*.9,e.r*1.2);const fs=SPR[e.d.spr],n=fs.length,[wn,an]=e.d.loop&&n>=8?[n,0]:n>=8?[4,4]:n===6?[4,2]:n===4?[2,2]:[n,0];let fi;if(an&&e.atkA>0)fi=wn+Math.min(an-1,Math.floor((1-e.atkA/.4)*an));else fi=((tm*(e.d.fly?10:7)+e.ph)|0)%wn;if(e.d.boss)lights.push({x:e.x,y:e.y,r:56,c:[255,40,40]});drawSpr(fs[fi],e.x,e.y+e.r+1-(e.d.fly?4+Math.sin(tm*6+e.ph)*2:0),e.face<0,e.hit>0,ESC(e));if(e.slow>0){ctx.fillStyle='rgba(120,200,255,.25)';ctx.fillRect(e.x-e.r-1,e.y-e.r*1.6,e.r*2+2,e.r*2.6)}}});
  if(P&&state!=='menu')list.push({y:P.y+P.r,f:()=>{shadow(P.x,P.y+P.r-1,6);const fs=SPR[save.cls],na=fs.length>4;let fi=0,bob=0;if(na&&P.atkA>0)fi=4+Math.min(3,Math.floor((1-P.atkA/P.atkM)*4));else if(P.moving)fi=na?(P.walk|0)%4:(P.walk|0)%2;else bob=Math.sin(tm*2.5)>.6?-.5:0;if(!(P.inv>0&&(tm*20|0)%2))drawSpr(fs[fi]||fs[0],P.x,P.y+P.r+1+bob,P.face<0,P.inv>.25,CS)}});
  list.sort((a,b)=>a.y-b.y);list.forEach(i=>i.f());
  for(const p of parts)if(!p.glow){ctx.globalAlpha=clamp(p.life*2.5,0,1);R(p.x,p.y,p.s,p.s,p.c)}ctx.globalAlpha=1;
