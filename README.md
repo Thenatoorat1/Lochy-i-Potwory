@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.15.0** – nowe, dokładniejsze sprite'y bohaterów (Wojownik, Mag, Łucznik): 8 klatek z Gemini (chód + atak), 4x wyższa rozdzielczość
 - **0.14.5** – podpisy postaci w obozie (Kowal, Handlarz, Mistrz Gildii, Wróżka) wyświetlane nad ich głowami, nie na postaciach
 - **0.14.4** – w lochach kamera zawsze trzyma gracza na środku ekranu, na każdym poziomie zoomu
 - **0.14.3** – na komputerze też ikona plecaka (nad miksturami na dolnym pasku) otwiera ekwipunek
