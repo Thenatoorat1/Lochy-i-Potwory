@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.36.0** – nowe dźwięki (Magnific): pająk (sieć, kwas, skok, wściekłość) i mini bossy (ogień, pazury, mroczne zaklęcie, skrzydła, wskrzeszenie); każdy w 2 wariantach losowanych. Oryginały w audio_src_originals/.
 - **0.35.1** – przyciski dotykowe (telefon) używają nowych ikon: atak zależny od klasy, moc, mikstury, zwoje.
 - **0.35.0** – imię gracza: po wyborze klasy trzeba wpisać imię bohatera (max 14 znaków); widać je na ekranie gry, przy przycisku Kontynuuj i w High Score.
 - **0.34.1** – ikony ataku Maga (kula ognia) i Łucznika (strzała) na pasku skrótów.
