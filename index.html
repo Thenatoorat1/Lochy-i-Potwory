@@ -203,7 +203,7 @@ body.touch #ib{display:none!important}#bMP{right:0}
 <script src="assets2.js"></script>
 <script>
 {
-const VERSION='0.34.1',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.35.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -666,10 +666,10 @@ function afterEq(){const s=stats();P.hp=Math.min(P.hp,s.mhp);P.mp=Math.min(P.mp,
 
 const HSK='lochy_hs';
 function loadHS(){try{const a=JSON.parse(localStorage.getItem(HSK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
-function recordScore(){if(!run||run.rec)return;run.rec=1;const p=run.pts|0;if(p<=0)return;const a=loadHS();a.push({p,cls:save.cls,lv:save.lvl,fl:run.floor,k:run.kills|0,w:run.kind==='f'?(run.d.n||run.d.name||'Loch'):'Losowe lochy',t:Date.now()});a.sort((x,y)=>y.p-x.p);try{localStorage.setItem(HSK,JSON.stringify(a.slice(0,10)))}catch(e){}}
+function recordScore(){if(!run||run.rec)return;run.rec=1;const p=run.pts|0;if(p<=0)return;const a=loadHS();a.push({p,nm:save.name||'',cls:save.cls,lv:save.lvl,fl:run.floor,k:run.kills|0,w:run.kind==='f'?(run.d.n||run.d.name||'Loch'):'Losowe lochy',t:Date.now()});a.sort((x,y)=>y.p-x.p);try{localStorage.setItem(HSK,JSON.stringify(a.slice(0,10)))}catch(e){}}
 function renderHS(){const a=loadHS(),el=$('hslist');if(!a.length){el.innerHTML='<p class="hsn">Brak wyników. Zejdź do lochów i pokonaj potwory!</p>';return}
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- el.innerHTML='<div class="hsw"><table class="hst"><tr><th>#</th><th>Bohater</th><th>Miejsce</th><th style="text-align:right">Punkty</th></tr>'+a.map((r,i)=>{const d=new Date(r.t),ds=d.toLocaleDateString('pl-PL');return`<tr><td>${i+1}</td><td>${esc((CLS[r.cls]||{name:r.cls}).name)}<small>poz. ${r.lv|0}</small></td><td>${esc(r.w)}<small>piętro ${r.fl|0} · ${r.k|0} zabitych · ${ds}</small></td><td class="p">${r.p}</td></tr>`}).join('')+'</table></div>'}
+ el.innerHTML='<div class="hsw"><table class="hst"><tr><th>#</th><th>Bohater</th><th>Miejsce</th><th style="text-align:right">Punkty</th></tr>'+a.map((r,i)=>{const d=new Date(r.t),ds=d.toLocaleDateString('pl-PL');return`<tr><td>${i+1}</td><td>${esc(r.nm||(CLS[r.cls]||{name:r.cls}).name)}<small>${r.nm?esc((CLS[r.cls]||{name:r.cls}).name)+' · ':''}poz. ${r.lv|0}</small></td><td>${esc(r.w)}<small>piętro ${r.fl|0} · ${r.k|0} zabitych · ${ds}</small></td><td class="p">${r.p}</td></tr>`}).join('')+'</table></div>'}
 function persist(){try{localStorage.setItem('lochy_save',JSON.stringify(save))}catch(e){}}
 let BUF={str:0,spd:0,def:0},blessed=false;
 function stats(raw){const c=CLS[save.cls],l=save.lvl,b=!raw,ib=IB();const mhp=Math.round((c.hp+(l-1)*c.hpL+save.arm*16+ib.hp)*(b&&blessed?1.1:1));return{mhp,mmp:Math.round(c.mp+(l-1)*c.mpL+ib.mp),dmg:(c.dmg+(l-1)*c.dmgL+ib.dmg)*(1+save.wpn*.18)*(b&&BUF.str>0?1.35:1),def:Math.min(.75,save.arm*.04+ib.arm*.012+(b&&BUF.def>0?.3:0)),spd:c.spd*(1+ib.spd)*(b&&BUF.spd>0?1.25:1),cd:c.cd/(1+ib.as)*(b&&BUF.spd>0?.8:1),crit:.1+ib.crit,reg:c.reg+ib.reg,xpm:1+ib.xp,gm:1+ib.gold}}
@@ -893,6 +893,7 @@ $('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');i
  else if(k==='scr'){const f=SCR[v];if(save.gold>=f.c&&save.scr[v]<5){save.gold-=f.c;save.scr[v]++;sfx('buy')}}
  else if(k==='run'){startRun(v,w);return}
  else if(k==='camp'){closePanel();return}
+ else if(k==='name'){startNamed();return}
  else if(k==='home'){recordScore();persist();closePanel();run=null;state='menu';showTitle('menu');return}
  persist();if(refresh)refresh()});
 $('pclose').onclick=closePanel;
@@ -949,7 +950,7 @@ function titleDraw(now){const cv2=$('tcv'),dpr=Math.min(2,devicePixelRatio||1),W
  $('tui').style.opacity=cl((T-2.2)/.6);drawPrev(T);if(((T*4)|0)!==TS.lu){TS.lu=(T*4)|0;sndUI()}}
 
 function showMenu(){$('menu').classList.add('tm');$('title').hidden=false;$('menu').hidden=false;$('zb').hidden=true;$('sb').hidden=true;state='menu';$('ver').textContent='Wersja '+VERSION;
- $('cont').innerHTML=save?`<button class="btn" id="bcont">Kontynuuj: ${CLS[save.cls].name}, poziom ${save.lvl}</button><span class="tag" style="margin:0">albo zacznij od nowa:</span>`:'';
+ $('cont').innerHTML=save?`<button class="btn" id="bcont">Kontynuuj: ${save.name?save.name+' ('+CLS[save.cls].name+')':CLS[save.cls].name}, poziom ${save.lvl}</button><span class="tag" style="margin:0">albo zacznij od nowa:</span>`:'';
  if(save)$('bcont').onclick=()=>{P=newPlayer(0,0);enterCamp()};
  const ks=Object.keys(CLS);if(!ks.includes(TS.sel))TS.sel=save?save.cls:'warrior';
  $('classes').innerHTML=ks.map(k=>`<button class="ctab" role="tab" data-c="${k}" aria-selected="${k===TS.sel}" tabindex="${k===TS.sel?0:-1}"><img src="${HERO[k].g}" alt=""><span>${CLS[k].name}</span></button>`).join('');
@@ -960,12 +961,14 @@ function selClass(k,focus){TS.sel=k;const c=CLS[k],MX={hp:150,mp:120,dmg:17,spd:
  const bar=(n,v,m,col)=>`<div class="bar"><span>${n}</span><i><b style="width:${Math.round(v/m*100)}%;background:${col}"></b></i><span>${v}</span></div>`;
  $('cpanel').innerHTML=`<div class="cstage"><canvas id="cprev" width="48" height="36"></canvas></div><div class="cinfo"><h2>${c.name}</h2><div class="bars">${bar('Zdrowie',c.hp,MX.hp,'linear-gradient(90deg,#a3241f,#ff5a4a)')}${bar('Mana',c.mp,MX.mp,'linear-gradient(90deg,#1f4ea3,#5aa9ff)')}${bar('Atak',c.dmg,MX.dmg,'linear-gradient(90deg,#a37a1f,#f5c542)')}${bar('Szybkość',c.spd,MX.spd,'linear-gradient(90deg,#2a8a4a,#7be08a)')}</div><p>${c.desc}</p><p class="sk">Broń: <b>${c.wpn}</b> · Umiejętność: <b>${c.sk}</b> (${c.skc} many)</p><button class="tbtn nine" id="cpick">Wybierz: ${c.name}</button></div>`;
  $('cpick').onclick=()=>pickClass(k);if(focus)sfx('ui')}
-function pickClass(k){sfx('lvl');save=DEF(k);P=newPlayer(0,0);persist();enterCamp()}
+let pendCls=null;
+function pickClass(k){pendCls=k;sfx('ui');panel('Imię bohatera',`<p class="sub">Jak masz na imię, ${CLS[k].name==='Wojownik'?'wojowniku':CLS[k].name==='Mag'?'magu':'łuczniku'}? Imię pojawi się w grze i w tabeli High Score.</p><div class="rows"><div class="row"><input id="pname" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Wpisz imię" style="grid-column:1/-1;width:100%;box-sizing:border-box;background:#0d1017;color:#fff;border:2px solid #5a6486;padding:12px;font:16px monospace"></div><div class="row"><div><b>Gotowe?</b><small>Maks. 14 znaków.</small></div><span class="have"></span><button class="btn" data-a="name">Zaczynamy</button></div></div>`,null);const el=$('pname');if(el){el.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();startNamed()}};setTimeout(()=>el.focus(),30)}}
+function startNamed(){const k=pendCls;if(!k)return;const el=$('pname'),n=(el?el.value:'').replace(/[<>&"]/g,'').trim().slice(0,14);sfx('lvl');save=DEF(k);save.name=n||CLS[k].name;P=newPlayer(0,0);persist();pendCls=null;closePanel();enterCamp()}
 function drawPrev(T){const cv=$('cprev');if(!cv||$('menu').hidden)return;const fs=SPR[TS.sel];if(!fs)return;const f0=fs[0];const PW=f0.hr>1?120:f0.width,PH=f0.hr>1?128:f0.height;if(cv.width!==PW){cv.width=PW;cv.height=PH}
  const g=cv.getContext('2d'),cyc=T%4,na=fs.length>4,i=cyc<2.6||!na?((T*7)|0)%4:4+Math.min(3,((cyc-2.6)*7)|0);g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=false;const fr=fs[i]||f0;g.drawImage(fr,Math.round((PW-fr.width)/2),PH-fr.height)}
 
 /* ---------- input ---------- */
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&state==='play')e.preventDefault();if(!K[k])press(k);K[k]=1});
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&state==='play')e.preventDefault();if(!K[k])press(k);K[k]=1});
 addEventListener('keyup',e=>{K[e.key.toLowerCase()]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;mouse.down=false});
 function press(k){if(k==='m'){cycleSnd();return}if(k==='+'||k==='=')setZoom(1);else if(k==='-'||k==='_')setZoom(-1);if(k==='escape'&&!$('panel').hidden){closePanel();return}if(k==='escape'&&state==='play'&&$('panel').hidden){openPause();return}if(k==='i'&&state==='play'){if(!$('panel').hidden&&$('ptitle').textContent==='Ekwipunek')closePanel();else if($('panel').hidden)openInv();return}if(state!=='play'||paused)return;if(k==='e')interact();else if(k==='q')usePot('hp');else if(k==='r')usePot('mp');else if(k==='f')skill();else if(k==='1')useScroll('meteor');else if(k==='2')useScroll('home')}
@@ -1135,7 +1138,7 @@ function hud(){const VW=UW,VH=UH,s=stats(),c=CLS[save.cls],narrow=VW<330;
  txt(Math.ceil(P.hp)+'/'+s.mhp,bx+half/2,barY+1,'#ffffff','center',narrow?6:8);txt(Math.floor(P.mp)+'/'+s.mmp,bx+bw-half/2,barY+1,'#ffffff','center',narrow?6:8);
  if(P.hp<s.mhp*.3){ctx.fillStyle=`rgba(180,0,0,${.12+Math.sin(tm*6)*.08})`;ctx.fillRect(0,0,VW,VH)}
  if(!touchMode){const n=6,sx=Math.round(VW/2-(n*26+6)/2);const pre=VH-50;slot(sx,pre,save.cls,clamp(P.atkCd/s.cd,0,1),'LPM');slot(sx+26,pre,'skill',clamp(P.skCd/c.skcd,0,1),'PPM/F');slot(sx+52,pre,'hp',0,'Q',save.pots.hp);{const k=UZ*SC,L=Math.round((sx+76)*k-26),Tp=Math.round(pre*k-58),ib=$('ib');if(ib._p!==L+','+Tp){ib._p=L+','+Tp;ib.style.left=L+'px';ib.style.top=Tp+'px'}}slot(sx+78,pre,'mp',0,'R',save.pots.mp);if(save.scr){slot(sx+110,pre,'meteor',0,'1',save.scr.meteor);slot(sx+136,pre,'home',0,'2',save.scr.home)}}
- txt(narrow?'Poz. '+save.lvl:c.name+' · Poz. '+save.lvl,6,tl,'#e8ebf2');bar(6,tl+12,narrow?60:96,3,save.xp/xpNeed(save.lvl),'#9b6bff','#c9a8ff');
+ txt(narrow?'Poz. '+save.lvl:(save.name?save.name+' · '+c.name:c.name)+' · Poz. '+save.lvl,6,tl,'#e8ebf2');bar(6,tl+12,narrow?60:96,3,save.xp/xpNeed(save.lvl),'#9b6bff','#c9a8ff');
  R(7,tl+20,6,6,'#f5c542');R(8,tl+21,2,2,'#fff6c0');R(7,tl+25,6,1,'#a07a10');txt(''+save.gold,17,tl+19,'#f5c542');
  if(touchMode)touchCounts();
  else txt(map.name||'Obóz',6,tl+32,'#a3abbd','left',8);
