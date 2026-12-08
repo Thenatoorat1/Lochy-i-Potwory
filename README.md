@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.23.1** – poprawione opisy na drogowskazie (brama i wróżka zamienione)
 - **0.23.0** – nowa brama i portal powrotu (8 klatek), drzewa ruszają się tylko co jakiś czas, napisy przy drogowskazie
 - **0.22.1** – NPC, Wróżka i drogowskaz w podwójnej rozdzielczości (ostrość jak u bohaterów)
 - **0.22.0** – nowe rekwizyty, schody, podłogi, mury i trawa; ikony przedmiotów z arkusza Gemini (95 szt.); wygląd bohatera zależy od klasy pancerza na tułowiu (potrzebne arkusze hero_<klasa>_<tier>)
