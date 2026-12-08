@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.34.1** – ikony ataku Maga (kula ognia) i Łucznika (strzała) na pasku skrótów.
 - **0.34.0** – High Score (lokalny, top 10: punkty za zabójstwa, piętra i bossów; przycisk w menu głównym) oraz menu pauzy pod Esc z przyciskiem „Wróć do ekranu głównego”.
 - **0.33.0** – nowe ikony paska skrótów (atak wojownika, umiejętność, mikstura życia, mikstura many, zwój ognistego deszczu, zwój powrotu) w assets2.js; Mag i Łucznik mają nadal stare ikony ataku.
 - **0.32.3** – zakładki także u Kowala (Ulepszenia / Skup broni i zbroi) i Wróżki (Kup / Sprzedaj mikstury i zwoje, 40% ceny). Handlarz skupuje wszystko.
