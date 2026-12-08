@@ -33,9 +33,9 @@ def sheet_frames(im,cols,rows,scale,anchor='bbox',align='bottom',minbig=1500,sha
     return out
 
 fz=L3('9266f85d')
-idl=sheet_frames(fz.crop((375,0,1536,200)),8,1,.3,'feet','bottom',minbig=5000)
-save('npc_fairy',[shadow_under(f,.5,8,70) for f in idl]);print(idl[0].size)
-fl=sheet_frames(fz.crop((270,555,1536,752)),8,1,.3,'feet','bottom',minbig=5000)
+idl=sheet_frames(fz.crop((375,0,1536,200)),8,1,.6,'feet','bottom',minbig=5000)
+save('npc_fairy',[shadow_under(f,.5,16,70) for f in idl]);print(idl[0].size)
+fl=sheet_frames(fz.crop((270,555,1536,752)),8,1,.6,'feet','bottom',minbig=5000)
 save('fairy_fly',fl);print(fl[0].size)
 P='/home/claude/lochy-i-potwory/assets.js'
 s=open(P).read();J=json.loads(s[len('window.ASSETS='):].rstrip().rstrip(';'))
@@ -43,7 +43,7 @@ for k,fr in OUT.items():
     w,h=fr[0].size;sh=Image.new('RGBA',(w*len(fr),h),(0,0,0,0))
     for i,f in enumerate(fr):sh.paste(f,(i*w,0))
     b=io.BytesIO();sh.save(b,'PNG',optimize=True)
-    J[k]={'u':'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode(),'w':w,'h':h,'n':len(fr),'hr':2}
+    J[k]={'u':'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode(),'w':w,'h':h,'n':len(fr),'hr':(4 if k.startswith(('npc','fairy')) else 3 if k=='sign' else 2)}
     sh.save(f'out3_{k}.png')
 open(P,'w').write('window.ASSETS='+json.dumps(J,separators=(',',':'))+';')
 print('ok')
