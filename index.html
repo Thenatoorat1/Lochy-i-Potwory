@@ -242,7 +242,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.41.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.42.0',VL='Alpha 0.42.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -718,15 +718,15 @@ function fbTop(){return fetch(FBU+':runQuery?key='+FB.k,{method:'POST',headers:{
 function recordScore(){if(!run||run.rec)return;run.rec=1;const p=run.pts|0;if(p<=0)return;const a=loadHS(),w=run.kind==='f'?(run.d.n||run.d.name||'Loch'):'Losowe lochy';a.push({p,nm:save.name||'',cls:save.cls,lv:save.lvl,fl:run.floor,k:run.kills|0,w,v:VERSION,t:Date.now()});a.sort((x,y)=>y.p-x.p);try{localStorage.setItem(HSK,JSON.stringify(a.slice(0,10)))}catch(e){}
  fbSubmit({name:save.name||(CLS[save.cls]||{name:'Bohater'}).name,score:p,version:VERSION,floor:run.floor|0,cls:save.cls,t:Math.floor(Date.now()/1000)});hsGt=0}
 const hsEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function renderHS(){const el=$('hslist');document.querySelectorAll('.hsb[data-hs]').forEach(b=>{const k=b.dataset.hs;b.classList.toggle('on',k===hsTab||(k==='v'&&hsVer));if(k==='v'){b.disabled=hsTab!=='g';b.textContent=hsVer?'Tylko v'+VERSION:'Wszystkie wersje'}});
+function renderHS(){const el=$('hslist');document.querySelectorAll('.hsb[data-hs]').forEach(b=>{const k=b.dataset.hs;b.classList.toggle('on',k===hsTab||(k==='v'&&hsVer));if(k==='v'){b.disabled=hsTab!=='g';b.textContent=hsVer?'Tylko '+VL:'Wszystkie wersje'}});
  if(hsTab==='l'){const a=loadHS();if(!a.length){el.innerHTML='<p class="hsn">Brak wyników. Zejdź do lochów i pokonaj potwory!</p>';return}
-  el.innerHTML='<div class="hsw"><table class="hst"><tr><th>#</th><th>Bohater</th><th>Miejsce</th><th style="text-align:right">Punkty</th></tr>'+a.map((r,i)=>{const d=new Date(r.t),ds=d.toLocaleDateString('pl-PL');return`<tr><td>${i+1}</td><td>${hsEsc(r.nm||(CLS[r.cls]||{name:r.cls}).name)}<small>${r.nm?hsEsc((CLS[r.cls]||{name:r.cls}).name)+' · ':''}poz. ${r.lv|0}</small></td><td>${hsEsc(r.w)}<small>piętro ${r.fl|0} · ${r.k|0} zabitych · ${ds}${r.v?' · v'+hsEsc(r.v):''}</small></td><td class="p">${r.p}</td></tr>`}).join('')+'</table></div>';return}
+  el.innerHTML='<div class="hsw"><table class="hst"><tr><th>#</th><th>Bohater</th><th>Miejsce</th><th style="text-align:right">Punkty</th></tr>'+a.map((r,i)=>{const d=new Date(r.t),ds=d.toLocaleDateString('pl-PL');return`<tr><td>${i+1}</td><td>${hsEsc(r.nm||(CLS[r.cls]||{name:r.cls}).name)}<small>${r.nm?hsEsc((CLS[r.cls]||{name:r.cls}).name)+' · ':''}poz. ${r.lv|0}</small></td><td>${hsEsc(r.w)}<small>piętro ${r.fl|0} · ${r.k|0} zabitych · ${ds}${r.v?' · Alpha '+hsEsc(r.v):''}</small></td><td class="p">${r.p}</td></tr>`}).join('')+'</table></div>';return}
  const stale=Date.now()-hsGt>60000;
  if(!hsG||stale){if(!hsG)el.innerHTML='<p class="hsn">Wczytywanie wyników…</p>';if(!renderHS.b){renderHS.b=1;flushHSQ();fbTop().then(r=>{hsG=r;hsGt=Date.now();hsErr=false}).catch(()=>{hsErr=true;hsGt=Date.now()-50000}).then(()=>{renderHS.b=0;if(!$('thsc').hidden&&hsTab==='g')renderHS()})}}
  if(!hsG){if(hsErr)el.innerHTML='<p class="hsn">Nie udało się połączyć z listą globalną. <small class="err">Sprawdź internet; zakładka Lokalne działa bez sieci.</small></p>';return}
  let a=hsG;if(hsVer)a=a.filter(r=>r.version===VERSION);a=a.slice(0,50);
- if(!a.length){el.innerHTML='<p class="hsn">'+(hsVer?'Brak wyników z tej wersji gry. Kliknij „Tylko v'+VERSION+'", aby pokazać wszystkie.':'Brak wyników. Bądź pierwszy!')+'</p>';return}
- el.innerHTML='<div class="hsw"><table class="hst"><tr><th>#</th><th>Gracz</th><th>Wersja</th><th style="text-align:right">Punkty</th></tr>'+a.map((r,i)=>`<tr><td>${i+1}</td><td>${hsEsc(r.name)}<small>${hsEsc((CLS[r.cls]||{name:r.cls}).name)} · piętro ${r.floor|0}</small></td><td>v${hsEsc(r.version)}</td><td class="p">${r.score}</td></tr>`).join('')+'</table></div>'}
+ if(!a.length){el.innerHTML='<p class="hsn">'+(hsVer?'Brak wyników z tej wersji gry. Kliknij „Tylko '+VL+'", aby pokazać wszystkie.':'Brak wyników. Bądź pierwszy!')+'</p>';return}
+ el.innerHTML='<div class="hsw"><table class="hst"><tr><th>#</th><th>Gracz</th><th>Wersja</th><th style="text-align:right">Punkty</th></tr>'+a.map((r,i)=>`<tr><td>${i+1}</td><td>${hsEsc(r.name)}<small>${hsEsc((CLS[r.cls]||{name:r.cls}).name)} · piętro ${r.floor|0}</small></td><td>Alpha ${hsEsc(r.version)}</td><td class="p">${r.score}</td></tr>`).join('')+'</table></div>'}
 document.querySelectorAll('.hsb[data-hs]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.hs;if(k==='v')hsVer=!hsVer;else hsTab=k;renderHS();b.blur()}));
 function persist(){try{localStorage.setItem('lochy_save',JSON.stringify(save))}catch(e){}}
 let BUF={str:0,spd:0,def:0},blessed=false;
@@ -964,7 +964,7 @@ const TS={on:false,t0:0,stage:'press',em:[],sw:null,im:{}};
 function titleInit(){const A=window.ASSETS||{};document.documentElement.style.setProperty('--nine',A.ui_nine?`url(${A.ui_nine.u})`:'none');
  for(const k of ['t_bg','t_title','t_gate','t_swirl'])if(A[k]){const i=new Image();i.src=A[k].u;TS.im[k]=i}
  const sw=TS.im.t_swirl;if(sw)sw.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.drawImage(sw,0,0);g.globalCompositeOperation='destination-in';const rg=g.createRadialGradient(64,64,40,64,64,63);rg.addColorStop(0,'#000');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,128,128);TS.sw=c};
- $('tver').textContent='v'+VERSION;
+ $('tver').textContent=VL;
  if(matchMedia('(pointer:coarse)').matches)$('press').textContent='DOTKNIJ EKRANU';
  const vm=$('vm'),vs=$('vs'),upd=()=>{$('vmv').textContent=vm.value;$('vsv').textContent=vs.value};vm.value=Math.round(SND.vm*100);vs.value=Math.round(SND.vs*100);upd();
  vm.oninput=vs.oninput=e=>{SND.setVol(vm.value/100,vs.value/100);upd()};vs.onchange=()=>sfx('coin');
@@ -1007,7 +1007,7 @@ function titleDraw(now){const cv2=$('tcv'),dpr=Math.min(2,devicePixelRatio||1),W
  g.globalAlpha=1;
  $('tui').style.opacity=cl((T-2.2)/.6);drawPrev(T);if(((T*4)|0)!==TS.lu){TS.lu=(T*4)|0;sndUI()}}
 
-function showMenu(){$('menu').classList.add('tm');$('title').hidden=false;$('menu').hidden=false;$('zb').hidden=true;$('sb').hidden=true;state='menu';$('ver').textContent='Wersja '+VERSION;
+function showMenu(){$('menu').classList.add('tm');$('title').hidden=false;$('menu').hidden=false;$('zb').hidden=true;$('sb').hidden=true;state='menu';$('ver').textContent='Wersja '+VL;
  $('cont').innerHTML=save?`<button class="btn" id="bcont">Kontynuuj: ${save.name?save.name+' ('+CLS[save.cls].name+')':CLS[save.cls].name}, poziom ${save.lvl}</button><span class="tag" style="margin:0">albo zacznij od nowa:</span>`:'';
  if(save)$('bcont').onclick=()=>{P=newPlayer(0,0);enterCamp()};
  const ks=Object.keys(CLS);if(!ks.includes(TS.sel))TS.sel=save?save.cls:'warrior';
@@ -1219,7 +1219,7 @@ function hud(){const VW=UW,VH=UH,s=stats(),c=CLS[save.cls],narrow=VW<330;
   if(boss&&map.explored[(boss.y/T|0)*map.w+(boss.x/T|0)])R(mx+(boss.x/T|0)-1,my+(boss.y/T|0)-1,3,3,'#ff3b30');
   if((tm*4|0)%2)R(mx+(P.x/T|0)-1,my+(P.y/T|0)-1,3,3,'#ffffff');else R(mx+(P.x/T|0),my+(P.y/T|0),1,1,'#ffffff')}
  if(boss&&boss.ag){const w=Math.min(240,VW-24),x=Math.round((VW-w)/2),y=touchMode?74:60;txt(boss.d.n+' · poz. '+boss.lvl,VW/2,y-11,'#ff4536','center');bar(x,y,w,6,boss.hp/boss.mhp,'#c0202a','#ff6a5a','#2a0a0a')}
- txt('v'+VERSION,VW-4,VH-9,'#6a7286','right',6);
+ txt(VL,VW-4,VH-9,'#6a7286','right',6);
  if(banner){const a=clamp(banner.life,0,1),y=Math.round(VH*.26);ctx.globalAlpha=a;txt(banner.t,VW/2,y,banner.c,'center',VW<340?12:16);txt(banner.s,VW/2,y+22,'#c9d0de','center',VW<340?6:8);ctx.globalAlpha=1}}
 
 /* ---------- loop & boot ---------- */

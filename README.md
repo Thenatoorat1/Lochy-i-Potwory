@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.42.0** – dopisek „Alpha” przy numerze wersji (menu, ekran gry, High Score).
 - **0.41.0** – globalna lista High Score (Firebase Firestore): nazwa gracza, wynik i numer wersji gry; zakładki Globalne/Lokalne, filtr „tylko ta wersja”, kolejka wysyłki gdy brak sieci.
 - **0.40.0** – ikony głośniczka w grze (wszystko / bez muzyki / wyciszony, przekreślony) oraz przycisk menu z trzema kreskami na telefonie (odpowiednik Esc).
 - **0.39.0** – dźwięki ognia: ognisko w bazie, palenisko kowala i ciche pochodnie (pętle, głośność zależy od odległości).
