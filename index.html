@@ -145,6 +145,7 @@ body.touch #ib{display:none!important}#bMP{right:0}
 #ldr .bar{width:min(380px,76vw);height:18px;border:3px solid #8a6a1c;background:#10121a;padding:2px;box-shadow:0 0 0 2px #000,0 0 16px rgba(245,197,66,.15)}
 #ldr .bar i{display:block;height:100%;width:0%;background:repeating-linear-gradient(90deg,#f5c542 0 8px,#d99f1e 8px 10px)}
 #ldr p{margin:0;font-size:10px;color:#b9b2a0;letter-spacing:.06em}
+.hstabs{display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap}.hsb{font:700 11px 'Press Start 2P',monospace;padding:8px 10px;background:rgba(14,10,20,.75);border:2px solid #6b5a3a;color:#d9c9a0;cursor:pointer;border-radius:6px}.hsb.on{background:#6b5a3a;color:#fff}.hsb:disabled{opacity:.4;cursor:default}.hsn small.err{color:#e08a7a}
 </style>
 
 <canvas id="game" aria-label="Plansza gry Lochy i Potwory"></canvas>
@@ -167,6 +168,7 @@ body.touch #ib{display:none!important}#bMP{right:0}
     </div>
     <div id="thsc" class="tpanel nine" hidden>
       <h3>High Score</h3>
+      <div class="hstabs"><button class="hsb on" data-hs="g">Globalne</button><button class="hsb" data-hs="l">Lokalne</button><button class="hsb" data-hs="v" id="hsv">Wszystkie wersje</button></div>
       <div id="hslist"></div>
       <button class="tbtn nine" data-t="back" style="margin-top:12px">Wróć</button>
     </div>
@@ -240,7 +242,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.40.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.41.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -705,10 +707,27 @@ function afterEq(){const s=stats();P.hp=Math.min(P.hp,s.mhp);P.mp=Math.min(P.mp,
 
 const HSK='lochy_hs';
 function loadHS(){try{const a=JSON.parse(localStorage.getItem(HSK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
-function recordScore(){if(!run||run.rec)return;run.rec=1;const p=run.pts|0;if(p<=0)return;const a=loadHS();a.push({p,nm:save.name||'',cls:save.cls,lv:save.lvl,fl:run.floor,k:run.kills|0,w:run.kind==='f'?(run.d.n||run.d.name||'Loch'):'Losowe lochy',t:Date.now()});a.sort((x,y)=>y.p-x.p);try{localStorage.setItem(HSK,JSON.stringify(a.slice(0,10)))}catch(e){}}
-function renderHS(){const a=loadHS(),el=$('hslist');if(!a.length){el.innerHTML='<p class="hsn">Brak wyników. Zejdź do lochów i pokonaj potwory!</p>';return}
- const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- el.innerHTML='<div class="hsw"><table class="hst"><tr><th>#</th><th>Bohater</th><th>Miejsce</th><th style="text-align:right">Punkty</th></tr>'+a.map((r,i)=>{const d=new Date(r.t),ds=d.toLocaleDateString('pl-PL');return`<tr><td>${i+1}</td><td>${esc(r.nm||(CLS[r.cls]||{name:r.cls}).name)}<small>${r.nm?esc((CLS[r.cls]||{name:r.cls}).name)+' · ':''}poz. ${r.lv|0}</small></td><td>${esc(r.w)}<small>piętro ${r.fl|0} · ${r.k|0} zabitych · ${ds}</small></td><td class="p">${r.p}</td></tr>`}).join('')+'</table></div>'}
+const FB={p:'lochy-potwory',k:'AIzaSyBQaOvSN19uWlMm4NEBAg6AJOzOyN9vn'},FBU='https://firestore.googleapis.com/v1/projects/'+FB.p+'/databases/(default)/documents',HSQ='lochy_hsq';
+let hsTab='g',hsVer=false,hsG=null,hsGt=0,hsErr=false;
+function fbSend(r){const f={name:{stringValue:String(r.name).slice(0,16)},score:{integerValue:String(r.score|0)},version:{stringValue:String(r.version).slice(0,12)},floor:{integerValue:String(r.floor|0)},cls:{stringValue:String(r.cls||'')},t:{integerValue:String(r.t|0)}};
+ return fetch(FBU+'/scores?key='+FB.k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})}).then(x=>{if(!x.ok)throw 0})}
+function flushHSQ(){let q;try{q=JSON.parse(localStorage.getItem(HSQ)||'[]')}catch(e){q=[]}if(!q.length||flushHSQ.b)return;flushHSQ.b=1;
+ (function nx(){const r=q[0];if(!r){flushHSQ.b=0;try{localStorage.setItem(HSQ,'[]')}catch(e){}hsGt=0;return}fbSend(r).then(()=>{q.shift();nx()}).catch(()=>{flushHSQ.b=0;try{localStorage.setItem(HSQ,JSON.stringify(q.slice(0,20)))}catch(e){}})})()}
+function fbSubmit(r){let q;try{q=JSON.parse(localStorage.getItem(HSQ)||'[]')}catch(e){q=[]}q.push(r);try{localStorage.setItem(HSQ,JSON.stringify(q.slice(-20)))}catch(e){}flushHSQ.b=0;flushHSQ()}
+function fbTop(){return fetch(FBU+':runQuery?key='+FB.k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:100}})}).then(x=>{if(!x.ok)throw 0;return x.json()}).then(a=>a.filter(o=>o.document).map(o=>{const f=o.document.fields||{},g=k=>f[k]?(f[k].stringValue!==undefined?f[k].stringValue:+f[k].integerValue):'';return{name:g('name'),score:g('score'),version:g('version'),floor:g('floor'),cls:g('cls')}}))}
+function recordScore(){if(!run||run.rec)return;run.rec=1;const p=run.pts|0;if(p<=0)return;const a=loadHS(),w=run.kind==='f'?(run.d.n||run.d.name||'Loch'):'Losowe lochy';a.push({p,nm:save.name||'',cls:save.cls,lv:save.lvl,fl:run.floor,k:run.kills|0,w,v:VERSION,t:Date.now()});a.sort((x,y)=>y.p-x.p);try{localStorage.setItem(HSK,JSON.stringify(a.slice(0,10)))}catch(e){}
+ fbSubmit({name:save.name||(CLS[save.cls]||{name:'Bohater'}).name,score:p,version:VERSION,floor:run.floor|0,cls:save.cls,t:Math.floor(Date.now()/1000)});hsGt=0}
+const hsEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderHS(){const el=$('hslist');document.querySelectorAll('.hsb[data-hs]').forEach(b=>{const k=b.dataset.hs;b.classList.toggle('on',k===hsTab||(k==='v'&&hsVer));if(k==='v'){b.disabled=hsTab!=='g';b.textContent=hsVer?'Tylko v'+VERSION:'Wszystkie wersje'}});
+ if(hsTab==='l'){const a=loadHS();if(!a.length){el.innerHTML='<p class="hsn">Brak wyników. Zejdź do lochów i pokonaj potwory!</p>';return}
+  el.innerHTML='<div class="hsw"><table class="hst"><tr><th>#</th><th>Bohater</th><th>Miejsce</th><th style="text-align:right">Punkty</th></tr>'+a.map((r,i)=>{const d=new Date(r.t),ds=d.toLocaleDateString('pl-PL');return`<tr><td>${i+1}</td><td>${hsEsc(r.nm||(CLS[r.cls]||{name:r.cls}).name)}<small>${r.nm?hsEsc((CLS[r.cls]||{name:r.cls}).name)+' · ':''}poz. ${r.lv|0}</small></td><td>${hsEsc(r.w)}<small>piętro ${r.fl|0} · ${r.k|0} zabitych · ${ds}${r.v?' · v'+hsEsc(r.v):''}</small></td><td class="p">${r.p}</td></tr>`}).join('')+'</table></div>';return}
+ const stale=Date.now()-hsGt>60000;
+ if(!hsG||stale){if(!hsG)el.innerHTML='<p class="hsn">Wczytywanie wyników…</p>';if(!renderHS.b){renderHS.b=1;flushHSQ();fbTop().then(r=>{hsG=r;hsGt=Date.now();hsErr=false}).catch(()=>{hsErr=true;hsGt=Date.now()-50000}).then(()=>{renderHS.b=0;if(!$('thsc').hidden&&hsTab==='g')renderHS()})}}
+ if(!hsG){if(hsErr)el.innerHTML='<p class="hsn">Nie udało się połączyć z listą globalną. <small class="err">Sprawdź internet; zakładka Lokalne działa bez sieci.</small></p>';return}
+ let a=hsG;if(hsVer)a=a.filter(r=>r.version===VERSION);a=a.slice(0,50);
+ if(!a.length){el.innerHTML='<p class="hsn">'+(hsVer?'Brak wyników z tej wersji gry. Kliknij „Tylko v'+VERSION+'", aby pokazać wszystkie.':'Brak wyników. Bądź pierwszy!')+'</p>';return}
+ el.innerHTML='<div class="hsw"><table class="hst"><tr><th>#</th><th>Gracz</th><th>Wersja</th><th style="text-align:right">Punkty</th></tr>'+a.map((r,i)=>`<tr><td>${i+1}</td><td>${hsEsc(r.name)}<small>${hsEsc((CLS[r.cls]||{name:r.cls}).name)} · piętro ${r.floor|0}</small></td><td>v${hsEsc(r.version)}</td><td class="p">${r.score}</td></tr>`).join('')+'</table></div>'}
+document.querySelectorAll('.hsb[data-hs]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.hs;if(k==='v')hsVer=!hsVer;else hsTab=k;renderHS();b.blur()}));
 function persist(){try{localStorage.setItem('lochy_save',JSON.stringify(save))}catch(e){}}
 let BUF={str:0,spd:0,def:0},blessed=false;
 function stats(raw){const c=CLS[save.cls],l=save.lvl,b=!raw,ib=IB();const mhp=Math.round((c.hp+(l-1)*c.hpL+save.arm*16+ib.hp)*(b&&blessed?1.1:1));return{mhp,mmp:Math.round(c.mp+(l-1)*c.mpL+ib.mp),dmg:(c.dmg+(l-1)*c.dmgL+ib.dmg)*(1+save.wpn*.18)*(b&&BUF.str>0?1.35:1),def:Math.min(.75,save.arm*.04+ib.arm*.012+(b&&BUF.def>0?.3:0)),spd:c.spd*(1+ib.spd)*(b&&BUF.spd>0?1.25:1),cd:c.cd/(1+ib.as)*(b&&BUF.spd>0?.8:1),crit:.1+ib.crit,reg:c.reg+ib.reg,xpm:1+ib.xp,gm:1+ib.gold}}
