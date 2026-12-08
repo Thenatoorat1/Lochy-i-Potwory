@@ -195,7 +195,7 @@ body.touch #ib{display:none!important}#bMP{right:0}
 <script src="assets.js"></script>
 <script>
 {
-const VERSION='0.23.4',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.24.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -457,7 +457,10 @@ function renderMap(m){
   if(v===1||v===6){const h=hs(x/3|0,y/2|0)%10,b=h<5?0:h<9?1:2,f=A1('floor'+b);if(f){const q=f.hr||1;g.drawImage(f,(x%3)*32*q,(y%2)*32*q,32*q,32*q,X,Y,32,32)}}
   else if(v===3||(v===5&&camp)){const f=A1(GR[hs(x,y)%GR.length]);if(f)g.drawImage(f,X,Y,32,32)}
   else if(v===4){if(camp){const f=A1(GR[hs(x,y)%GR.length]);if(f)g.drawImage(f,X,Y,32,32)}else{P(X,Y,32,32,'#a98455');for(let i=0;i<14;i++)P(X+(r()*30|0),Y+(r()*30|0),2,2,r()<.5?'#8e6a40':'#c19a68')}}}
- if(camp){const W=c.width/Q,HH=c.height/Q,id=g.getImageData(0,0,c.width,c.height),d=id.data,wob=(t,k)=>Math.round(1.7*Math.sin(t*.11+k)+1.5*Math.sin(t*.047+k*2.3)+1*Math.sin(t*.23+k*.7)),
+ if(camp&&A1('roadv')&&A1('roadh')){const rv=A1('roadv'),rh=A1('roadh'),vw=rv.width/(rv.hr||1),vh=rv.height/(rv.hr||1),hw=rh.width/(rh.hr||1),hh=rh.height/(rh.hr||1);
+  g.save();g.beginPath();g.rect(32,448-8,(m.w-2)*32,64+16);g.clip();for(let x=32-hw*.5;x<(m.w-1)*32;x+=hw)g.drawImage(rh,x,480-hh/2,hw,hh);g.restore();
+  g.save();g.beginPath();g.rect(544-40,96,80,(m.h-4)*32);g.clip();for(let y=96;y<(m.h-1)*32;y+=vh)g.drawImage(rv,544-vw/2,y,vw,vh);g.restore()}
+ if(camp&&!(A1('roadv')&&A1('roadh'))){const W=c.width/Q,HH=c.height/Q,id=g.getImageData(0,0,c.width,c.height),d=id.data,wob=(t,k)=>Math.round(1.7*Math.sin(t*.11+k)+1.5*Math.sin(t*.047+k*2.3)+1*Math.sin(t*.23+k*.7)),
   hx=[194,158,107,174,134,89,158,120,78,139,102,66,205,170,126,113,82,54],col=i=>hx.slice(i*3,i*3+3),
   hb=(a,b)=>((a*73856093)^(b*19349663))>>>0,
   hx0=32,hx1=(m.w-1)*32,vy0=3*32,vy1=(m.h-1)*32;

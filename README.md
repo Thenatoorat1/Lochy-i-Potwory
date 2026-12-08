@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.24.0** – droga w obozie z kafli (pionowa i pozioma), zamiast rysowanej kodem
 - **0.23.4** – większy portal powrotu (proporcjonalny do postaci)
 - **0.23.3** – stragany i namioty rysowane razem z drzewami (drzewo nie wchodzi już na kramik)
 - **0.23.2** – naprawione przezroczyste dziury w sprite'ach NPC (Kowal) i wróżki
