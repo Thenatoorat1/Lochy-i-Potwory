@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.27.0** — Nowy Demon Otchłani (boss): 16 klatek (chód + rzucanie kuli ognia), duży sprite zamiast starego pikselartu.
 - **0.26.0** — Rekwizyty lochów z nowych arkuszy: animowane pochodnie (ruiny, lód, ogień), posągi, kryształy, kolumny, trumny, kości, paleniska z światłem; losowo rozstawiane w pokojach motywów.
 - **0.25.0** — Nowe motywy lochów z arkuszy: Zatrute Kanały (poz. 3), Zarośnięte Ruiny (poz. 7), Lodowe Krypty (poz. 13) + nowe podłogi/ściany dla Krypty i Otchłani; 6 motywów w losowych lochach, nowi bossowie.
 - **0.24.1** – naprawione przezroczyste piksele w ciele pająków, szkieletów, chochlików i drzew
