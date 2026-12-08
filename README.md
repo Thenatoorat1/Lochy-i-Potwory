@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.38.0** – pasek wczytywania na pierwszym ekranie (postęp pobierania grafik i przygotowania sprite’ów).
 - **0.37.2** – Mistrz Gildii ma cichy dźwięk w bezruchu (szept zaklęcia).
 - **0.37.1** – kowal: dźwięk podrzucania młotka (uderzenie o kowadło zostaje na przyszłe animacje); wróżka i handlarz w bezruchu mają ciche dźwięki w tle (dzwoneczki, mamrotanie).
 - **0.37.0** – dźwięki zakładania zbroi tier 1–3 oraz animacji NPC w obozie (kowal, handlarz, mistrz gildii, wróżka – stoi i lot); głośność zależy od odległości gracza.
