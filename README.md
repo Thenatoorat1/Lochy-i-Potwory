@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.37.1** – kowal: dźwięk podrzucania młotka (uderzenie o kowadło zostaje na przyszłe animacje); wróżka i handlarz w bezruchu mają ciche dźwięki w tle (dzwoneczki, mamrotanie).
 - **0.37.0** – dźwięki zakładania zbroi tier 1–3 oraz animacji NPC w obozie (kowal, handlarz, mistrz gildii, wróżka – stoi i lot); głośność zależy od odległości gracza.
 - **0.36.0** – nowe dźwięki (Magnific): pająk (sieć, kwas, skok, wściekłość) i mini bossy (ogień, pazury, mroczne zaklęcie, skrzydła, wskrzeszenie); każdy w 2 wariantach losowanych. Oryginały w audio_src_originals/.
 - **0.35.1** – przyciski dotykowe (telefon) używają nowych ikon: atak zależny od klasy, moc, mikstury, zwoje.
