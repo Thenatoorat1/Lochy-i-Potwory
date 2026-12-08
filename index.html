@@ -94,7 +94,7 @@ h2{font:clamp(13px,2.4vw,17px)/1.3 "Press Start 2P",monospace;margin:0;color:#ff
 .ctab:focus-visible{outline:2px solid #f1c76a;outline-offset:-4px}
 .cpanel{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px;background:#2a1f33;border:2px solid #8a6a9e;padding:16px;border-radius:0 0 8px 8px}
 .cstage{display:grid;place-items:center;background:radial-gradient(circle at 50% 70%,rgba(170,110,255,.28),rgba(10,8,16,.9) 70%);border:2px solid #3e3150;border-radius:6px;min-height:230px}
-.cstage canvas{image-rendering:pixelated;height:210px;width:auto;max-width:100%}
+.cstage canvas{image-rendering:pixelated;width:100%;height:auto;max-height:230px;object-fit:contain}
 .cinfo h2{font:900 clamp(20px,2.6vw,28px)/1 Cinzel,Georgia,serif;color:#f1c76a;margin:0 0 10px;text-shadow:0 2px 0 #000}
 .bars{display:grid;gap:6px;margin:0 0 12px}
 .bar{display:grid;grid-template-columns:78px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:12px;color:#cdbfdc}
@@ -104,7 +104,7 @@ h2{font:clamp(13px,2.4vw,17px)/1.3 "Press Start 2P",monospace;margin:0;color:#ff
 .cinfo p{margin:0 0 10px;color:#d9cce6;font:15px/1.45 Georgia,serif}
 .cinfo .sk{font-size:13px;color:#a99bbd}.cinfo .sk b{color:#f1c76a;font-weight:700}
 #cpick{margin-top:4px;min-width:0;width:100%}
-@media(max-width:640px){.cpanel{grid-template-columns:1fr;padding:12px}.cstage{min-height:150px}.cstage canvas{height:130px;width:auto}.ctab{flex-direction:column;gap:4px;font-size:11px}.ctab img{width:30px;height:36px}}
+@media(max-width:640px){.cpanel{grid-template-columns:1fr;padding:12px}.cstage{min-height:150px}.cstage canvas{width:100%;max-height:150px}.ctab{flex-direction:column;gap:4px;font-size:11px}.ctab img{width:30px;height:36px}}
 #menu.tm{background:rgba(4,5,10,.55)}
 #menu.tm .box{background:none;box-shadow:none;border-width:40px;border-image:var(--nine) 136 fill / 40px stretch}
 #menu.tm h1{font:900 clamp(22px,4vw,34px)/1.1 Cinzel,Georgia,serif;color:#f1c76a;text-shadow:0 2px 0 #000,0 0 18px rgba(255,170,60,.35)}
@@ -195,7 +195,7 @@ body.touch #ib{display:none!important}#bMP{right:0}
 <script src="assets.js"></script>
 <script>
 {
-const VERSION='0.16.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.16.1',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -791,8 +791,8 @@ function selClass(k,focus){TS.sel=k;const c=CLS[k],MX={hp:150,mp:120,dmg:17,spd:
  $('cpanel').innerHTML=`<div class="cstage"><canvas id="cprev" width="48" height="36"></canvas></div><div class="cinfo"><h2>${c.name}</h2><div class="bars">${bar('Zdrowie',c.hp,MX.hp,'linear-gradient(90deg,#a3241f,#ff5a4a)')}${bar('Mana',c.mp,MX.mp,'linear-gradient(90deg,#1f4ea3,#5aa9ff)')}${bar('Atak',c.dmg,MX.dmg,'linear-gradient(90deg,#a37a1f,#f5c542)')}${bar('Szybkość',c.spd,MX.spd,'linear-gradient(90deg,#2a8a4a,#7be08a)')}</div><p>${c.desc}</p><p class="sk">Broń: <b>${c.wpn}</b> · Umiejętność: <b>${c.sk}</b> (${c.skc} many)</p><button class="tbtn nine" id="cpick">Wybierz: ${c.name}</button></div>`;
  $('cpick').onclick=()=>pickClass(k);if(focus)sfx('ui')}
 function pickClass(k){sfx('lvl');save=DEF(k);P=newPlayer(0,0);persist();enterCamp()}
-function drawPrev(T){const cv=$('cprev');if(!cv||$('menu').hidden)return;const fs=SPR[TS.sel];if(!fs)return;const f0=fs[0];if(cv.width!==f0.width){cv.width=f0.width;cv.height=f0.height}
- const g=cv.getContext('2d'),cyc=T%4,na=fs.length>4,i=cyc<2.6||!na?((T*7)|0)%4:4+Math.min(3,((cyc-2.6)*7)|0);g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=false;g.drawImage(fs[i]||f0,0,0)}
+function drawPrev(T){const cv=$('cprev');if(!cv||$('menu').hidden)return;const fs=SPR[TS.sel];if(!fs)return;const f0=fs[0];const PW=f0.hr>1?120:f0.width,PH=f0.hr>1?128:f0.height;if(cv.width!==PW){cv.width=PW;cv.height=PH}
+ const g=cv.getContext('2d'),cyc=T%4,na=fs.length>4,i=cyc<2.6||!na?((T*7)|0)%4:4+Math.min(3,((cyc-2.6)*7)|0);g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=false;const fr=fs[i]||f0;g.drawImage(fr,Math.round((PW-fr.width)/2),PH-fr.height)}
 
 /* ---------- input ---------- */
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&state==='play')e.preventDefault();if(!K[k])press(k);K[k]=1});
