@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.40.0** – ikony głośniczka w grze (wszystko / bez muzyki / wyciszony, przekreślony) oraz przycisk menu z trzema kreskami na telefonie (odpowiednik Esc).
 - **0.39.0** – dźwięki ognia: ognisko w bazie, palenisko kowala i ciche pochodnie (pętle, głośność zależy od odległości).
 - **0.38.0** – pasek wczytywania na pierwszym ekranie (postęp pobierania grafik i przygotowania sprite’ów).
 - **0.37.2** – Mistrz Gildii ma cichy dźwięk w bezruchu (szept zaklęcia).

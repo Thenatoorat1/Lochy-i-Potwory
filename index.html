@@ -114,7 +114,8 @@ h2{font:clamp(13px,2.4vw,17px)/1.3 "Press Start 2P",monospace;margin:0;color:#ff
 #touch{position:fixed;inset:auto 0 0 0;height:0}
 #joy{position:fixed;left:max(18px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:rgba(20,24,33,.55);border:3px solid rgba(93,101,121,.8);touch-action:none}
 #knob{position:absolute;left:41px;top:41px;width:44px;height:44px;border-radius:50%;background:#5d6579;border:3px solid #a2aabd}
-#sb{position:fixed;left:max(8px,env(safe-area-inset-left,0px));top:calc(136px + env(safe-area-inset-top,0px));z-index:5;background:rgba(10,12,22,.75);color:#e8dcc0;border:1px solid #6b5a3a;border-radius:6px;font:12px 'Press Start 2P',monospace,sans-serif;padding:8px 10px;cursor:pointer}
+#sb{position:fixed;left:max(8px,env(safe-area-inset-left,0px));top:calc(136px + env(safe-area-inset-top,0px));z-index:5;width:40px;height:36px;display:grid;place-items:center;background:rgba(10,12,22,.75);color:#e8dcc0;border:1px solid #6b5a3a;border-radius:6px;padding:0;cursor:pointer}#sb svg{width:24px;height:24px}#sb[data-m="2"]{color:#9a8f86}
+#mb{position:fixed;right:max(8px,env(safe-area-inset-right,0px));top:calc(34px + env(safe-area-inset-top,0px));z-index:6;width:46px;height:46px;display:none;place-items:center;background:rgba(10,12,22,.78);color:#e8dcc0;border:2px solid #6b5a3a;border-radius:10px;padding:0;touch-action:manipulation}#mb svg{width:26px;height:26px}body.touch #mb{display:grid}#panel:not([hidden])~#mb,#title:not([hidden])~#mb{display:none!important}
 #ib{position:fixed;left:0;top:0;z-index:5;width:52px;height:52px;padding:0;background:none;border:0;cursor:pointer;filter:drop-shadow(0 2px 3px rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(240,190,110,.3));transition:transform .12s}
 #ib img{width:100%;height:100%;image-rendering:auto}#ib:hover{transform:scale(1.08)}#ib span{position:absolute;right:-6px;top:0;font:9px 'Press Start 2P',monospace;color:#a3abbd;text-shadow:1px 1px 0 #000}
 #zb{position:fixed;left:max(8px,env(safe-area-inset-left,0px));top:calc(96px + env(safe-area-inset-top,0px));z-index:5;background:rgba(10,12,22,.75);color:#e8dcc0;border:1px solid #6b5a3a;border-radius:6px;font:12px 'Press Start 2P',monospace,sans-serif;padding:8px 10px;cursor:pointer}
@@ -200,7 +201,8 @@ body.touch #ib{display:none!important}#bMP{right:0}
   </div>
 </div>
 
-<button id="sb" hidden aria-label="Dźwięk" title="Dźwięk (M)">🔊 Wszystko</button>
+<button id="sb" hidden aria-label="Dźwięk" title="Dźwięk (M)"></button>
+<button id="mb" aria-label="Menu" title="Menu (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg></button>
 <button id="ib" hidden aria-label="Ekwipunek" title="Ekwipunek (I)"><img id="ibI" alt=""><span>I</span></button>
 <button id="zb" hidden aria-label="Zoom" title="Zoom (+ / - / kółko myszy)">🔍 Normalnie</button>
 <div id="touch" hidden>
@@ -238,7 +240,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.39.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.40.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -1029,10 +1031,11 @@ $('bS').addEventListener('pointerdown',e=>{e.preventDefault();skill()});
 $('bHP').addEventListener('pointerdown',e=>{e.preventDefault();usePot('hp')});$('bMP').addEventListener('pointerdown',e=>{e.preventDefault();usePot('mp')});
 const TC={};function touchCounts(){if(!touchMode||!save)return;const v={cHP:save.pots.hp,cMP:save.pots.mp,cM:save.scr?save.scr.meteor:0,cH:save.scr?save.scr.home:0};for(const k in v){if(TC[k]!==v[k]){TC[k]=v[k];$(k).textContent=v[k];$(k).parentNode.classList.toggle('empty',!v[k])}}}
 $('bM').addEventListener('pointerdown',e=>{e.preventDefault();useScroll('meteor')});$('bH').addEventListener('pointerdown',e=>{e.preventDefault();useScroll('home')});
-const SBN=['\u{1F50A} Wszystko','\u{1F509} Bez muzyki','\u{1F507} Cisza'];let prevMode=0;function sndUI(){$('sb').textContent=SBN[SND.mode];const m=$('tmute');if(m){m.classList.toggle('off',SND.mode===2);m.classList.toggle('wait',SND.mode!==2&&!SND.running);m.setAttribute('aria-label',SND.mode===2?'Włącz dźwięk':'Wycisz dźwięk')}}
+const SBN=['Dźwięk: wszystko','Dźwięk: bez muzyki','Dźwięk: wyciszony'],SBI=['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'];let prevMode=0;function sndUI(){{const b=$('sb'),m=SND.mode;if(b.dataset.m!==''+m){b.dataset.m=m;b.innerHTML=SBI[m];b.title=SBN[m]+' (M)';b.setAttribute('aria-label',SBN[m])}}const m=$('tmute');if(m){m.classList.toggle('off',SND.mode===2);m.classList.toggle('wait',SND.mode!==2&&!SND.running);m.setAttribute('aria-label',SND.mode===2?'Włącz dźwięk':'Wycisz dźwięk')}}
 function cycleSnd(){SND.setMode((SND.mode+1)%3);sndUI()}
-function toggleMute(){if(SND.mode===2){SND.setMode(prevMode)}else if(!SND.running){SND.init()}else{prevMode=SND.mode;SND.setMode(2)}sndUI()}$('sb').textContent=SBN[SND.mode];$('sb').addEventListener('click',e=>{cycleSnd();e.target.blur()});
+function toggleMute(){if(SND.mode===2){SND.setMode(prevMode)}else if(!SND.running){SND.init()}else{prevMode=SND.mode;SND.setMode(2)}sndUI()}sndUI();$('sb').addEventListener('click',e=>{cycleSnd();e.target.blur()});
 $('ib').addEventListener('click',e=>{e.target.blur();if(state==='play'){if(!$('panel').hidden&&$('ptitle').textContent==='Ekwipunek')closePanel();else openInv()}});
+$('mb').addEventListener('click',e=>{e.target.blur();if(state==='play'&&$('panel').hidden)openPause()});
 $('zb').addEventListener('click',e=>{setZoom(zi>=2?-2:1);e.target.blur()});$('zb').textContent='\u{1F50D} '+ZN[zi];
 $('bE').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play'&&!paused)interact()});
 
