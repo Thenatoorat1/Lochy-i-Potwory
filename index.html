@@ -195,7 +195,7 @@ body.touch #ib{display:none!important}#bMP{right:0}
 <script src="assets.js"></script>
 <script>
 {
-const VERSION='0.24.1',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.25.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -378,12 +378,18 @@ const EN={
  imp:{n:'Chochlik',hp:24,dmg:7,spd:46,r:5,xp:12,spr:'imp',cd:1.8,shoot:1,blood:'#c0392b'},
  queen:{n:'Matka Pająków',hp:520,dmg:14,spd:34,r:16,R:12,xp:260,spr:'queen',sc:3,cd:1.2,boss:1,summon:'spider',shot:'web',blood:'#6a2a5a'},
  boneking:{n:'Król Kości',hp:900,dmg:18,spd:36,r:13,R:10,xp:520,spr:'boneking',sc:2,cd:1.2,boss:1,summon:'skeleton',shot:'bone',blood:'#d8d4c4'},
+ squeen:{n:'Królowa Ścieków',hp:700,dmg:16,spd:34,r:16,R:12,xp:340,spr:'queen',sc:3,cd:1.2,boss:1,summon:'slime',shot:'web',blood:'#4cc35a'},
+ rking:{n:'Strażnik Ruin',hp:1100,dmg:20,spd:36,r:13,R:10,xp:640,spr:'boneking',sc:2,cd:1.2,boss:1,summon:'spider',shot:'bone',blood:'#7ac35a'},
+ fking:{n:'Lodowy Lord',hp:1900,dmg:26,spd:38,r:13,R:10,xp:1100,spr:'boneking',sc:2,cd:1.1,boss:1,summon:'skeleton',shot:'bone',blood:'#9ad8ff'},
  demon:{n:'Demon Otchłani',hp:1500,dmg:24,spd:38,r:15,R:12,xp:900,spr:'demon',sc:2,cd:1.1,boss:1,summon:'imp',shot:'fire',blood:'#c0392b'}
 };
 const DUN=[
  {id:'nest',name:'Pajęcze Gniazdo',theme:'spider',lvl:1,floors:3,seed:7771,boss:'queen'},
+ {id:'sewer',name:'Zatrute Kanały',theme:'sewer',lvl:3,floors:3,seed:3131,boss:'squeen'},
  {id:'crypt',name:'Krypta Kości',theme:'crypt',lvl:5,floors:3,seed:4242,boss:'boneking'},
- {id:'abyss',name:'Ognista Otchłań',theme:'fire',lvl:10,floors:4,seed:9001,boss:'demon'}
+ {id:'ruins',name:'Zarośnięte Ruiny',theme:'ruins',lvl:7,floors:3,seed:5151,boss:'rking'},
+ {id:'abyss',name:'Ognista Otchłań',theme:'fire',lvl:10,floors:4,seed:9001,boss:'demon'},
+ {id:'frost',name:'Lodowe Krypty',theme:'ice',lvl:13,floors:4,seed:6262,boss:'fking'}
 ];
 const xpNeed=l=>Math.round(30*Math.pow(l,1.45));
 const WALK=v=>v===1||v===3||v===4;
@@ -426,6 +432,10 @@ function genDungeon(seed,theme,o){
  let bw=0;for(let y=1;y<H-1&&bw<12;y++)for(let x=1;x<W-1&&bw<12;x++)if(!t[I(x,y)]&&(t[I(x+1,y)]===2||t[I(x,y+1)]===2)&&r()<.03){deco.unshift({k:'bigweb',x:x*T+8,y:y*T+8,s:18+r()*22});bw++}
  return{w:W,h:H,t,theme,objs,spawns,torches,deco,seed,start:{x:start.cx*T+16,y:start.cy*T+8},kind:'dun'};
 }
+Object.assign(THEMES.spider,{fp:1});Object.assign(THEMES.crypt,{fp:6,light:[190,110,255],amb:'rgba(6,4,10,0.76)'});Object.assign(THEMES.fire,{fp:6});
+THEMES.ice=Object.assign({},THEMES.spider,{fp:7,light:[120,190,255],amb:'rgba(3,7,16,0.72)',webs:0,en:['skeleton','bat','imp','slime']});
+THEMES.ruins=Object.assign({},THEMES.spider,{fp:7,light:[255,190,80],amb:'rgba(4,10,6,0.74)',webs:.6,en:['spider','slime','skeleton','bat']});
+THEMES.sewer=Object.assign({},THEMES.spider,{fp:6,light:[150,255,90],amb:'rgba(5,9,4,0.76)',webs:.3,en:['slime','slime','bat','spider']});
 const th=k=>THEMES[k]||THEMES.spider;
 
 function genCamp(){
@@ -452,9 +462,10 @@ function renderMap(m){
  const hs=(x,y)=>(((x*73856093)^(y*19349663))>>>0)%997;
  const img=(n,cx,by,flip,k=1)=>{const a=A1(n);if(!a)return;const hq=a.hr||1,w=Math.round(a.width*k/hq),h=Math.round(a.height*k/hq),x=Math.round(cx-w/2),y=Math.round(by-h);if(flip){g.save();g.translate(x+w,y);g.scale(-1,1);g.drawImage(a,0,0,w,h);g.restore()}else g.drawImage(a,x,y,w,h)};
  P(0,0,c.width/Q,c.height/Q,'#06070c');
+const TH0=th(m.theme);
  const GR=['g00','g01','g02','g03','g10','g11'];
  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const v=at(x,y),X=x*S,Y=y*S;
-  if(v===1||v===6){const h=hs(x/3|0,y/2|0)%10,b=h<5?0:h<9?1:2,f=A1('floor'+b);if(f){const q=f.hr||1;g.drawImage(f,(x%3)*32*q,(y%2)*32*q,32*q,32*q,X,Y,32,32)}}
+  if(v===1||v===6){const tf=!camp&&AS['fl_'+m.theme];if(tf){const h=hs(x,y),pn=TH0.fp,f=tf[h%100<86?h%pn:pn+h%(tf.length-pn)];g.drawImage(f,X,Y,32,32)}else{const h=hs(x/3|0,y/2|0)%10,b=h<5?0:h<9?1:2,f=A1('floor'+b);if(f){const q=f.hr||1;g.drawImage(f,(x%3)*32*q,(y%2)*32*q,32*q,32*q,X,Y,32,32)}}}
   else if(v===3||(v===5&&camp)){const f=A1(GR[hs(x,y)%GR.length]);if(f)g.drawImage(f,X,Y,32,32)}
   else if(v===4){if(camp){const f=A1(GR[hs(x,y)%GR.length]);if(f)g.drawImage(f,X,Y,32,32)}else{P(X,Y,32,32,'#a98455');for(let i=0;i<14;i++)P(X+(r()*30|0),Y+(r()*30|0),2,2,r()<.5?'#8e6a40':'#c19a68')}}}
  if(camp&&A1('roadv')&&A1('roadh')){const rv=A1('roadv'),rh=A1('roadh'),vw=rv.width/(rv.hr||1),vh=rv.height/(rv.hr||1),hw=rh.width/(rh.hr||1),hh=rh.height/(rh.hr||1);
@@ -488,8 +499,8 @@ function renderMap(m){
  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){if(at(x,y)!==2||face(x,y))continue;const X=x*S,Y=y*S;
   P(X,Y,32,32,'#2a2c31');for(let j=0;j<2;j++)for(let i=0;i<2;i++){const sx=X+i*16,sy=Y+j*16,tone=r()<.5?'#8f948c':'#9a9f96';P(sx+1,sy+1,14,14,tone);P(sx+1,sy+1,14,2,'#bfc4b8');P(sx+1,sy+1,2,13,'#b3b8ac');P(sx+2,sy+13,13,2,'#696e68');if(r()<.4)P(sx+4+(r()*8|0),sy+5+(r()*6|0),2,2,'#7d8279')}
   const dk='#0b0c11';if(!at(x,y-1))P(X,Y,32,2,dk);if(!at(x-1,y))P(X,Y,2,32,dk);if(!at(x+1,y))P(X+30,Y,2,32,dk);if(!at(x,y+1))P(X,Y+30,32,2,dk)}
- for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){if(at(x,y)!==2||!face(x,y))continue;const X=x*S,Y=y*S,wi=hs(x/3|0,y)%5,w=A1('wall'+wi);if(w){const q=w.hr||1;g.drawImage(w,(x%3)*32*q,0,32*q,50*q,X,Y-18,32,50)}P(X,Y+32,32,8,'rgba(0,0,0,.32)');P(X,Y+32,32,3,'rgba(0,0,0,.25)')}
- if(!camp&&m.theme!=='spider'){g.globalCompositeOperation='multiply';g.fillStyle=m.theme==='crypt'?'#a8d8bc':'#f2a888';g.fillRect(0,0,c.width/Q,c.height/Q);g.globalCompositeOperation='source-over'}
+ for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){if(at(x,y)!==2||!face(x,y))continue;const X=x*S,Y=y*S,wi=hs(x/3|0,y)%5,wt=!camp&&AS['wl_'+m.theme],w=wt?wt[wi%2]:A1('wall'+wi);if(w){const q=w.hr||1;g.drawImage(w,(x%3)*32*q,0,32*q,50*q,X,Y-18,32,50)}P(X,Y+32,32,8,'rgba(0,0,0,.32)');P(X,Y+32,32,3,'rgba(0,0,0,.25)')}
+ if(!camp&&m.theme!=='spider'&&!AS['fl_'+m.theme]){g.globalCompositeOperation='multiply';g.fillStyle=m.theme==='crypt'?'#a8d8bc':'#f2a888';g.fillRect(0,0,c.width/Q,c.height/Q);g.globalCompositeOperation='source-over'}
  for(const d of m.deco){const x=d.x*MZ,y=d.y*MZ;
   if(d.k==='web')web(g,x,y,40,'rgba(220,225,236,.45)',0,d.dx);
   else if(d.k==='skull')img('skull',x,y+6,r()<.5);
@@ -637,7 +648,7 @@ function enterCamp(){$('menu').hidden=true;hideTitle();invInit();$('ib').hidden=
 function startRun(kind,id){closePanel();sfx('warp');if(kind==='f'){const d=DUN.find(x=>x.id===id);run={kind,d,floor:1,max:d.floors,lvl:d.lvl}}else run={kind:'r',floor:1,max:Infinity,lvl:Math.max(1,save.lvl-1),seed:(rnd()*1e9)|0};loadFloor()}
 function loadFloor(){let theme,seed,bossF=false,bossKey;
  if(run.kind==='f'){theme=run.d.theme;seed=run.d.seed*31+run.floor;bossF=run.floor===run.max;bossKey=run.d.boss}
- else{seed=run.seed+run.floor*977;theme=['spider','crypt','fire'][(RNG(seed)()*3)|0]}
+ else{seed=run.seed+run.floor*977;theme=['spider','crypt','fire','ice','ruins','sewer'][(RNG(seed)()*6)|0]}
  const lvl=run.lvl+run.floor-1;setMap(genDungeon(seed,theme,{boss:bossF,bossKey,lvl,elite:run.kind==='r'}));
  map.name=run.kind==='f'?`${run.d.name} ${run.floor}/${run.max}`:`Losowe Lochy, piętro ${run.floor}`;
  showBanner(run.kind==='f'?run.d.name:'Losowe Lochy',bossF?'Leże bossa. Uważaj!':'Piętro '+run.floor+' · poziom wrogów '+lvl,bossF?'#ff4536':'#e8ebf2')}

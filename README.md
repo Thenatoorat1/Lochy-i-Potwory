@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.25.0** — Nowe motywy lochów z arkuszy: Zatrute Kanały (poz. 3), Zarośnięte Ruiny (poz. 7), Lodowe Krypty (poz. 13) + nowe podłogi/ściany dla Krypty i Otchłani; 6 motywów w losowych lochach, nowi bossowie.
 - **0.24.1** – naprawione przezroczyste piksele w ciele pająków, szkieletów, chochlików i drzew
 - **0.24.0** – droga w obozie z kafli (pionowa i pozioma), zamiast rysowanej kodem
 - **0.23.4** – większy portal powrotu (proporcjonalny do postaci)
