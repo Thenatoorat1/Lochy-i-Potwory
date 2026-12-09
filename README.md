@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.44.0** – brak ataków przez ściany (miecz, wir, nova, pociski i wybuchy wymagają linii widzenia); skrzynia i portal po bossie zawsze pojawiają się na przejściowym miejscu, nigdy w ścianie.
 - **0.43.0** – cienie pod kramami i namiotami w obozie oraz pod bossem pająkiem liczone z faktycznego kształtu sprite’a (przestały „unosić się”).
 - **0.42.0** – dopisek „Alpha” przy numerze wersji (menu, ekran gry, High Score).
 - **0.41.0** – globalna lista High Score (Firebase Firestore): nazwa gracza, wynik i numer wersji gry; zakładki Globalne/Lokalne, filtr „tylko ta wersja”, kolejka wysyłki gdy brak sieci.
