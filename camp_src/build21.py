@@ -6,7 +6,7 @@ SRC='/home/claude/lochy-i-potwory/hero8_src/gemini/'
 FW,FH,BASE,TARGET=168,128,126,118
 MAP={ # klasa: kierunek -> (arkusz, rzad)
  'w':{'S':('w1',1),'SE':('w2',0),'SW':('w1',0),'N':('w3',1),'NE':('w3',0),'NW':('w4',0)},
- 'm':{'S':('m1',1),'SE':('m2',0),'SW':('m1',0),'N':('m3',1),'NE':('m4',0),'NW':('m3',0)},
+ 'm':{'S':('m1',1),'SE':('m1',0),'SW':('m2',0),'N':('m3',1),'NE':('m4',0),'NW':('m3',0)},
  'a':{'S':('a1',1),'SE':('a4',0),'SW':('a5',0),'N':('a3',1),'NE':('a2',0),'NW':('a1',0)}}
 def key(im):
     a=np.asarray(im.convert('RGB'),dtype=np.float32)

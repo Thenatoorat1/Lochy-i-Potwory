@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.45.1** – mag: poprawione kierunki dół-prawo / dół-lewo (szedł tyłem).
 - **0.45.0** – nowe animacje chodzenia bohaterów (Gemini) w 6 kierunkach ruchu (dół, góra i ukosy; prawo/lewo korzystają z ukosów dół-prawo/dół-lewo) dla wszystkich trzech klas; widoczne przy podstawowym wyglądzie, po założeniu lepszego zestawu wraca stary sprite. Nowy plik assets3.js.
 - **0.44.0** – brak ataków przez ściany (miecz, wir, nova, pociski i wybuchy wymagają linii widzenia); skrzynia i portal po bossie zawsze pojawiają się na przejściowym miejscu, nigdy w ścianie.
 - **0.43.0** – cienie pod kramami i namiotami w obozie oraz pod bossem pająkiem liczone z faktycznego kształtu sprite’a (przestały „unosić się”).
