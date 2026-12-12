@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.48.1** – Własne dźwięki rozwalania: beczka, skrzynka, skrzynia, lont, wybuch i kościotrupek (6 plików prop_*.mp3).
 - **0.48.0** – Beczki, skrzynki i zwykłe skrzynie można rozwalać (atak, strzała, kula ognia, wir/nova). Wypada z nich złoto, mikstury, czasem przedmiot, a bywa że wyskoczy nietoperz lub kościotrupek (animacja). Część beczek wybucha ogniem i rani gracza oraz potwory w pobliżu, wybuch rozwala sąsiednie beczki. Nowa grafika animacji z Magnific (assets4.js).
 - **0.47.4** – napisy drogowskazu dalej od tablicy; Brama Lochów, Kowal i Handlarz wyżej.
 - **0.47.3** – napisy drogowskazu jeszcze dalej od tablicy i wyżej.
