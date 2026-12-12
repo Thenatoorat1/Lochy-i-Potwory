@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.47.2** – napisy drogowskazu odsunięte od tablicy i podniesione.
 - **0.47.1** – napisy na drogowskazie przy ramionach tablicy, „Brama Lochów” nad znakiem.
 - **0.47.0** – portal z lochu stawia postać przy bramie u góry obozu; zwój powrotu tworzy w obozie portal przy ognisku, którym wraca się do tego samego miejsca w lochu (wrogowie i skrzynie zostają); drogowskaz 2x większy, bliżej ogniska i skrzyżowania.
 - **0.46.0** – dźwięki potworów: każdy zwykły potwór ma własne chodzenie/atak/stanie/śmierć, bossowie atak/umiejętność/ryk/śmierć (48 nowych plików audio/mon_*.mp3); logo na ekranie tytułowym nie ucina się na niskich ekranach.
