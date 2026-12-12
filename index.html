@@ -242,7 +242,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.46.0',VL='Alpha 0.46.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.47.0',VL='Alpha 0.47.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -506,11 +506,11 @@ function genCamp(){
  for(let y=3;y<H-1;y++){t[I(16,y)]=4;t[I(17,y)]=4}for(let x=1;x<W-1;x++){t[I(x,14)]=4;t[I(x,15)]=4}
  const stalls=[{who:'smith',spr:'smith',x:4,y:5,w:5,h:2,label:'KOWAL',nx:7.9},{who:'shop',spr:'shop',x:25,y:5,w:3,h:2,label:'HANDLARZ',nx:26.5},{who:'guild',spr:'guild',x:5,y:18,w:3,h:2,label:'MISTRZ GILDII',nx:6.5},{who:'fairy',spr:'tent',x:25,y:18,w:3,h:2,label:'WRÓŻKA',nx:26.5}];
  for(const s of stalls)for(let y=s.y;y<s.y+s.h;y++)for(let x=s.x;x<s.x+s.w;x++)t[I(x,y)]=5;
- for(const[x,y]of[[16,14],[17,14],[16,15],[17,15],[13,13]])t[I(x,y)]=5;
+ for(const[x,y]of[[16,14],[17,14],[16,15],[17,15],[15,13]])t[I(x,y)]=5;
  const trees=[],kinds=['tree1','tree2','pine','pine','tree1','rock1','rock2','rock3'];
  for(let y=3;y<H-1;y++)for(let x=1;x<W-1;x++){const edge=x<3||x>W-4||y>H-4||(y<5&&(x<13||x>20));if(edge&&t[I(x,y)]===3&&r()<.34){t[I(x,y)]=5;trees.push({x,y,k:kinds[r()*kinds.length|0]})}}
  const objs=stalls.filter(s=>s.who).map(s=>({k:'npc',who:s.who,label:s.label,x:s.nx*T,y:(s.y+s.h+.75)*T,face:1}));
- objs.push({k:'gate',x:17*T,y:3*T+4,label:'BRAMA LOCHÓW'},{k:'fire',x:17*T,y:15*T},{k:'forge',x:6.5*T-3.75,y:7*T+.8},{k:'sign',x:13.5*T,y:14*T-2});
+ objs.push({k:'gate',x:17*T,y:3*T+4,label:'BRAMA LOCHÓW'},{k:'fire',x:17*T,y:15*T},{k:'forge',x:6.5*T-3.75,y:7*T+.8},{k:'sign',x:15.6*T,y:14*T-2});
  const torches=[3,7,11,23,27,31].map(x=>({x:x*T+8,y:2*T+7}));
  return{w:W,h:H,t,theme:'camp',objs,spawns:[],torches,deco:[],trees,stalls,start:{x:17*T,y:19*T},kind:'camp',lamps:stalls.filter(s=>s.who).map(s=>({x:s.nx*T,y:(s.y+s.h)*T}))};
 }
@@ -590,7 +590,7 @@ function stall(g,P,s){const X=s.x*T,Y=s.y*T,cols={smith:['#8a2b1e','#d8c8a8'],sh
  if(s.who==='guild'){P(X+10,Y+17,10,16,'#2c4f9a');P(X+12,Y+20,6,6,'#e0c45a');P(X+30,Y+26,16,6,'#7a2a2a');P(X+30,Y+24,16,2,'#a03a3a');P(X+56,Y+24,8,8,'#7ad6ff');P(X+57,Y+25,3,3,'#e0f8ff');P(X+55,Y+31,10,2,'#c9a227')}}
 
 /* ---------- game state ---------- */
-let fullT=0,save=null,state='menu',map=null,campMap=null,P=null,enemies=[],projs=[],parts=[],texts=[],picks=[],fx=[],objs=[],run=null,cam={x:0,y:0},paused=false,shake=0,flash=0,banner=null,tm=0,target=null,mm=null,mmg=null,boss=null,touchMode=false,resetArmed=false;
+let ret=null,fullT=0,save=null,state='menu',map=null,campMap=null,P=null,enemies=[],projs=[],parts=[],texts=[],picks=[],fx=[],objs=[],run=null,cam={x:0,y:0},paused=false,shake=0,flash=0,banner=null,tm=0,target=null,mm=null,mmg=null,boss=null,touchMode=false,resetArmed=false;
 const K={},mouse={x:0,y:0,on:false,down:false},joy={x:0,y:0,active:false};let atkHeld=false;
 const DEF=cls=>({v:1,cls,lvl:1,xp:0,gold:40,pots:{hp:3,mp:2},scr:{meteor:0,home:0},wpn:0,arm:0,done:{},best:0,eq:{weapon:'w_'+CL1[cls]+'0',torso:'a_'+CL1[cls]+'to0'},inv:[]});
 function load(){try{const s=JSON.parse(localStorage.getItem('lochy_save')||'null');if(s&&s.cls)return s}catch(e){}return null}
@@ -744,7 +744,7 @@ function setMap(m){map=m;if(!m.cv)m.cv=renderMap(m);objs=m.objs;enemies=[];projs
  for(const s of m.spawns){const e=spawn(s.k,s.x,s.y,s.lvl,s.el);if(e.d.boss)boss=e}
  m.explored=new Uint8Array(m.w*m.h);mm=document.createElement('canvas');mm.width=m.w;mm.height=m.h;mmg=mm.getContext('2d');
  P.x=m.start.x;P.y=m.start.y}
-function enterCamp(){recordScore();setTouchIcons();$('menu').hidden=true;hideTitle();invInit();$('ib').hidden=false;$('zb').hidden=false;$('sb').hidden=false;state='play';run=null;if(save&&!save.scr)save.scr={meteor:0,home:0};blessed=false;if(!P)P=newPlayer(0,0);setMap(campMap);const s=stats();P.hp=s.mhp;P.mp=s.mmp;persist();showBanner('Obóz','Kowal, handlarz i brama do lochów','#ffd257')}
+function enterCamp(mode){if(mode!=='scroll')recordScore();setTouchIcons();$('menu').hidden=true;hideTitle();invInit();$('ib').hidden=false;$('zb').hidden=false;$('sb').hidden=false;state='play';run=null;if(save&&!save.scr)save.scr={meteor:0,home:0};blessed=false;if(!P)P=newPlayer(0,0);setMap(campMap);if(mode==='portal'){P.x=17*T;P.y=5.4*T}else if(mode==='scroll'){P.x=17*T;P.y=17.3*T;campMap.objs=campMap.objs.filter(o=>!o.camp);objs=campMap.objs;objs.push({k:'portal',camp:1,x:19.6*T,y:16.6*T,t0:tm})}if(mode!=='scroll'){ret=null;campMap.objs=campMap.objs.filter(o=>!o.camp);objs=campMap.objs}const s=stats();P.hp=s.mhp;P.mp=s.mmp;persist();showBanner('Obóz','Kowal, handlarz i brama do lochów','#ffd257')}
 function startRun(kind,id){closePanel();sfx('warp');if(kind==='f'){const d=DUN.find(x=>x.id===id);run={kind,d,floor:1,max:d.floors,lvl:d.lvl}}else run={kind:'r',floor:1,max:Infinity,lvl:Math.max(1,save.lvl-1),seed:(rnd()*1e9)|0};loadFloor()}
 function loadFloor(){let theme,seed,bossF=false,bossKey;
  if(run.kind==='f'){theme=run.d.theme;seed=run.d.seed*31+run.floor;bossF=run.floor===run.max;bossKey=run.d.boss}
@@ -912,7 +912,8 @@ const LABEL={npc:'Rozmawiaj',gate:'Wybierz loch',portal:'Wróć do obozu',stairs
 function interact(){if(!target)return;const o=target;
  if(o.k==='npc')({smith:()=>{smithTab='up';openSmith()},shop:()=>{shopTab='buy';openShop()},guild:openGuild,fairy:()=>{fairyTab='buy';openFairy()}})[o.who]();
  else if(o.k==='gate')openGate();
- else if(o.k==='portal'){sfx('warp');enterCamp()}
+ else if(o.k==='portal'&&o.camp){sfx('warp');backToDungeon()}
+ else if(o.k==='portal'){sfx('warp');enterCamp('portal')}
  else if(o.k==='stairs'){sfx('stairs');run.pts=(run.pts|0)+30*run.floor;run.floor++;if(run.kind==='r'&&run.floor>save.best){save.best=run.floor;persist()}loadFloor()}
  else if(o.k==='chest'){o.open=1;sfx('chest');{const lv=run?run.lvl+run.floor-1:save.lvl;if(o.big||rnd()<.5)dropItem(o.x,o.y+8,lv,o.big);if(o.big)dropItem(o.x,o.y+8,lv,1)}save.gold+=o.gold;ftext(o.x,o.y-20,'x'+o.gold,'#f5c542',1);puff(o.x,o.y-6,'#ffd84a',24,80);if(o.big){save.pots.hp=Math.min(9,save.pots.hp+2);save.pots.mp=Math.min(9,save.pots.mp+1);ftext(o.x,o.y-34,'+2 mikstury życia','#ff7a6a',1)}persist()}}
 let refresh=null;
@@ -940,9 +941,10 @@ function openFairy(){const im=window.ASSETS&&ASSETS.fairy_big?`<img src="${ASSET
  for(const k in SCR){const f=SCR[k];h+=row(f.n,f.d,save.scr[k]+' / 5',save.scr[k]>=5?'Pełno':f.c+' zł','scr:'+k,save.scr[k]>=5||save.gold<f.c)}
  panel('Wróżka',h+'</div>',openFairy)}
 function useScroll(k){if(state!=='play'||!save.scr)return;if(map.kind==='camp'){ftext(P.x,P.y-32,'Tylko w lochu','#a3abbd');sfx('deny');return}if(save.scr[k]<=0){ftext(P.x,P.y-32,'Brak zwojów','#a3abbd');sfx('deny');return}sfx(k==='home'?'home':'meteor');save.scr[k]--;persist();
- if(k==='home'){enterCamp();showBanner('Zwój powrotu','Bezpiecznie w obozie','#b48aff');return}
+ if(k==='home'){ret={map,run,x:P.x,y:P.y,enemies,boss,mm,mmg,picks};enterCamp('scroll');showBanner('Zwój powrotu','Portal przy ognisku prowadzi z powrotem','#b48aff');return}
  const st=stats();shake=8;fx.push({k:'meteor',x:P.x,y:P.y-4,t:.7,m:.7});for(let i=0;i<14;i++){const a=rnd()*6.283,d=rnd()*80;puff(P.x+Math.cos(a)*d,P.y+Math.sin(a)*d,i%2?'#ff8a2a':'#ffe36a',8,60)}
  for(const e of enemies)if(Math.hypot(e.x-P.x,e.y-P.y)<95)hurt(e,st.dmg*3,nrm(e.x-P.x,e.y-P.y),120)}
+function backToDungeon(){if(!ret)return;const r=ret;ret=null;campMap.objs=campMap.objs.filter(o=>!o.camp);map=r.map;objs=map.objs;run=r.run;enemies=r.enemies;boss=r.boss;mm=r.mm;mmg=r.mmg;picks=r.picks;projs=[];parts=[];texts=[];fx=[];P.x=r.x;P.y=r.y;sfx('warp');setTouchIcons();showBanner(map.name||'Loch','Wracasz do lochu','#b48aff')}
 function openGate(){let h='<p class="sub">Stałe lochy mają zawsze ten sam układ i bossa na ostatnim piętrze. Losowe lochy tworzą się od nowa przy każdym wejściu i nie mają końca.</p><div class="rows">';
  DUN.forEach((d,i)=>{const unl=i===0||save.done[DUN[i-1].id],done=save.done[d.id];h+=row(d.name+(done?' <span class="done">✓</span>':''),`Poziom ${d.lvl}–${d.lvl+d.floors} · ${d.floors} piętra · boss: ${EN[d.boss].n}`,unl?(done?'ukończony':'otwarty'):'zablokowany',unl?'Wejdź':'Zamknięte','run:f:'+d.id,!unl,!unl)});
  const L=Math.max(1,save.lvl-1);h+=row('Losowe Lochy',`Wrogowie od poziomu ${L}, z każdym piętrem silniejsi. Elitarne potwory dają więcej łupów.`,'rekord: '+save.best,'Wejdź','run:r',false)+'</div>';panel('Brama Lochów',h,openGate)}
@@ -1158,7 +1160,7 @@ function render(){
  for(const o of objs){if(o.k==='chest')list.push({y:o.y,f:()=>{shadow(o.x,o.y,8);drawSpr(A1(o.open?'chesto':'chest'),o.x,o.y+3,false,false,o.big?1.3:1);lights.push({x:o.x,y:o.y-4,r:o.open?40:24,c:[255,205,80]})}});
   if(o.k==='fire'&&AS.campfire)list.push({y:o.y+11,f:()=>drawSpr(AS.campfire[(tm*8+.5|0)%AS.campfire.length],o.x,o.y+11)});
   if(o.k==='forge'&&AS.forge){list.push({y:o.y,f:()=>drawSpr(AS.forge[(tm*7|0)%AS.forge.length],o.x,o.y)});lights.push({x:o.x,y:o.y-10,r:58+Math.sin(tm*12)*4,c:[255,130,40]})}
-  if(o.k==='sign'){const sg=AS.sign;if(sg){list.push({y:o.y,f:()=>{shadow(o.x,o.y,7);drawSpr(sg[(tm*6|0)%sg.length],o.x,o.y+2)}});const f=Math.sin(tm*9)*2+Math.sin(tm*23)*1.2;lights.push({x:o.x+7,y:o.y-14,r:30+f,c:[255,150,60]})}}
+  if(o.k==='sign'){const sg=AS.sign;if(sg){list.push({y:o.y,f:()=>{shadow(o.x,o.y,13);drawSpr(sg[(tm*6|0)%sg.length],o.x,o.y+3,false,false,2)}});const f=Math.sin(tm*9)*2+Math.sin(tm*23)*1.2;lights.push({x:o.x+14,y:o.y-28,r:52+f,c:[255,150,60]})}}
   if(o.k==='npc')list.push({y:o.y,f:()=>{npcSnd(o);shadow(o.x,o.y,6);const fl=P&&P.x<o.x,nf=AS['npc_'+o.who];const na=AS['npcact_'+o.who];if(na&&nf){const ph=((tm+o.x*.37)%11)/11,act=ph>.72;drawSpr(act?na[Math.min(na.length-1,((ph-.72)/.28*na.length)|0)]:nf[(tm*3|0)%nf.length],o.x,o.y+1,fl,false,CS)}else if(o.who==='fairy'&&nf&&AS.fairy_fly){const ph=(tm%14)/14,fly=ph>.62&&ph<.86,u=fly?(ph-.62)/.24:0,lift=fly?Math.sin(u*Math.PI)*9+Math.sin(tm*6)*1.2:0;if(fly)drawSpr(AS.fairy_fly[(tm*9|0)%AS.fairy_fly.length],o.x,o.y+1-lift,fl,false,CS);else drawSpr(nf[(tm*5|0)%nf.length],o.x,o.y+1,fl,false,CS)}else if(nf)drawSpr(nf[((tm*1.3+o.x*.01)|0)%nf.length],o.x,o.y+1,fl,false,CS);else drawSpr(SPR[o.who][(tm*1.5|0)%2],o.x,o.y+1,fl,false,CS)}})}
  if(map.kind==='camp')for(const s of map.stalls){const f=AS[s.spr]&&AS[s.spr][0];if(f)list.push({y:(s.y+s.h)*T-1,f:()=>{footShadow(f,(s.x+s.w/2)*T,(s.y+s.h)*T+2,false,1,.98);drawSpr(f,(s.x+s.w/2)*T,(s.y+s.h)*T+2)}})}
  if(map.kind==='camp')for(const t of map.trees){if(t.k.startsWith('rock'))continue;const fs=AS[t.k];if(!fs)continue;const tx=t.x*T+8,ty=(t.y+1)*T+2,hh=(t.x*73856093^t.y*19349663)>>>0,fl=hh%2;list.push({y:ty-2,f:()=>{const per=9+hh%7,ph=(tm+(hh%97)*.61)%per;drawSpr(fs[ph<1.5?(ph*6|0)%fs.length:0],tx,ty,fl)}})}
@@ -1197,10 +1199,10 @@ function render(){
  ctx.globalCompositeOperation='source-over';
  for(const e of enemies){const top=e.y+e.r+1-sprH(SPR[e.d.spr][0])*ESC(e)-(e.d.fly?6:0);if(!e.d.boss)txt(''+e.lvl,e.x,top-(e.d.mb?12:7),e.el||e.d.mb?'#ffd257':'#ff3b30','center',6);if(e.d.mb){txt(e.d.n,e.x,top-19,'#ffd257','center',6);R(e.x-14,top-6,28,2.2,'#2a0a0a');R(e.x-14,top-6,28*Math.max(0,e.hp/e.mhp),2.2,'#e0353a')}else if(e.hp<e.mhp&&!e.d.boss){R(e.x-7,top-1,14,1.5,'#2a0a0a');R(e.x-7,top-1,14*Math.max(0,e.hp/e.mhp),1.5,'#e0353a')}}
  if(P&&state!=='menu')txt(''+save.lvl,P.x,P.y+P.r-sprH(SPR[save.cls][0])*CS-7,'#5aa9ff','center',6);
- for(const o of objs)if(o.k==='sign'&&P){const d=Math.hypot(P.x-o.x,P.y-o.y),al=clamp((70-d)/25,0,1),pt={gate:[76,20],smith:[2,51],shop:[99,54],guild:[3,92],fairy:[92,115]};if(al>0&&pt){ctx.globalAlpha=al;for(const[k,n,side]of[['gate','BRAMA LOCHÓW',1],['smith','KOWAL',-1],['shop','HANDLARZ',1],['guild','MISTRZ GILDII',-1],['fairy','WRÓŻKA',1]]){const p=pt[k];txt(n,o.x+(p[0]-50)/6+side*7,o.y+2+(p[1]-175)/6*1.35+4,'#ffe2a0',side>0?'left':'right',5)}ctx.globalAlpha=1}}
+ for(const o of objs)if(o.k==='sign'&&P){const d=Math.hypot(P.x-o.x,P.y-o.y),al=clamp((100-d)/30,0,1),pt={gate:[76,20],smith:[2,51],shop:[99,54],guild:[3,92],fairy:[92,115]};if(al>0&&pt){ctx.globalAlpha=al;for(const[k,n,side]of[['gate','BRAMA LOCHÓW',1],['smith','KOWAL',-1],['shop','HANDLARZ',1],['guild','MISTRZ GILDII',-1],['fairy','WRÓŻKA',1]]){const p=pt[k];txt(n,o.x+(p[0]-50)/3+side*14,o.y+3+(p[1]-175)/3*1.35+8,'#ffe2a0',side>0?'left':'right',6)}ctx.globalAlpha=1}}
  const npcTop=o=>{const nf=AS['npc_'+o.who],f=nf?nf[0]:SPR[o.who][0];return o.y+1-sprH(f)*CS};
  for(const o of objs)if(o.label)txt(o.label,o.x,o.k==='gate'?o.y+3:o.k==='npc'?npcTop(o)-15:o.y-24,'#e8ebf2','center',5);
- if(target&&state==='play'&&!paused)txt((touchMode?'':'E: ')+(target.k==='npc'?'Rozmawiaj':LABEL[target.k]),target.x,target.k==='npc'?npcTop(target)-26:target.y-(target.k==='gate'?-11:22),'#ffd257','center',5);
+ if(target&&state==='play'&&!paused)txt((touchMode?'':'E: ')+(target.k==='npc'?'Rozmawiaj':(target.camp?'Wróć do lochu':LABEL[target.k])),target.x,target.k==='npc'?npcTop(target)-26:target.y-(target.k==='gate'?-11:22),'#ffd257','center',5);
  for(const t of texts){ctx.globalAlpha=clamp(t.life*2,0,1);txt(t.t,t.x,t.y,t.c,'center',t.big?10:6)}ctx.globalAlpha=1;
  ctx.setTransform(1,0,0,1,0,0);
  if(flash>0){ctx.fillStyle=`rgba(200,20,20,${flash*.5})`;ctx.fillRect(0,0,VW,VH)}
