@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.47.4** – napisy drogowskazu dalej od tablicy; Brama Lochów, Kowal i Handlarz wyżej.
 - **0.47.3** – napisy drogowskazu jeszcze dalej od tablicy i wyżej.
 - **0.47.2** – napisy drogowskazu odsunięte od tablicy i podniesione.
 - **0.47.1** – napisy na drogowskazie przy ramionach tablicy, „Brama Lochów” nad znakiem.
