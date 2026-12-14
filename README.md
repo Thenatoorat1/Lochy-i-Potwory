@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.50.2** – Multiplayer: bez oczekiwania na getSelf, dziennik połączenia w oknie pokoju (łatwiejsza diagnoza).
 - **0.50.1** – Przycisk „Gra wieloosobowa” w menu startowym (wchodzi do obozu i otwiera okno pokoju).
 - **0.50.0** – Gra wieloosobowa (alfa, P2P przez internet): Menu (Esc) → Gra wieloosobowa, kod pokoju, widać innych graczy w obozie i lochu (nazwa, klasa, ekwipunek, zdrowie), „Idź do niego” prowadzi do jego lochu i piętra. Potwory i łupy na razie osobne dla każdego gracza.
 - **0.49.1** – Zużycie jest teraz osobne dla każdej sztuki: nowy taki sam przedmiot ma pełną wytrzymałość. Zużyty przedmiot można naprawić u kowala albo sprzedać (cena zależy od stanu) i wymienić na nowy.
