@@ -245,7 +245,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.50.2',VL='Alpha 0.50.2',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.50.3',VL='Alpha 0.50.3',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -1328,7 +1328,7 @@ function netApply(id,d){if(!d||typeof d!=='object')return;const g=NET.peers[id]|
   const r=d.run;g.run=r&&typeof r==='object'?{k:r.k==='f'?'f':'r',id:String(r.id||'').slice(0,20),sd:r.sd|0,fl:Math.max(1,r.fl|0)}:null}}
 async function netJoin(code){code=String(code||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,16);if(!code){NET.err='Wpisz kod pokoju (litery i cyfry).';openMP();return}
  if(NET.on)netLeave();NET.busy=true;NET.err='';NET.log=[];openMP();nlog('Łączenie z pokojem „'+code+'”…');
- try{let tp;if(window.__NETT)tp=await window.__NETT(code);else{const tm0=Date.now();const{joinRoom}=await import('https://esm.run/trystero');nlog('Biblioteka sieciowa załadowana ('+(Date.now()-tm0)+' ms).');const room=joinRoom({appId:'thenatoorat1/lochy-i-potwory'},code),act=room.makeAction('g');try{room.onError(e=>nlog('Błąd sieci: '+((e&&(e.code||e.message))||e)))}catch(e){}
+ try{let tp;if(window.__NETT)tp=await window.__NETT(code);else{const tm0=Date.now();const{joinRoom}=await import('https://esm.run/trystero');nlog('Biblioteka sieciowa załadowana ('+(Date.now()-tm0)+' ms).');const room=joinRoom({appId:'thenatoorat1/lochy-i-potwory',turnConfig:[{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]},code),act=room.makeAction('g');try{room.onError(e=>{const m=String((e&&(e.code||e.message))||e);nlog('Błąd sieci: '+m+(/peer-connection/.test(m)?' (blokada sieci/firewall – próbuję przez serwer pośredniczący TURN)':''))})}catch(e){}
    tp={self:'me',send:(m,t)=>act.send(m,t?{target:t}:undefined).catch(()=>{}),onMsg:f=>act.onMessage((d,c)=>f(d,c.peerId)),onJoin:f=>room.onPeerJoin(c=>f(c.peerId)),onLeave:f=>room.onPeerLeave(c=>f(c.peerId)),ping:id=>room.ping(id),leave:()=>room.leave()}}
   NET.tp=tp;NET.self=tp.self;NET.code=code;NET.peers={};NET.on=true;NET.busy=false;try{localStorage.setItem('lochy_mp',code)}catch(e){}
   tp.onMsg((d,id)=>{netApply(id,d)});
