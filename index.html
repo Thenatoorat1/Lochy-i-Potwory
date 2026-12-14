@@ -245,7 +245,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.50.5',VL='Alpha 0.50.5',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.50.6',VL='Alpha 0.50.6',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -1209,6 +1209,7 @@ function shadow(x,y,w){ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellip
 function R(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
 function drawPortal(x,y,col,big){const n=big?18:14;for(let i=0;i<n;i++){const a=i/n*6.283+tm*2.4,rr=(big?11:8)+Math.sin(tm*4+i)*1.5;R(x+Math.cos(a)*rr,y+Math.sin(a)*rr*.65,2,2,i%2?col:'#e8dcff')}ctx.fillStyle='rgba(140,90,255,.35)';ctx.beginPath();ctx.ellipse(x,y,big?10:7,big?7:5,0,0,6.283);ctx.fill()}
 function render(){
+ if(map&&map.kind==='camp'&&$('mb')._t){$('mb')._t='';$('mb').style.top='';$('mpb').style.top=''}
  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';R(0,0,VW,VH,'#06070c');if(!map)return;
  const mw=map.w*T,mh=map.h*T,fx0=P&&state!=='menu'?P.x:17*T,fy0=P&&state!=='menu'?P.y:12*T,q2=v=>Math.round(v*Z)/Z;
  if(map.kind!=='camp'&&state!=='menu'){cam.x=q2(fx0-HW/2);cam.y=q2(fy0-HH/2)}else{cam.x=q2(mw<HW?(mw-HW)/2:clamp(fx0-HW/2,0,mw-HW));cam.y=q2(mh<HH?(mh-HH)/2:clamp(fy0-HH/2,0,mh-HH));}
@@ -1307,7 +1308,7 @@ function hud(){const VW=UW,VH=UH,s=stats(),c=CLS[save.cls],narrow=VW<330;
  if(touchMode)touchCounts();
  else txt(map.name||'Obóz',6,tl+32,'#a3abbd','left',8);
  {let by=tl+(touchMode?41:44);const BN={str:['Siła','#ff8a6a'],spd:['Zwinność','#8ae0a0'],def:['Tarcza','#9ad0ff']};if(blessed){txt('Błogosławieństwo',6,by,'#f0c8ff','left',6);by+=9}for(const b in BUF)if(BUF[b]>0){txt(BN[b][0]+' '+Math.ceil(BUF[b])+'s',6,by,BN[b][1],'left',6);by+=9}}
- if(map.kind!=='camp'&&mm){const mx=VW-map.w-8,my=tl;R(mx-2,my-2,map.w+4,map.h+4,'#07080c');R(mx-1,my-1,map.w+2,map.h+2,'#4b5265');R(mx,my,map.w,map.h,'#0b0d14');ctx.drawImage(mm,mx,my);
+ if(map.kind!=='camp'&&mm){const mx=VW-map.w-8,my=tl;if(touchMode){const k=UZ*SC,t=Math.round((my+map.h+6)*k)+'px';if($('mb')._t!==t){$('mb')._t=t;$('mb').style.top=t;$('mpb').style.top=Math.round((my+map.h+6)*k+52)+'px'}}R(mx-2,my-2,map.w+4,map.h+4,'#07080c');R(mx-1,my-1,map.w+2,map.h+2,'#4b5265');R(mx,my,map.w,map.h,'#0b0d14');ctx.drawImage(mm,mx,my);
   for(const o of objs){const k=(o.y/T|0)*map.w+(o.x/T|0);if(map.explored[k]&&(o.k==='stairs'||o.k==='portal'||(o.k==='chest'&&!o.open)))R(mx+(o.x/T|0)-1,my+(o.y/T|0)-1,3,3,o.k==='portal'?'#b48aff':'#ffd257')}
   if(boss&&map.explored[(boss.y/T|0)*map.w+(boss.x/T|0)])R(mx+(boss.x/T|0)-1,my+(boss.y/T|0)-1,3,3,'#ff3b30');
   if((tm*4|0)%2)R(mx+(P.x/T|0)-1,my+(P.y/T|0)-1,3,3,'#ffffff');else R(mx+(P.x/T|0),my+(P.y/T|0),1,1,'#ffffff')}

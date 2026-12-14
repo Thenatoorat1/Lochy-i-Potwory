@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.50.6** – mobilne: przycisk menu (i odznaka graczy) przesunięty pod minimapę, żeby jej nie zasłaniał.
 - **0.50.5** – naprawa: błąd rysowania beczek/skrzyń (0.48.0) przerywał klatkę – w lochach znikali gracz i potwory (ukryte pod beczką w świetle).
 - **0.50.4** – „Gra wieloosobowa” z ekranu głównego bez zapisu prowadzi najpierw przez tworzenie postaci (klasa + imię), a potem od razu otwiera pokój.
 - **0.50.3** – multiplayer: dodane serwery TURN (zapasowe połączenie przez przekaźnik, gdy bezpośrednie P2P blokuje sieć komórkowa/firewall – błąd peer-connection-failed).
