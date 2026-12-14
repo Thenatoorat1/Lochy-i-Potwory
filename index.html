@@ -245,7 +245,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.50.4',VL='Alpha 0.50.4',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.50.5',VL='Alpha 0.50.5',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -1183,11 +1183,12 @@ function propTick(o,dt){if(o.br<0){o.br+=dt;if(o.br>=0)propBegin(o);return}const
   for(const e of enemies)if(!e.dead&&Math.hypot(e.x-c.x,e.y-c.y)<40+e.r)hurt(e,dmg*2,nrm(e.x-c.x,e.y-c.y),120);
   for(const q of objs)if(q!==o&&canBreak(q)){const d=propCtr(q);if(Math.hypot(d.x-c.x,d.y-c.y)<34)breakProp(q,.18+rnd()*.12)}}
  if(o.pop&&o.br>=(o.skp?.8:.3)){o.pop=0;popSkel(o,lv)}}
+let LGT=[];
 function propDraw(o){
  if(o.br!=null&&o.br>=0){const t=o.br;return{y:t>.95?o.y-60:o.y,f:()=>{const nm=o.k==='chest'?'d_chest':o.t==='crate'?'d_crate':o.fire?'d_exp':o.skp?'d_skel':'d_bar',arr=AS[nm];if(!arr)return;
   let i=Math.min(5,Math.floor(t*14));if(o.skp&&t>1.1)i=5;drawSpr(arr[i],o.x,o.y+1);
-  if(o.fire&&t<1)lights.push({x:o.x,y:o.y-8,r:56*(1-t/1.3),c:[255,140,40]})}}}
- if(o.k==='chest')return{y:o.y,f:()=>{shadow(o.x,o.y,8);drawSpr(A1(o.open?'chesto':'chest'),o.x,o.y+3,false,false,o.big?1.3:1);lights.push({x:o.x,y:o.y-4,r:o.open?40:24,c:[255,205,80]})}};
+  if(o.fire&&t<1)LGT.push({x:o.x,y:o.y-8,r:56*(1-t/1.3),c:[255,140,40]})}}}
+ if(o.k==='chest')return{y:o.y,f:()=>{shadow(o.x,o.y,8);drawSpr(A1(o.open?'chesto':'chest'),o.x,o.y+3,false,false,o.big?1.3:1);LGT.push({x:o.x,y:o.y-4,r:o.open?40:24,c:[255,205,80]})}};
  return{y:o.y,f:()=>drawSpr(A1(o.t),o.x,o.y+1)}}
 function splash(q){if(q.sp)return;q.sp=1;sfx('boom');fx.push({k:'boom',x:q.x,y:q.y,t:.25,m:.25});for(const e of enemies)if(!e.dead&&!(q.hs&&q.hs.has(e))&&Math.hypot(e.x-q.x,e.y-q.y)<q.splash+e.r&&seeE(q.x,q.y,e))hurt(e,q.dmg*.5,null);hitProps(q.x,q.y,q.splash)}
 
@@ -1214,7 +1215,7 @@ function render(){
  const ox=cam.x+(shake?Math.round((rnd()-.5)*shake):0),oy=cam.y+(shake?Math.round((rnd()-.5)*shake):0);
  const W2=(x,y)=>ctx.setTransform(Z,0,0,Z,-ox*Z,-oy*Z);
  W2();ctx.drawImage(map.cv,0,0,mw,mh);
- const TH=th(map.theme==='camp'?'spider':map.theme),lights=[];
+ const TH=th(map.theme==='camp'?'spider':map.theme),lights=[];LGT=lights;
  for(const o of objs){
   if(o.k==='spikes'&&spikeUp(o))drawSpr(A1('spikesup'),o.x+8,o.y+13);
   else if(o.k==='stairs'){drawSpr(A1('stairs'),o.x,o.y+9);lights.push({x:o.x,y:o.y,r:34,c:[255,210,90]})}
