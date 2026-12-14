@@ -157,6 +157,7 @@ body.touch #ib{display:none!important}#bMP{right:0}
     <div id="press" class="nine" role="button" tabindex="0">NACIŚNIJ DOWOLNY KLAWISZ</div>
     <div id="tmenu" hidden>
       <button class="tbtn nine" data-t="play">Zacznij grę</button>
+      <button class="tbtn nine" data-t="mp">Gra wieloosobowa</button>
       <button class="tbtn nine" data-t="hs">High Score</button>
       <button class="tbtn nine" data-t="opt">Opcje</button>
       <button class="tbtn nine" data-t="cred">Podziękowania</button>
@@ -244,7 +245,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.50.0',VL='Alpha 0.50.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.50.1',VL='Alpha 0.50.1',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -1023,7 +1024,7 @@ function titleInit(){const A=window.ASSETS||{};document.documentElement.style.se
  addEventListener('keydown',go);$('title').addEventListener('pointerup',go)}
 function titleStage(st){TS.stage=st;$('press').hidden=st!=='press';$('tmenu').hidden=st!=='menu';$('topt').hidden=st!=='opt';$('tcred').hidden=st!=='cred';$('thsc').hidden=st!=='hs';
  const f=st==='menu'?document.querySelector('#tmenu .tbtn'):st!=='press'?document.querySelector('#t'+(st==='opt'?'opt':st==='hs'?'hsc':'cred')+' .tbtn'):null;if(f&&!touchMode)setTimeout(()=>f.focus({preventScroll:true}),30)}
-function titleAct(k){sfx('ui');if(k==='play'){$('tmenu').hidden=true;showMenu()}else if(k==='opt')titleStage('opt');else if(k==='cred')titleStage('cred');else if(k==='hs'){renderHS();titleStage('hs')}else if(k==='back')titleStage('menu')}
+function titleAct(k){sfx('ui');if(k==='mp'){if(save){P=newPlayer(0,0);enterCamp();openMP()}else panel('Gra wieloosobowa','<p class="sub">Najpierw stwórz bohatera: wybierz „Zacznij grę”. Potem w obozie wejdź w Menu (Esc) → Gra wieloosobowa albo wybierz ją tutaj ponownie.</p>',null)}else if(k==='play'){$('tmenu').hidden=true;showMenu()}else if(k==='opt')titleStage('opt');else if(k==='cred')titleStage('cred');else if(k==='hs'){renderHS();titleStage('hs')}else if(k==='back')titleStage('menu')}
 function showTitle(st){SND.init();$('title').hidden=false;$('zb').hidden=true;$('sb').hidden=true;$('ib').hidden=true;$('menu').hidden=true;state='menu';if(!TS.on){TS.on=true;TS.t0=performance.now()}titleStage(st||'press')}
 function hideTitle(){$('title').hidden=true;TS.on=false}
 function titleDraw(now){const cv2=$('tcv'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
