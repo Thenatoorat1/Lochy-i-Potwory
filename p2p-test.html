@@ -1,0 +1,45 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Test P2P – Lochy i Potwory</title>
+<style>
+body{margin:0;background:#12151c;color:#dfe3ee;font:15px system-ui,sans-serif;padding:14px;max-width:760px;margin:auto}
+h1{font-size:20px;color:#ffd257;margin:0 0 4px}small{color:#8a93a8}
+.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}input,button{font:inherit;padding:10px 12px;border-radius:6px;border:2px solid #2f3546;background:#1b202b;color:#fff}
+button{background:#2a5db0;border-color:#4a7bd0;cursor:pointer}button:disabled{opacity:.5}
+#cv{width:100%;aspect-ratio:3/2;background:#1d2230;border:2px solid #2f3546;border-radius:6px;touch-action:none;display:block}
+#log{background:#0c0e13;border-radius:6px;padding:8px;height:150px;overflow:auto;font:12px monospace;white-space:pre-wrap}
+.ok{color:#6fe39a}.bad{color:#ff7a6a}.peer{display:inline-block;margin:2px 8px 2px 0;padding:4px 8px;background:#262d3f;border-radius:4px}
+</style></head><body>
+<h1>Test połączenia P2P</h1><small>Otwórz tę stronę na dwóch urządzeniach (lub w zwykłym i prywatnym oknie), wpisz ten sam kod pokoju i dołącz.</small>
+<div class="row"><input id="nick" placeholder="Twoja nazwa" maxlength="12" style="flex:1;min-width:120px"><input id="code" placeholder="Kod pokoju" maxlength="12" style="flex:1;min-width:120px"><button id="go">Dołącz</button></div>
+<div id="st">Status: nie połączono.</div>
+<div id="peers" style="margin:8px 0"></div>
+<canvas id="cv" width="600" height="400"></canvas>
+<small>Dotknij lub poruszaj myszą po polu – Twoja kropka pójdzie za wskaźnikiem, a inni zobaczą ją na swoim ekranie. Strzałki/WASD też działają.</small>
+<h3 style="margin:12px 0 4px;font-size:14px">Dziennik</h3><div id="log"></div>
+<script type="module">
+const $=id=>document.getElementById(id),log=(m,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=new Date().toLocaleTimeString()+'  '+m;$('log').appendChild(d);$('log').scrollTop=1e9};
+$('nick').value=localStorage.getItem('p2p_nick')||'Gracz'+(Math.random()*90+10|0);$('code').value=new URLSearchParams(location.search).get('r')||'';
+const COL=['#ff6a5a','#6fe39a','#6ab0ff','#ffd257','#d98bff'];let joinRoom;
+try{({joinRoom}=await import('https://esm.run/trystero'));log('Biblioteka Trystero załadowana.','ok')}catch(e){log('Nie udało się załadować Trystero: '+e.message,'bad');$('go').disabled=true}
+const me={x:300,y:200,name:'',c:0},others={};let room,sendPos,t0=0;
+$('go').onclick=async()=>{const code=$('code').value.trim().toLowerCase();if(!code){log('Wpisz kod pokoju.','bad');return}
+ me.name=$('nick').value.trim()||'Gracz';localStorage.setItem('p2p_nick',me.name);$('go').disabled=true;$('st').textContent='Łączenie z pokojem „'+code+'”… (może to potrwać do kilkunastu sekund)';t0=performance.now();
+ room=joinRoom({appId:'thenatoorat1/lochy-i-potwory-p2p-test'},code);
+ room.onError?.(e=>log('Błąd: '+(e.code||'')+' '+(e.message||''),'bad'));
+ const pos=room.makeAction('pos'),hello=room.makeAction('hello');sendPos=pos.send;
+ pos.onMessage((d,{peerId})=>{const o=others[peerId]||(others[peerId]={x:d.x,y:d.y,tx:d.x,ty:d.y,name:'?',c:1});o.tx=d.x;o.ty=d.y;o.n=(o.n|0)+1});
+ hello.onMessage((d,{peerId})=>{const o=others[peerId]||(others[peerId]={x:300,y:200,tx:300,ty:200,c:1});o.name=d.name});
+ room.onPeerJoin(({peerId})=>{log('Dołączył gracz '+peerId.slice(0,6)+' po '+((performance.now()-t0)/1000).toFixed(1)+' s','ok');others[peerId]=others[peerId]||{x:300,y:200,tx:300,ty:200,name:'?',c:1+Object.keys(others).length%4};hello.send({name:me.name});updPeers()});
+ room.onPeerLeave(({peerId})=>{log('Gracz '+peerId.slice(0,6)+' wyszedł.');delete others[peerId];updPeers()});
+ hello.send({name:me.name}).catch(()=>{});
+ setInterval(()=>hello.send({name:me.name}).catch(()=>{}),5000);
+ setInterval(async()=>{for(const id of Object.keys(others)){try{others[id].ping=Math.round(await room.ping(id))}catch(e){}}updPeers()},2000);
+ setInterval(()=>sendPos&&Object.keys(others).length&&sendPos({x:me.x,y:me.y}).catch(()=>{}),50);
+ $('st').textContent='W pokoju „'+code+'”. Czekam na innych graczy…';history.replaceState(0,'','?r='+code)};
+function updPeers(){const ids=Object.keys(others);$('st').textContent=ids.length?'Połączono z '+ids.length+' graczem/ami (P2P działa).':'W pokoju. Czekam na innych graczy…';$('peers').innerHTML=ids.map(i=>`<span class="peer">${others[i].name} · ${others[i].ping!=null?others[i].ping+' ms':'…'}</span>`).join('')}
+const cv=$('cv'),cx=cv.getContext('2d'),keys={};
+const mv=e=>{const r=cv.getBoundingClientRect();me.x=(e.clientX-r.left)/r.width*600;me.y=(e.clientY-r.top)/r.height*400};cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',mv);
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+function dot(x,y,c,n){cx.fillStyle=c;cx.beginPath();cx.arc(x,y,12,0,7);cx.fill();cx.fillStyle='#fff';cx.font='13px system-ui';cx.textAlign='center';cx.fillText(n,x,y-18)}
+(function loop(){const sp=4;if(keys.arrowleft||keys.a)me.x-=sp;if(keys.arrowright||keys.d)me.x+=sp;if(keys.arrowup||keys.w)me.y-=sp;if(keys.arrowdown||keys.s)me.y+=sp;me.x=Math.max(12,Math.min(588,me.x));me.y=Math.max(12,Math.min(388,me.y));
+ cx.clearRect(0,0,600,400);for(const o of Object.values(others)){o.x+=(o.tx-o.x)*.3;o.y+=(o.ty-o.y)*.3;dot(o.x,o.y,COL[o.c%5],o.name)}dot(me.x,me.y,COL[0],me.name||'Ty');requestAnimationFrame(loop)})();
+</script></body></html>
