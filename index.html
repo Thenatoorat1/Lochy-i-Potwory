@@ -245,7 +245,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.52.0',VL='Alpha 0.52.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.52.1',VL='Alpha 0.52.1',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -1022,13 +1022,13 @@ function titleInit(){const A=window.ASSETS||{};document.documentElement.style.se
  vm.oninput=vs.oninput=e=>{SND.setVol(vm.value/100,vs.value/100);upd()};vs.onchange=()=>sfx('coin');
  document.querySelectorAll('#title [data-t]').forEach(b=>b.addEventListener('click',()=>titleAct(b.dataset.t)));
  $('tmute').addEventListener('pointerup',e=>e.stopPropagation());$('tmute').addEventListener('click',e=>{e.stopPropagation();SND.init();toggleMute()});
- $('mback').onclick=()=>{$('menu').hidden=true;sfx('ui');titleStage('menu')};
+ $('mback').onclick=()=>{mpAfter=false;$('menu').hidden=true;sfx('ui');titleStage('menu')};
  const go=e=>{if(!TS.on||TS.stage!=='press'||!$('menu').hidden)return;if(e&&e.type==='keydown'&&['Tab','Shift','Alt','Control','Meta'].includes(e.key))return;if(e&&e.preventDefault&&e.type!=='keydown')e.preventDefault();titleStage('menu');sfx('gate')};
  addEventListener('keydown',go);$('title').addEventListener('pointerup',go)}
 function titleStage(st){TS.stage=st;$('press').hidden=st!=='press';$('tmenu').hidden=st!=='menu';$('topt').hidden=st!=='opt';$('tcred').hidden=st!=='cred';$('thsc').hidden=st!=='hs';
  const f=st==='menu'?document.querySelector('#tmenu .tbtn'):st!=='press'?document.querySelector('#t'+(st==='opt'?'opt':st==='hs'?'hsc':'cred')+' .tbtn'):null;if(f&&!touchMode)setTimeout(()=>f.focus({preventScroll:true}),30)}
 let mpAfter=false;
-function titleAct(k){sfx('ui');if(k==='mp'){if(save){P=newPlayer(0,0);enterCamp();openMP()}else{mpAfter=true;$('tmenu').hidden=true;showMenu()}}else if(k==='play'){mpAfter=false;$('tmenu').hidden=true;showMenu()}else if(k==='opt')titleStage('opt');else if(k==='cred')titleStage('cred');else if(k==='hs'){renderHS();titleStage('hs')}else if(k==='back')titleStage('menu')}
+function titleAct(k){sfx('ui');if(k==='mp'){mpAfter=true;$('tmenu').hidden=true;showMenu()}else if(k==='play'){mpAfter=false;$('tmenu').hidden=true;showMenu()}else if(k==='opt')titleStage('opt');else if(k==='cred')titleStage('cred');else if(k==='hs'){renderHS();titleStage('hs')}else if(k==='back')titleStage('menu')}
 function showTitle(st){SND.init();$('title').hidden=false;$('zb').hidden=true;$('sb').hidden=true;$('ib').hidden=true;$('menu').hidden=true;state='menu';if(!TS.on){TS.on=true;TS.t0=performance.now()}titleStage(st||'press')}
 function hideTitle(){$('title').hidden=true;TS.on=false}
 function titleDraw(now){const cv2=$('tcv'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
@@ -1062,7 +1062,7 @@ function titleDraw(now){const cv2=$('tcv'),dpr=Math.min(2,devicePixelRatio||1),W
 
 function showMenu(){$('menu').classList.add('tm');$('title').hidden=false;$('menu').hidden=false;$('zb').hidden=true;$('sb').hidden=true;state='menu';$('ver').textContent='Wersja '+VL;
  $('cont').innerHTML=save?`<button class="btn" id="bcont">Kontynuuj: ${save.name?save.name+' ('+CLS[save.cls].name+')':CLS[save.cls].name}, poziom ${save.lvl}</button><span class="tag" style="margin:0">albo zacznij od nowa:</span>`:'';
- if(save)$('bcont').onclick=()=>{P=newPlayer(0,0);enterCamp()};
+ if(save)$('bcont').onclick=()=>{P=newPlayer(0,0);enterCamp();if(mpAfter){mpAfter=false;openMP()}};
  const ks=Object.keys(CLS);if(!ks.includes(TS.sel))TS.sel=save?save.cls:'warrior';
  $('classes').innerHTML=ks.map(k=>`<button class="ctab" role="tab" data-c="${k}" aria-selected="${k===TS.sel}" tabindex="${k===TS.sel?0:-1}"><img src="${HERO[k].g}" alt=""><span>${CLS[k].name}</span></button>`).join('');
  document.querySelectorAll('.ctab').forEach(b=>{b.onclick=()=>{const now=performance.now(),k=b.dataset.c;if(TS.lt&&TS.lt.k===k&&now-TS.lt.t<450){TS.lt=null;pickClass(k);return}TS.lt={k,t:now};if(TS.sel!==k)selClass(k,true)};b.onkeydown=e=>{const i=ks.indexOf(TS.sel);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();selClass(ks[(i+(e.key==='ArrowRight'?1:ks.length-1))%ks.length],true)}}});
