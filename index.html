@@ -245,7 +245,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.52.3',VL='Alpha 0.52.3',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.52.4',VL='Alpha 0.52.4',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -763,8 +763,8 @@ function newPlayer(x,y){const s=stats();return{x,y,r:5,hp:s.mhp,mp:s.mmp,face:1,
 function setMap(m){map=m;if(!m.cv)m.cv=renderMap(m);objs=m.objs;enemies=[];projs=[];parts=[];texts=[];picks=[];fx=[];boss=null;
  for(const s of m.spawns){const e=spawn(s.k,s.x,s.y,s.lvl,s.el);if(e.d.boss)boss=e}
  m.explored=new Uint8Array(m.w*m.h);mm=document.createElement('canvas');mm.width=m.w;mm.height=m.h;mmg=mm.getContext('2d');
- P.x=m.start.x;P.y=m.start.y}
-function enterCamp(mode){if(mode!=='scroll')recordScore();setTouchIcons();$('menu').hidden=true;hideTitle();invInit();$('ib').hidden=false;$('zb').hidden=false;$('sb').hidden=false;state='play';run=null;if(save&&!save.scr)save.scr={meteor:0,home:0};blessed=false;if(!P)P=newPlayer(0,0);setMap(campMap);if(mode==='portal'){P.x=17*T;P.y=5.4*T}else if(mode==='scroll'){P.x=17*T;P.y=17.3*T;campMap.objs=campMap.objs.filter(o=>!o.camp);objs=campMap.objs;objs.push({k:'portal',camp:1,x:19.6*T,y:16.6*T,t0:tm})}if(mode!=='scroll'){ret=null;campMap.objs=campMap.objs.filter(o=>!o.camp);objs=campMap.objs}const s=stats();P.hp=s.mhp;P.mp=s.mmp;persist();showBanner('Obóz','Kowal, handlarz i brama do lochów','#ffd257')}
+ P.x=m.start.x;P.y=m.start.y;if(NET.on)placeSlot()}
+function enterCamp(mode){if(mode!=='scroll')recordScore();setTouchIcons();$('menu').hidden=true;hideTitle();invInit();$('ib').hidden=false;$('zb').hidden=false;$('sb').hidden=false;state='play';run=null;if(save&&!save.scr)save.scr={meteor:0,home:0};blessed=false;if(!P)P=newPlayer(0,0);setMap(campMap);if(mode==='portal'){P.x=17*T;P.y=5.4*T}else if(mode==='scroll'){P.x=17*T;P.y=17.3*T;campMap.objs=campMap.objs.filter(o=>!o.camp);objs=campMap.objs;objs.push({k:'portal',camp:1,x:19.6*T,y:16.6*T,t0:tm})}if(NET.on&&(mode==='portal'||mode==='scroll'))placeSlot();if(mode!=='scroll'){ret=null;campMap.objs=campMap.objs.filter(o=>!o.camp);objs=campMap.objs}const s=stats();P.hp=s.mhp;P.mp=s.mmp;persist();showBanner('Obóz','Kowal, handlarz i brama do lochów','#ffd257')}
 function startRun(kind,id,sd){closePanel();sfx('warp');if(kind==='f'){const d=DUN.find(x=>x.id===id);run={kind,d,floor:1,max:d.floors,lvl:d.lvl}}else run={kind:'r',floor:1,max:Infinity,lvl:Math.max(1,save.lvl-1),seed:sd||(rnd()*1e9)|0};loadFloor()}
 function loadFloor(){let theme,seed,bossF=false,bossKey;
  if(run.kind==='f'){theme=run.d.theme;seed=run.d.seed*31+run.floor;bossF=run.floor===run.max;bossKey=run.d.boss}
@@ -1329,9 +1329,13 @@ function myCtx(){if(!P||state==='menu')return'menu';if(!map||map.kind==='camp')r
 function myRun(){return map&&map.kind!=='camp'&&run?{k:run.kind,id:run.d?run.d.id:'',sd:run.seed|0,fl:run.floor}:null}
 function ctxName(g){if(g.ctx==='camp')return'Obóz';if(!g.run)return'?';const d=g.run.k==='f'?DUN.find(x=>x.id===g.run.id):null;return(d?d.name:'Losowe Lochy')+', piętro '+g.run.fl}
 function netMsgState(){const st=stats();return{t:'p',x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,fd:P.fd||'S',fa:P.face,mv:P.moving?1:0,aA:P.atkA>0?Math.round(P.atkA*100)/100:0,aM:P.atkM||.3,iv:P.inv>0?1:0,hp:Math.round(P.hp),mh:st.mhp,cls:save.cls,nm:save.name||'',lv:save.lvl,tr:myTiers(),ctx:myCtx(),run:myRun()}}
-function netApply(id,d){if(!d||typeof d!=='object')return;const g=NET.peers[id]||(NET.peers[id]={x:0,y:0,tx:0,ty:0,walk:0,got:0,ping:null,nm:'?',cls:'warrior',tr:[0,0,0,0],ctx:'',run:null});
+function netApply(id,d){if(!d||typeof d!=='object')return;const g=NET.peers[id]||(NET.peers[id]={x:0,y:0,tx:0,ty:0,walk:0,got:0,ping:null,nm:'?',cls:'warrior',tr:[0,0,0,0],ctx:'',run:null});const g0=!g.got;
  if(d.t==='p'){const n=v=>Math.max(-1e5,Math.min(1e5,+v||0));g.tx=n(d.x);g.ty=n(d.y);if(!g.got||g.ctx!==String(d.ctx).slice(0,40)){g.x=g.tx;g.y=g.ty}g.got=1;g.seen=tm;g.fd=['N','NE','SE','S','SW','NW'].includes(d.fd)?d.fd:'S';g.face=d.fa<0?-1:1;g.mv=d.mv?1:0;g.aA=n(d.aA);g.aM=Math.max(.1,n(d.aM)||.3);g.iv=d.iv?1:0;g.hp=n(d.hp);g.mh=Math.max(1,n(d.mh));g.cls=CLS[d.cls]?d.cls:'warrior';g.nm=String(d.nm||'Gracz').replace(/[<>&"]/g,'').slice(0,14);g.lv=n(d.lv)|0;g.tr=Array.isArray(d.tr)?d.tr.slice(0,4).map(v=>Math.max(0,Math.min(3,v|0))):[0,0,0,0];g.ctx=String(d.ctx).slice(0,40);
-  const r=d.run;g.run=r&&typeof r==='object'?{k:r.k==='f'?'f':'r',id:String(r.id||'').slice(0,20),sd:r.sd|0,fl:Math.max(1,r.fl|0)}:null}}
+  const r=d.run;g.run=r&&typeof r==='object'?{k:r.k==='f'?'f':'r',id:String(r.id||'').slice(0,20),sd:r.sd|0,fl:Math.max(1,r.fl|0)}:null;
+  if(g0&&P&&state==='play'&&g.ctx===myCtx()&&Math.hypot(g.tx-P.x,g.ty-P.y)<12)placeSlot()}}
+function mySlot(){if(!NET.self)return 0;const ids=[NET.self,...Object.keys(NET.peers)].sort();return Math.max(0,ids.indexOf(NET.self))}
+function placeSlot(){if(!P||!map)return;const k=mySlot()%3;if(!k)return;const sx=k===1?-1:1;
+ for(const[dx,dy]of[[1.6*sx,.3],[1.2*sx,-.8],[1.2*sx,1],[.8*sx,0]]){const x=P.x+dx*T,y=P.y+dy*T;if(!solidAt(x,y)&&!solidAt(x-4,y)&&!solidAt(x+4,y)){P.x=x;P.y=y;return}}}
 const TURN={app:'lochyipotwory',key:'97a78803fb805af7463319d598d486113390'};
 const LB={list:[],err:'',t:0,busy:false,hb:0};
 const rid6=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let o='';for(let i=0;i<6;i++)o+=a[Math.random()*a.length|0];return o};
@@ -1344,7 +1348,7 @@ const TRY_V='0.22.0',TRY_SRC=[['torrent','/torrent'],['mqtt','/mqtt'],['nostr','
 const TURN_H='staticauth.openrelay.metered.ca',TURN_S='openrelayprojectsecret';
 async function turnPub(){try{const te=new TextEncoder(),u=(Math.floor(Date.now()/1000)+86400)+':lochy',k=await crypto.subtle.importKey('raw',te.encode(TURN_S),{name:'HMAC',hash:'SHA-1'},false,['sign']),sg=new Uint8Array(await crypto.subtle.sign('HMAC',k,te.encode(u)));let b='';for(const x of sg)b+=String.fromCharCode(x);
  return[{urls:['turn:'+TURN_H+':80','turn:'+TURN_H+':80?transport=tcp','turn:'+TURN_H+':443','turns:'+TURN_H+':443?transport=tcp'],username:u,credential:btoa(b)}]}catch(e){return[]}}
-function turnProbe(ice){return new Promise(res=>{let pc,done=false;const end=v=>{if(done)return;done=true;try{pc.close()}catch(e){}res(v)};try{pc=new RTCPeerConnection({iceServers:ice,iceTransportPolicy:'relay'});pc.__probe=1;pc.createDataChannel('t');pc.onicecandidate=e=>{if(e.candidate&&/ typ relay/.test(e.candidate.candidate))end(true)};pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(()=>end(false));setTimeout(()=>end(false),7000)}catch(e){end(false)}})}
+function turnProbe(ice){return new Promise(res=>{let pc,done=false;const end=v=>{if(done)return;done=true;try{pc.close()}catch(e){}res(v)};try{pc=new RTCPeerConnection({iceServers:ice,iceTransportPolicy:'relay'});pc.__probe=1;pc.createDataChannel('t');pc.onicecandidate=e=>{if(e.candidate&&/ typ relay/.test(e.candidate.candidate))end(true)};pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')setTimeout(()=>end(false),300)};pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(()=>end(false));setTimeout(()=>end(false),10000)}catch(e){end(false)}})}
 (function(){const O=window.RTCPeerConnection;if(!O||O.__lw)return;const W=function(c,...a){const pc=new O(c,...a);if(c&&c.iceTransportPolicy==='relay')return pc;
  pc.addEventListener('iceconnectionstatechange',()=>{if(pc.__probe||!(NET.busy||NET.on))return;const st=pc.iceConnectionState;
   if(st==='checking')nlog('Znaleziono drugiego gracza – zestawiam połączenie…');
@@ -1353,8 +1357,10 @@ function turnProbe(ice){return new Promise(res=>{let pc,done=false;const end=v=>
  W.prototype=O.prototype;Object.setPrototypeOf(W,O);W.__lw=1;window.RTCPeerConnection=W})();
 async function realTransport(code,pass){
  let turn=await turnPub();
- if(TURN.app&&TURN.key){try{const r=await Promise.race([fetch('https://'+TURN.app+'.metered.live/api/v1/turn/credentials?apiKey='+TURN.key).then(x=>x.json()),new Promise((_,rj)=>setTimeout(rj,4000))]);if(Array.isArray(r)&&r.length){turn=r.filter(x=>x&&x.urls);nlog('Pobrano dane przekaźnika Metered ('+turn.length+' serwerów).')}else nlog('Metered: brak danych przekaźnika – sprawdź klucz API.')}catch(e){nlog('Metered: nie udało się pobrać danych przekaźnika.')}}
- turnProbe(turn).then(ok=>nlog(ok?'Przekaźnik TURN: działa (zapas dla sieci komórkowej).':'Przekaźnik TURN: nie odpowiada – połączenie zadziała tylko, gdy sieci pozwolą na bezpośrednie P2P.'));
+ NET.relay='';if(TURN.app&&TURN.key){try{const x=await Promise.race([fetch('https://'+TURN.app+'.metered.live/api/v1/turn/credentials?apiKey='+TURN.key),new Promise((_,rj)=>setTimeout(()=>rj(new Error('brak odpowiedzi w 10 s')),10000))]);const tx=await x.text();let r=null;try{r=JSON.parse(tx)}catch(e){}
+  if(Array.isArray(r)&&r.length){turn=r.filter(x=>x&&x.urls);NET.relay='Metered: pobrano '+turn.length+' serwerów ('+[...new Set(turn.map(v=>String(Array.isArray(v.urls)?v.urls[0]:v.urls).replace(/^\w+:/,'').split(/[:?]/)[0]))].join(', ')+').'}else NET.relay='Metered: odmowa (HTTP '+x.status+') '+String(tx).slice(0,80)}catch(e){NET.relay='Metered: błąd pobierania – '+(e&&e.message||e)}}
+ nlog(NET.relay||'Metered: brak klucza.');
+ turnProbe(turn).then(ok=>{NET.relay+=ok?' Test TURN: działa.':' Test TURN: nie odpowiada.';nlog(ok?'Przekaźnik TURN: działa (zapas dla sieci komórkowej).':'Przekaźnik TURN: nie odpowiada – połączenie zadziała tylko, gdy sieci pozwolą na bezpośrednie P2P.')});
  const ID=Math.random().toString(36).slice(2,10),links=[],known=new Map(),seen={};let seq=0,oM=()=>{},oJ=()=>{},oL=()=>{};
  const cfg={appId:'thenatoorat1/lochy-i-potwory',turnConfig:turn};if(pass)cfg.password=pass;
  const routes=id=>{const o=[];for(const l of links)for(const pid in l.peers)if(l.peers[pid]===id)o.push([l,pid]);return o};
@@ -1383,7 +1389,7 @@ async function netJoin(code,pass,mine,title){pass=String(pass||'').trim().slice(
   if($('mpb'))$('mpb').hidden=false;nlog('W pokoju. Szukam innych graczy (może to potrwać do ok. 20 s)…');showBanner('Pokój „'+code+'”','Czekam na innych graczy…','#6fe39a')}
  catch(e){NET.busy=false;NET.on=false;NET.err='Nie udało się połączyć: '+(e&&e.message||e);nlog('BŁĄD: '+(e&&e.message||e))}
  openMP()}
-function netLeave(){if(NET.mine){lbDel();clearInterval(LB.hb);NET.mine=null}NET.title='';try{NET.tp&&NET.tp.leave&&NET.tp.leave()}catch(e){}NET.on=false;NET.tp=null;NET.peers={};NET.code='';if($('mpb'))$('mpb').hidden=true}
+function netLeave(){NET.relay='';if(NET.mine){lbDel();clearInterval(LB.hb);NET.mine=null}NET.title='';try{NET.tp&&NET.tp.leave&&NET.tp.leave()}catch(e){}NET.on=false;NET.tp=null;NET.peers={};NET.code='';if($('mpb'))$('mpb').hidden=true}
 function netTick(dt){if(!NET.tp)return;NET.acc+=dt;NET.pacc+=dt;
  for(const g of Object.values(NET.peers)){const k=Math.min(1,dt*14);g.x+=(g.tx-g.x)*k;g.y+=(g.ty-g.y)*k;if(g.mv)g.walk+=dt*9;if(g.aA>0)g.aA=Math.max(0,g.aA-dt)}
  if(NET.acc>=.1){NET.acc=0;if(P&&state!=='menu'&&Object.keys(NET.peers).length)NET.tp.send(netMsgState())}
@@ -1407,7 +1413,7 @@ function openMP(){const rc=()=>{try{return localStorage.getItem('lochy_mp')||''}
   h+=`<div class="row"><div><b>Dołącz kodem</b><small>Dla znajomych bez listy: wspólny kod (bez hasła).</small></div><span class="have"></span><input id="mpcode" maxlength="16" value="${escH(NET.code||rc()||new URLSearchParams(location.search).get('room')||rnd4())}" style="width:110px;padding:8px;background:#1b202b;color:#fff;border:2px solid #2f3546;font:inherit"><button class="btn alt" data-a="mpjoin"${NET.busy?' disabled':''}>Dołącz</button></div></div>`}
  else{const L=Object.entries(NET.peers);h+=`<div class="rows"><div class="row"><div><b>Pokój: ${escH(NET.title||NET.code)}</b><small>${NET.mine?'Widoczny na liście pokoi'+(NET.mine.lock?' (z hasłem)':'')+'. ':''}Kod: ${escH(NET.code)}${NET.mine&&NET.mine.lock?' (wejście tylko z hasłem)':''}</small></div><span class="have"></span><button class="btn alt" data-a="mpleave">Wyjdź z pokoju</button></div>`;
   h+=L.length?L.map(([id,g])=>{const same=g.ctx===myCtx(),can=g.ctx&&g.ctx!=='menu'&&!same&&P;return row(escH(g.nm)+' · '+(CLS[g.cls]?CLS[g.cls].name:'')+' · poz. '+g.lv,(g.ctx==='menu'?'W menu':ctxName(g))+(same?' · z tobą':'')+(g.ping!=null?' · '+g.ping+' ms':''),'',can?'Idź do niego':same?'Razem':'—','mpgo:'+id,!can)}).join(''):'<p class="sub">Nikogo jeszcze nie ma. Czekam na znajomych…</p>';h+='</div>'}
- if(NET.log.length)h+='<div style="margin-top:10px;padding:8px;background:#0c0e13;font:11px monospace;color:#9aa3b8;white-space:pre-wrap">'+NET.log.map(escH).join('\n')+'</div>';
+ if(NET.relay)h+='<p class="sub" style="color:#ffd257;font:11px monospace">'+escH(NET.relay)+'</p>';if(NET.log.length)h+='<div style="margin-top:10px;padding:8px;background:#0c0e13;font:11px monospace;color:#9aa3b8;white-space:pre-wrap">'+NET.log.map(escH).join('\n')+'</div>';
  panel('Gra wieloosobowa',h,openMP)}
 function netFollow(id){const g=NET.peers[id];if(!g||!P)return;closePanel();if(g.ctx==='camp'){if(map.kind!=='camp')enterCamp('portal');return}
  const r=g.run;if(!r)return;if(r.k==='f'){startRun('f',r.id)}else startRun('r',null,r.sd||1);if(r.fl>1){run.floor=r.fl;loadFloor()}}
