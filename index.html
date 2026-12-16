@@ -245,7 +245,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.52.4',VL='Alpha 0.52.4',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.53.0',VL='Alpha 0.53.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -1355,6 +1355,21 @@ function turnProbe(ice){return new Promise(res=>{let pc,done=false;const end=v=>
   else if(st==='failed')nlog('Połączenie z graczem nie wyszło: sieć (np. komórkowa) blokuje P2P i przekaźnik TURN nie pomógł.');
   else if(st==='connected'){pc.getStats().then(r=>{let lc=null,pr=null;r.forEach(v=>{if(v.type==='candidate-pair'&&v.state==='succeeded'&&(v.nominated||!pr))pr=v});if(pr)lc=r.get(pr.localCandidateId);nlog('Połączenie P2P gotowe'+(lc?(lc.candidateType==='relay'?' (przez przekaźnik TURN).':' (bezpośrednio).'):'.'))}).catch(()=>{})}});return pc};
  W.prototype=O.prototype;Object.setPrototypeOf(W,O);W.__lw=1;window.RTCPeerConnection=W})();
+/* zapas bez P2P: wiadomości gry przez publiczny broker MQTT (WebSocket, port 443-podobny), gdy WebRTC nie przejdzie przez sieć komórkową */
+const MQ_LIB=()=>window.__MQLIB||'https://esm.run/mqtt@5.14.1',MQ_BRK=()=>window.__MQBRK||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+async function mqLink(code,pass,ID,{onRaw,lost,routes}){try{
+ const mod=await Promise.race([import(MQ_LIB()),new Promise((_,rj)=>setTimeout(()=>rj(new Error('limit czasu')),20000))]);const mq=typeof mod.connect==='function'?mod:mod.default&&typeof mod.default.connect==='function'?mod.default:null;if(!mq)throw new Error('brak biblioteki');
+ const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lochy-i-potwory|'+code+'|'+(pass||'')))),topic='lochy-i-potwory/r/'+[...h.slice(0,12)].map(b=>b.toString(16).padStart(2,'0')).join('');
+ const l={nm:'serwer',relay:true,peers:{},seenAt:{},cl:[]},pub=w=>{const t=JSON.stringify(w);for(const c of l.cl)if(c.connected)try{c.publish(topic,t)}catch(e){}};
+ l.send=(w)=>pub(w);
+ l.room={ping:async()=>null,leave:()=>{clearInterval(l.hb);pub({k:'b',f:ID});setTimeout(()=>{for(const c of l.cl)try{c.end(true)}catch(e){}},300)}};
+ for(const u of MQ_BRK()){const c=mq.connect(u,{clean:true,connectTimeout:8000,reconnectPeriod:5000,keepalive:30});l.cl.push(c);
+  c.on('connect',()=>{c.subscribe(topic);try{c.publish(topic,JSON.stringify({k:'h',f:ID}))}catch(e){}if(!l.ok){l.ok=1;nlog('Serwer zapasowy (gdy P2P nie przejdzie): połączono.')}});
+  c.on('message',(t,b)=>{let m;try{m=JSON.parse(String(b))}catch(e){return}if(!m||typeof m!=='object'||!m.f||m.f===ID)return;const f=String(m.f).slice(0,16);
+   if(m.k==='b'){if(l.peers[f])lost(l,f);return}l.seenAt[f]=Date.now();if(!l.peers[f]&&!routes(f).length)nlog('Drugi gracz widoczny przez serwer zapasowy (P2P łączy się albo nie przeszło).');onRaw(l,m,f)});
+  c.on('error',()=>{})}
+ l.hb=setInterval(()=>{pub({k:'h',f:ID});const now=Date.now();for(const pid in l.peers)if(now-(l.seenAt[pid]||0)>12000)lost(l,pid)},3000);
+ return l}catch(e){nlog('Serwer zapasowy niedostępny: '+(e&&e.message||e));return null}}
 async function realTransport(code,pass){
  let turn=await turnPub();
  NET.relay='';if(TURN.app&&TURN.key){try{const x=await Promise.race([fetch('https://'+TURN.app+'.metered.live/api/v1/turn/credentials?apiKey='+TURN.key),new Promise((_,rj)=>setTimeout(()=>rj(new Error('brak odpowiedzi w 10 s')),10000))]);const tx=await x.text();let r=null;try{r=JSON.parse(tx)}catch(e){}
@@ -1367,17 +1382,20 @@ async function realTransport(code,pass){
  const learn=(l,pid,id)=>{if(!id||id===ID)return;l.peers[pid]=id;if(!known.has(id)){known.set(id,1);oJ(id)}};
  const lost=(l,pid)=>{const id=l.peers[pid];delete l.peers[pid];if(id&&known.has(id)&&!routes(id).length){known.delete(id);oL(id)}};
  const dedupe=(id,q)=>{const a=seen[id]||(seen[id]=[]);if(a.includes(q))return true;a.push(q);if(a.length>300)a.shift();return false};
+ const onRaw=(l,m,pid)=>{if(!m||typeof m!=='object')return;learn(l,pid,m.f);if(m.k==='h')return;if(m.t&&m.t!==ID)return;if(m.f&&dedupe(m.f,m.q))return;oM(m.d,m.f)};
  await Promise.all(TRY_SRC.map(async([nm,sub])=>{try{const mod=await Promise.race([import('https://esm.run/trystero@'+TRY_V+sub),new Promise((_,rj)=>setTimeout(()=>rj(new Error('limit czasu')),20000))]);
    const room=mod.joinRoom(cfg,'lochy-'+code,()=>nlog('Złe hasło: drugi gracz ma inne hasło do tego pokoju (albo jeden z was ma hasło, a drugi nie).')),[send,get]=room.makeAction('g'),l={nm,room,send,peers:{}};links.push(l);
-   get((m,pid)=>{if(!m||typeof m!=='object')return;learn(l,pid,m.f);if(m.k==='h')return;if(m.t&&m.t!==ID)return;if(m.f&&dedupe(m.f,m.q))return;oM(m.d,m.f)});
+   get((m,pid)=>onRaw(l,m,pid));
    room.onPeerJoin(pid=>{nlog('Sieć '+nm+': połączono z graczem '+String(pid).slice(0,5));try{send({k:'h',f:ID},pid)}catch(e){}});
    room.onPeerLeave(pid=>lost(l,pid));
    nlog('Sieć pośrednicząca '+nm+': działa.')}catch(e){nlog('Sieć '+nm+' niedostępna: '+(e&&e.message||e))}}));
+ const mql=await mqLink(code,pass,ID,{onRaw,lost,routes});if(mql)links.push(mql);
  if(!links.length)throw new Error('Nie udało się połączyć z serwerami pośredniczącymi P2P (sprawdź blokery reklam/VPN).');
  return{self:ID,
   send:(m,t)=>{const p=m&&m.t==='p',w={f:ID,q:++seq,d:m};if(t)w.t=t;for(const id of t?[t]:[...known.keys()]){const rs=routes(id);for(const[l,pid]of(p?rs.slice(0,1):rs)){try{const r=l.send(w,pid);if(r&&r.catch)r.catch(()=>{})}catch(e){}}}},
   onMsg:f=>oM=f,onJoin:f=>oJ=f,onLeave:f=>oL=f,
   ping:async id=>{const r=routes(id)[0];return r?await r[0].room.ping(r[1]):null},
+  via:id=>{const r=routes(id)[0];return r?(r[0].relay?'przez serwer':'P2P'):''},
   leave:()=>{for(const l of links)try{l.room.leave()}catch(e){}}}}
 async function netJoin(code,pass,mine,title){pass=String(pass||'').trim().slice(0,32);code=String(code||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,16);if(!code){NET.err='Wpisz kod pokoju (litery i cyfry).';openMP();return}
  if(NET.on)netLeave();NET.busy=true;NET.err='';NET.log=[];openMP();nlog('Łączenie z pokojem „'+code+'”…');
@@ -1393,7 +1411,7 @@ function netLeave(){NET.relay='';if(NET.mine){lbDel();clearInterval(LB.hb);NET.m
 function netTick(dt){if(!NET.tp)return;NET.acc+=dt;NET.pacc+=dt;
  for(const g of Object.values(NET.peers)){const k=Math.min(1,dt*14);g.x+=(g.tx-g.x)*k;g.y+=(g.ty-g.y)*k;if(g.mv)g.walk+=dt*9;if(g.aA>0)g.aA=Math.max(0,g.aA-dt)}
  if(NET.acc>=.1){NET.acc=0;if(P&&state!=='menu'&&Object.keys(NET.peers).length)NET.tp.send(netMsgState())}
- if(NET.pacc>=3){NET.pacc=0;for(const id of Object.keys(NET.peers))Promise.resolve(NET.tp.ping(id)).then(v=>{if(NET.peers[id])NET.peers[id].ping=Math.round(v)}).catch(()=>{});if($('ptitle').textContent==='Gra wieloosobowa'&&!$('panel').hidden&&document.activeElement!==$('mpcode'))openMP()}
+ if(NET.pacc>=3){NET.pacc=0;for(const id of Object.keys(NET.peers))Promise.resolve(NET.tp.ping(id)).then(v=>{const g=NET.peers[id];if(g){g.ping=v==null||!isFinite(v)?null:Math.round(v);g.via=NET.tp.via?NET.tp.via(id):''}}).catch(()=>{});if($('ptitle').textContent==='Gra wieloosobowa'&&!$('panel').hidden&&document.activeElement!==$('mpcode'))openMP()}
  const b=$('mpb');if(b){b.textContent='👥 '+(1+Object.keys(NET.peers).length);b.hidden=!(state==='play')}}
 function drawGhost(g){shadow(g.x,g.y+5,6);const t=g.tr,h8=hero8Of(g.cls,t);let top;
  if(h8){const fs8=AS['h8_'+h8+'_'+(g.fd||'S')]||AS['h8_'+h8+'_S'];let fi=0,bob=0;if(g.aA>0)fi=1+(g.aA/g.aM>.5?1:0);else if(g.mv)fi=((g.walk*1.1)|0)%6;else bob=Math.sin(tm*2.5)>.6?-.5:0;drawSpr(fs8[fi]||fs8[0],g.x,g.y+6+bob,false,false,CS);top=sprH(fs8[0])}
@@ -1412,7 +1430,7 @@ function openMP(){const rc=()=>{try{return localStorage.getItem('lochy_mp')||''}
   h+=`<div style="display:flex;gap:8px;margin:0 0 8px"><input id="mpname" maxlength="24" placeholder="Nazwa pokoju" value="${escH(NET.fName||'')}" oninput="NET.fName=this.value" style="${inp}"><input id="mppass" type="password" maxlength="32" autocomplete="new-password" placeholder="Hasło (opcjonalnie)" value="${escH(NET.fPass||'')}" oninput="NET.fPass=this.value" style="${inp}"></div>`;
   h+=`<div class="row"><div><b>Dołącz kodem</b><small>Dla znajomych bez listy: wspólny kod (bez hasła).</small></div><span class="have"></span><input id="mpcode" maxlength="16" value="${escH(NET.code||rc()||new URLSearchParams(location.search).get('room')||rnd4())}" style="width:110px;padding:8px;background:#1b202b;color:#fff;border:2px solid #2f3546;font:inherit"><button class="btn alt" data-a="mpjoin"${NET.busy?' disabled':''}>Dołącz</button></div></div>`}
  else{const L=Object.entries(NET.peers);h+=`<div class="rows"><div class="row"><div><b>Pokój: ${escH(NET.title||NET.code)}</b><small>${NET.mine?'Widoczny na liście pokoi'+(NET.mine.lock?' (z hasłem)':'')+'. ':''}Kod: ${escH(NET.code)}${NET.mine&&NET.mine.lock?' (wejście tylko z hasłem)':''}</small></div><span class="have"></span><button class="btn alt" data-a="mpleave">Wyjdź z pokoju</button></div>`;
-  h+=L.length?L.map(([id,g])=>{const same=g.ctx===myCtx(),can=g.ctx&&g.ctx!=='menu'&&!same&&P;return row(escH(g.nm)+' · '+(CLS[g.cls]?CLS[g.cls].name:'')+' · poz. '+g.lv,(g.ctx==='menu'?'W menu':ctxName(g))+(same?' · z tobą':'')+(g.ping!=null?' · '+g.ping+' ms':''),'',can?'Idź do niego':same?'Razem':'—','mpgo:'+id,!can)}).join(''):'<p class="sub">Nikogo jeszcze nie ma. Czekam na znajomych…</p>';h+='</div>'}
+  h+=L.length?L.map(([id,g])=>{const same=g.ctx===myCtx(),can=g.ctx&&g.ctx!=='menu'&&!same&&P;return row(escH(g.nm)+' · '+(CLS[g.cls]?CLS[g.cls].name:'')+' · poz. '+g.lv,(g.ctx==='menu'?'W menu':ctxName(g))+(same?' · z tobą':'')+(g.via?' · '+g.via:'')+(g.ping!=null?' · '+g.ping+' ms':''),'',can?'Idź do niego':same?'Razem':'—','mpgo:'+id,!can)}).join(''):'<p class="sub">Nikogo jeszcze nie ma. Czekam na znajomych…</p>';h+='</div>'}
  if(NET.relay)h+='<p class="sub" style="color:#ffd257;font:11px monospace">'+escH(NET.relay)+'</p>';if(NET.log.length)h+='<div style="margin-top:10px;padding:8px;background:#0c0e13;font:11px monospace;color:#9aa3b8;white-space:pre-wrap">'+NET.log.map(escH).join('\n')+'</div>';
  panel('Gra wieloosobowa',h,openMP)}
 function netFollow(id){const g=NET.peers[id];if(!g||!P)return;closePanel();if(g.ctx==='camp'){if(map.kind!=='camp')enterCamp('portal');return}

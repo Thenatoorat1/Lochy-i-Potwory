@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.53.0** – multiplayer: serwer zapasowy – gdy połączenie P2P (WebRTC) nie przejdzie przez sieć komórkową, dane graczy idą przez publiczny broker MQTT (WebSocket, emqx + hivemq); P2P ma pierwszeństwo, gdy działa. Na liście graczy widać „P2P” albo „przez serwer”.
 - **0.52.4** – multiplayer: miejsca startowe – gracze 2 i 3 pojawiają się obok gracza 1 (w obozie i na starcie lochu), a nie na nim; okno pokoju pokazuje na stałe stan przekaźnika Metered (pobrane serwery albo dokładny błąd) i wynik testu TURN; dłuższy limit czasu pobierania danych przekaźnika.
 - **0.52.3** – multiplayer: własny przekaźnik TURN z Metered (konto gry, darmowy plan) – połączenie telefon na danych komórkowych ↔ komputer; dziennik pokazuje, czy pobrano dane przekaźnika.
 - **0.52.2** – multiplayer: działający zapasowy przekaźnik TURN (Open Relay ze statycznym sekretem, krótkie hasła liczone w przeglądarce) dla telefonu na danych komórkowych; dołączanie do otwartego pokoju z listy nie wysyła już hasła (autouzupełnione hasło blokowało połączenie); dziennik pokazuje test TURN, znalezienie gracza, złe hasło, nieudane połączenie i typ połączenia (bezpośrednio / przez TURN).
