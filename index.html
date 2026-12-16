@@ -245,7 +245,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.51.1',VL='Alpha 0.51.1',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.52.0',VL='Alpha 0.52.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -1339,10 +1339,33 @@ function lbPut(){const m=NET.mine;if(!m)return;m.n=1+Object.keys(NET.peers).leng
 function lbDel(){const m=NET.mine;if(!m)return;try{fetch(FBU+'/rooms/'+m.id+'?key='+FB.k,{method:'DELETE',keepalive:true}).catch(()=>{})}catch(e){}}
 function lbFetch(){LB.busy=true;LB.t=Date.now();LB.err='';return fetch(FBU+':runQuery?key='+FB.k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'rooms'}],where:{fieldFilter:{field:{fieldPath:'t'},op:'GREATER_THAN_OR_EQUAL',value:{integerValue:String(Date.now()-60000)}}},limit:30}})}).then(x=>{if(!x.ok)throw 0;return x.json()}).then(a=>{LB.list=a.filter(o=>o.document).map(o=>{const f=o.document.fields||{},g=k=>f[k]?(f[k].stringValue!==undefined?f[k].stringValue:f[k].booleanValue!==undefined?f[k].booleanValue:+f[k].integerValue):'';return{id:o.document.name.split('/').pop(),name:String(g('name')).slice(0,24),host:String(g('host')).slice(0,14),lock:!!g('lock'),n:g('n')|0,v:String(g('v'))}}).sort((x,y)=>x.n-y.n)}).catch(()=>{LB.err='Nie udało się pobrać listy pokoi. Możesz wejść kodem.'}).then(()=>{LB.busy=false;if(!NET.on&&$('ptitle').textContent==='Gra wieloosobowa'&&!$('panel').hidden)openMP()})}
 addEventListener('pagehide',()=>{if(NET.mine)lbDel()});
+
+const TRY_V='0.22.0',TRY_SRC=[['torrent','/torrent'],['mqtt','/mqtt'],['nostr','']];
+const TURN_PUB=[{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
+async function realTransport(code,pass){
+ let turn=TURN_PUB.slice();
+ if(TURN.app&&TURN.key){try{const r=await Promise.race([fetch('https://'+TURN.app+'.metered.live/api/v1/turn/credentials?apiKey='+TURN.key).then(x=>x.json()),new Promise((_,rj)=>setTimeout(rj,4000))]);if(Array.isArray(r)&&r.length)turn=r.filter(x=>x&&x.urls)}catch(e){}}
+ const ID=Math.random().toString(36).slice(2,10),links=[],known=new Map(),seen={};let seq=0,oM=()=>{},oJ=()=>{},oL=()=>{};
+ const cfg={appId:'thenatoorat1/lochy-i-potwory',turnConfig:turn};if(pass)cfg.password=pass;
+ const routes=id=>{const o=[];for(const l of links)for(const pid in l.peers)if(l.peers[pid]===id)o.push([l,pid]);return o};
+ const learn=(l,pid,id)=>{if(!id||id===ID)return;l.peers[pid]=id;if(!known.has(id)){known.set(id,1);oJ(id)}};
+ const lost=(l,pid)=>{const id=l.peers[pid];delete l.peers[pid];if(id&&known.has(id)&&!routes(id).length){known.delete(id);oL(id)}};
+ const dedupe=(id,q)=>{const a=seen[id]||(seen[id]=[]);if(a.includes(q))return true;a.push(q);if(a.length>300)a.shift();return false};
+ await Promise.all(TRY_SRC.map(async([nm,sub])=>{try{const mod=await Promise.race([import('https://esm.run/trystero@'+TRY_V+sub),new Promise((_,rj)=>setTimeout(()=>rj(new Error('limit czasu')),20000))]);
+   const room=mod.joinRoom(cfg,'lochy-'+code),[send,get]=room.makeAction('g'),l={nm,room,send,peers:{}};links.push(l);
+   get((m,pid)=>{if(!m||typeof m!=='object')return;learn(l,pid,m.f);if(m.k==='h')return;if(m.t&&m.t!==ID)return;if(m.f&&dedupe(m.f,m.q))return;oM(m.d,m.f)});
+   room.onPeerJoin(pid=>{nlog('Sieć '+nm+': połączono z graczem '+String(pid).slice(0,5));try{send({k:'h',f:ID},pid)}catch(e){}});
+   room.onPeerLeave(pid=>lost(l,pid));
+   nlog('Sieć pośrednicząca '+nm+': działa.')}catch(e){nlog('Sieć '+nm+' niedostępna: '+(e&&e.message||e))}}));
+ if(!links.length)throw new Error('Nie udało się połączyć z serwerami pośredniczącymi P2P (sprawdź blokery reklam/VPN).');
+ return{self:ID,
+  send:(m,t)=>{const p=m&&m.t==='p',w={f:ID,q:++seq,d:m};if(t)w.t=t;for(const id of t?[t]:[...known.keys()]){const rs=routes(id);for(const[l,pid]of(p?rs.slice(0,1):rs)){try{const r=l.send(w,pid);if(r&&r.catch)r.catch(()=>{})}catch(e){}}}},
+  onMsg:f=>oM=f,onJoin:f=>oJ=f,onLeave:f=>oL=f,
+  ping:async id=>{const r=routes(id)[0];return r?await r[0].room.ping(r[1]):null},
+  leave:()=>{for(const l of links)try{l.room.leave()}catch(e){}}}}
 async function netJoin(code,pass,mine,title){pass=String(pass||'').trim().slice(0,32);code=String(code||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,16);if(!code){NET.err='Wpisz kod pokoju (litery i cyfry).';openMP();return}
  if(NET.on)netLeave();NET.busy=true;NET.err='';NET.log=[];openMP();nlog('Łączenie z pokojem „'+code+'”…');
- try{let tp;if(window.__NETT)tp=await window.__NETT(code,pass);else{const tm0=Date.now();const{joinRoom}=await import('https://esm.run/trystero');let turn=[];if(TURN.app&&TURN.key){try{const r=await Promise.race([fetch('https://'+TURN.app+'.metered.live/api/v1/turn/credentials?apiKey='+TURN.key).then(x=>x.json()),new Promise((_,rj)=>setTimeout(rj,4000))]);if(Array.isArray(r))turn=r.filter(x=>x&&x.urls&&/^turns?:/i.test(Array.isArray(x.urls)?x.urls[0]:x.urls));nlog('Serwer pośredniczący TURN: '+(turn.length?'tak':'brak'))}catch(e){nlog('TURN niedostępny – łączę bezpośrednio.')}}nlog('Biblioteka sieciowa załadowana ('+(Date.now()-tm0)+' ms).');const room=joinRoom({appId:'thenatoorat1/lochy-i-potwory',...(pass?{password:pass}:{}),...(turn.length?{turnConfig:turn}:{})},code),act=room.makeAction('g');try{room.onError(e=>{const m=String((e&&(e.code||e.message))||e);nlog('Błąd sieci: '+m+(/peer-connection/.test(m)?' (sieć blokuje połączenie bezpośrednie – np. dane komórkowe lub firewall)':''))})}catch(e){}
-   tp={self:'me',send:(m,t)=>act.send(m,t?{target:t}:undefined).catch(()=>{}),onMsg:f=>act.onMessage((d,c)=>f(d,c.peerId)),onJoin:f=>room.onPeerJoin(c=>f(c.peerId)),onLeave:f=>room.onPeerLeave(c=>f(c.peerId)),ping:id=>room.ping(id),leave:()=>room.leave()}}
+ try{let tp;if(window.__NETT)tp=await window.__NETT(code,pass);else{tp=await realTransport(code,pass)}
   NET.tp=tp;NET.self=tp.self;NET.code=code;NET.title=title||'';NET.peers={};NET.on=true;NET.busy=false;NET.mine=mine?{id:code,name:mine.name,lock:!!mine.lock,n:1}:null;if(NET.mine){lbPut();clearInterval(LB.hb);LB.hb=setInterval(lbPut,20000)}setTimeout(()=>{if(NET.on&&NET.code===code&&!Object.keys(NET.peers).length&&!mine&&pass)nlog('Nikt się nie pojawił. Jeśli pokój ma hasło, sprawdź czy wpisałeś poprawne.')},25000);try{localStorage.setItem('lochy_mp',code)}catch(e){}
   tp.onMsg((d,id)=>{netApply(id,d)});
   tp.onJoin(id=>{if(!NET.peers[id])NET.peers[id]={x:0,y:0,tx:0,ty:0,walk:0,got:0,ping:null,nm:'?',cls:'warrior',tr:[0,0,0,0],ctx:'',run:null};nlog('Dołączył gracz '+id.slice(0,6));if(NET.mine)lbPut();showBanner('Dołączył gracz','Gra wieloosobowa, pokój '+code,'#6fe39a');if(P&&state!=='menu')tp.send(netMsgState(),id);if($('ptitle').textContent==='Gra wieloosobowa')openMP()});

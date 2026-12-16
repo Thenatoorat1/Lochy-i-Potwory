@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.52.0** – multiplayer jak w Stromiźnie: Trystero przypięte do 0.22.0, łączenie równolegle przez 3 sieci pośredniczące (torrent, mqtt, nostr) z deduplikacją wiadomości i własnym ID, TURN Open Relay przywrócony (w 0.22 działa poprawnie).
 - **0.51.1** – multiplayer: usunięty martwy publiczny TURN (opóźniał/psuł łączenie); opcjonalny TURN z Metered przez stałą `TURN={app,key}`; lepszy komunikat przy peer-connect-failed.
 - **0.51.0** – multiplayer: lista dostępnych pokoi (Firestore, kolekcja `rooms`), zakładanie pokoju z nazwą i opcjonalnym hasłem (hasło szyfruje łączenie P2P), dołączanie z listy, odświeżanie, wpis znika po wyjściu hosta.
 - **0.50.6** – mobilne: przycisk menu (i odznaka graczy) przesunięty pod minimapę, żeby jej nie zasłaniał.
