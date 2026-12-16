@@ -245,7 +245,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.53.0',VL='Alpha 0.53.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.53.1',VL='Alpha 0.53.1',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -985,7 +985,7 @@ $('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');i
  else if(k==='mpleave'){netLeave();openMP();return}
  else if(k==='mpgo'){netFollow(v);return}
  else if(k==='mpjl'){const r=LB.list.find(x=>x.id===v);if(r){if(r.lock&&!(NET.jPass||'').trim()){NET.err='Ten pokój ma hasło – wpisz je w polu „Hasło do pokoju”.';openMP();return}NET.err='';netJoin(r.id,r.lock?NET.jPass:'',null,r.name)}return}
- else if(k==='mpcreate'){const nm=(NET.fName||'').replace(/[<>&"]/g,'').trim().slice(0,24)||((save&&save.name||'Gracz')+' – pokój'),ps=(NET.fPass||'').trim().slice(0,32);netJoin(rid6(),ps,{name:nm,lock:!!ps},nm);return}
+ else if(k==='mpcreate'){const nm=(NET.fName||'').replace(/[<>&"]/g,'').trim().slice(0,24)||((save&&save.name||'Gracz')+' – pokój'),ps=(NET.fPass||'').trim().slice(0,32);netJoin(myRoomId(),ps,{name:nm,lock:!!ps},nm);return}
  else if(k==='mprefresh'){LB.t=0;openMP();return}
  else if(k==='rep'){const c=repCost(v);if(c>0&&save.gold>=c){save.gold-=c;save.dur[v]=durMax(v);sfx('forge')}}
  else if(k==='repall'){const L=repList(),t=L.reduce((a,k2)=>a+repCost(k2),0);if(L.length&&save.gold>=t){save.gold-=t;for(const k2 of L)save.dur[k2]=durMax(k2);sfx('forge')}}
@@ -1338,10 +1338,11 @@ function placeSlot(){if(!P||!map)return;const k=mySlot()%3;if(!k)return;const sx
  for(const[dx,dy]of[[1.6*sx,.3],[1.2*sx,-.8],[1.2*sx,1],[.8*sx,0]]){const x=P.x+dx*T,y=P.y+dy*T;if(!solidAt(x,y)&&!solidAt(x-4,y)&&!solidAt(x+4,y)){P.x=x;P.y=y;return}}}
 const TURN={app:'lochyipotwory',key:'97a78803fb805af7463319d598d486113390'};
 const LB={list:[],err:'',t:0,busy:false,hb:0};
+function myRoomId(){let o=null;try{o=JSON.parse(localStorage.getItem('lochy_myroom')||'null')}catch(e){}const id=o&&o.id&&Date.now()-o.t<12*3600e3?o.id:rid6();try{localStorage.setItem('lochy_myroom',JSON.stringify({id,t:Date.now()}))}catch(e){}return id}
 const rid6=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let o='';for(let i=0;i<6;i++)o+=a[Math.random()*a.length|0];return o};
 function lbPut(){const m=NET.mine;if(!m)return;m.n=1+Object.keys(NET.peers).length;const f={name:{stringValue:m.name},host:{stringValue:String(save&&save.name||'Gracz').slice(0,14)},lock:{booleanValue:!!m.lock},n:{integerValue:String(m.n)},v:{stringValue:VERSION},t:{integerValue:String(Date.now())}};return fetch(FBU+'/rooms/'+m.id+'?key='+FB.k,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})}).catch(()=>{})}
 function lbDel(){const m=NET.mine;if(!m)return;try{fetch(FBU+'/rooms/'+m.id+'?key='+FB.k,{method:'DELETE',keepalive:true}).catch(()=>{})}catch(e){}}
-function lbFetch(){LB.busy=true;LB.t=Date.now();LB.err='';return fetch(FBU+':runQuery?key='+FB.k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'rooms'}],where:{fieldFilter:{field:{fieldPath:'t'},op:'GREATER_THAN_OR_EQUAL',value:{integerValue:String(Date.now()-60000)}}},limit:30}})}).then(x=>{if(!x.ok)throw 0;return x.json()}).then(a=>{LB.list=a.filter(o=>o.document).map(o=>{const f=o.document.fields||{},g=k=>f[k]?(f[k].stringValue!==undefined?f[k].stringValue:f[k].booleanValue!==undefined?f[k].booleanValue:+f[k].integerValue):'';return{id:o.document.name.split('/').pop(),name:String(g('name')).slice(0,24),host:String(g('host')).slice(0,14),lock:!!g('lock'),n:g('n')|0,v:String(g('v'))}}).sort((x,y)=>x.n-y.n)}).catch(()=>{LB.err='Nie udało się pobrać listy pokoi. Możesz wejść kodem.'}).then(()=>{LB.busy=false;if(!NET.on&&$('ptitle').textContent==='Gra wieloosobowa'&&!$('panel').hidden)openMP()})}
+function lbFetch(){LB.busy=true;LB.t=Date.now();LB.err='';return fetch(FBU+':runQuery?key='+FB.k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'rooms'}],where:{fieldFilter:{field:{fieldPath:'t'},op:'GREATER_THAN_OR_EQUAL',value:{integerValue:String(Date.now()-45000)}}},limit:30}})}).then(x=>{if(!x.ok)throw 0;return x.json()}).then(a=>{LB.list=a.filter(o=>o.document).map(o=>{const f=o.document.fields||{},g=k=>f[k]?(f[k].stringValue!==undefined?f[k].stringValue:f[k].booleanValue!==undefined?f[k].booleanValue:+f[k].integerValue):'';return{id:o.document.name.split('/').pop(),name:String(g('name')).slice(0,24),host:String(g('host')).slice(0,14),lock:!!g('lock'),n:g('n')|0,v:String(g('v'))}}).sort((x,y)=>x.n-y.n)}).catch(()=>{LB.err='Nie udało się pobrać listy pokoi. Możesz wejść kodem.'}).then(()=>{LB.busy=false;if(!NET.on&&$('ptitle').textContent==='Gra wieloosobowa'&&!$('panel').hidden)openMP()})}
 addEventListener('pagehide',()=>{if(NET.mine)lbDel()});
 
 const TRY_V='0.22.0',TRY_SRC=[['torrent','/torrent'],['mqtt','/mqtt'],['nostr','']];
@@ -1362,41 +1363,42 @@ async function mqLink(code,pass,ID,{onRaw,lost,routes}){try{
  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lochy-i-potwory|'+code+'|'+(pass||'')))),topic='lochy-i-potwory/r/'+[...h.slice(0,12)].map(b=>b.toString(16).padStart(2,'0')).join('');
  const l={nm:'serwer',relay:true,peers:{},seenAt:{},cl:[]},pub=w=>{const t=JSON.stringify(w);for(const c of l.cl)if(c.connected)try{c.publish(topic,t)}catch(e){}};
  l.send=(w)=>pub(w);
- l.room={ping:async()=>null,leave:()=>{clearInterval(l.hb);pub({k:'b',f:ID});setTimeout(()=>{for(const c of l.cl)try{c.end(true)}catch(e){}},300)}};
+ l.room={ping:async()=>null,leave:()=>{clearInterval(l.hb);document.removeEventListener('visibilitychange',l.vis);pub({k:'b',f:ID});setTimeout(()=>{for(const c of l.cl)try{c.end(true)}catch(e){}},300)}};
  for(const u of MQ_BRK()){const c=mq.connect(u,{clean:true,connectTimeout:8000,reconnectPeriod:5000,keepalive:30});l.cl.push(c);
   c.on('connect',()=>{c.subscribe(topic);try{c.publish(topic,JSON.stringify({k:'h',f:ID}))}catch(e){}if(!l.ok){l.ok=1;nlog('Serwer zapasowy (gdy P2P nie przejdzie): połączono.')}});
   c.on('message',(t,b)=>{let m;try{m=JSON.parse(String(b))}catch(e){return}if(!m||typeof m!=='object'||!m.f||m.f===ID)return;const f=String(m.f).slice(0,16);
    if(m.k==='b'){if(l.peers[f])lost(l,f);return}l.seenAt[f]=Date.now();if(!l.peers[f]&&!routes(f).length)nlog('Drugi gracz widoczny przez serwer zapasowy (P2P łączy się albo nie przeszło).');onRaw(l,m,f)});
   c.on('error',()=>{})}
- l.hb=setInterval(()=>{pub({k:'h',f:ID});const now=Date.now();for(const pid in l.peers)if(now-(l.seenAt[pid]||0)>12000)lost(l,pid)},3000);
+ l.hb=setInterval(()=>{pub({k:'h',f:ID});const now=Date.now();for(const pid in l.peers)if(now-(l.seenAt[pid]||0)>20000)lost(l,pid)},3000);
+ l.vis=()=>{if(document.visibilityState!=='visible')return;for(const c of l.cl)if(!c.connected)try{c.reconnect()}catch(e){}pub({k:'h',f:ID})};document.addEventListener('visibilitychange',l.vis);
  return l}catch(e){nlog('Serwer zapasowy niedostępny: '+(e&&e.message||e));return null}}
 async function realTransport(code,pass){
- let turn=await turnPub();
- NET.relay='';if(TURN.app&&TURN.key){try{const x=await Promise.race([fetch('https://'+TURN.app+'.metered.live/api/v1/turn/credentials?apiKey='+TURN.key),new Promise((_,rj)=>setTimeout(()=>rj(new Error('brak odpowiedzi w 10 s')),10000))]);const tx=await x.text();let r=null;try{r=JSON.parse(tx)}catch(e){}
-  if(Array.isArray(r)&&r.length){turn=r.filter(x=>x&&x.urls);NET.relay='Metered: pobrano '+turn.length+' serwerów ('+[...new Set(turn.map(v=>String(Array.isArray(v.urls)?v.urls[0]:v.urls).replace(/^\w+:/,'').split(/[:?]/)[0]))].join(', ')+').'}else NET.relay='Metered: odmowa (HTTP '+x.status+') '+String(tx).slice(0,80)}catch(e){NET.relay='Metered: błąd pobierania – '+(e&&e.message||e)}}
- nlog(NET.relay||'Metered: brak klucza.');
- turnProbe(turn).then(ok=>{NET.relay+=ok?' Test TURN: działa.':' Test TURN: nie odpowiada.';nlog(ok?'Przekaźnik TURN: działa (zapas dla sieci komórkowej).':'Przekaźnik TURN: nie odpowiada – połączenie zadziała tylko, gdy sieci pozwolą na bezpośrednie P2P.')});
  const ID=Math.random().toString(36).slice(2,10),links=[],known=new Map(),seen={};let seq=0,oM=()=>{},oJ=()=>{},oL=()=>{};
- const cfg={appId:'thenatoorat1/lochy-i-potwory',turnConfig:turn};if(pass)cfg.password=pass;
- const routes=id=>{const o=[];for(const l of links)for(const pid in l.peers)if(l.peers[pid]===id)o.push([l,pid]);return o};
+ const routes=id=>{const o=[];for(const l of links)for(const pid in l.peers)if(l.peers[pid]===id)o.push([l,pid]);return o.sort((a,b)=>(a[0].relay?1:0)-(b[0].relay?1:0))};let dead=false;
  const learn=(l,pid,id)=>{if(!id||id===ID)return;l.peers[pid]=id;if(!known.has(id)){known.set(id,1);oJ(id)}};
  const lost=(l,pid)=>{const id=l.peers[pid];delete l.peers[pid];if(id&&known.has(id)&&!routes(id).length){known.delete(id);oL(id)}};
  const dedupe=(id,q)=>{const a=seen[id]||(seen[id]=[]);if(a.includes(q))return true;a.push(q);if(a.length>300)a.shift();return false};
  const onRaw=(l,m,pid)=>{if(!m||typeof m!=='object')return;learn(l,pid,m.f);if(m.k==='h')return;if(m.t&&m.t!==ID)return;if(m.f&&dedupe(m.f,m.q))return;oM(m.d,m.f)};
+ const mqP=mqLink(code,pass,ID,{onRaw,lost,routes}).then(l=>{if(l&&dead){l.room.leave();return null}if(l)links.push(l);return l});
+ let turn=await turnPub();
+ NET.relay='';if(TURN.app&&TURN.key){try{const x=await Promise.race([fetch('https://'+TURN.app+'.metered.live/api/v1/turn/credentials?apiKey='+TURN.key),new Promise((_,rj)=>setTimeout(()=>rj(new Error('brak odpowiedzi w 6 s')),6000))]);const tx=await x.text();let r=null;try{r=JSON.parse(tx)}catch(e){}
+  if(Array.isArray(r)&&r.length){turn=r.filter(x=>x&&x.urls);NET.relay='Metered: pobrano '+turn.length+' serwerów ('+[...new Set(turn.map(v=>String(Array.isArray(v.urls)?v.urls[0]:v.urls).replace(/^\w+:/,'').split(/[:?]/)[0]))].join(', ')+').'}else NET.relay='Metered: odmowa (HTTP '+x.status+') '+String(tx).slice(0,80)}catch(e){NET.relay='Metered: błąd pobierania – '+(e&&e.message||e)}}
+ nlog(NET.relay||'Metered: brak klucza.');
+ turnProbe(turn).then(ok=>{NET.relay+=ok?' Test TURN: działa.':' Test TURN: nie odpowiada.';nlog(ok?'Przekaźnik TURN: działa (zapas dla sieci komórkowej).':'Przekaźnik TURN: nie odpowiada – połączenie zadziała tylko, gdy sieci pozwolą na bezpośrednie P2P.')});
+ const cfg={appId:'thenatoorat1/lochy-i-potwory',turnConfig:turn};if(pass)cfg.password=pass;
  await Promise.all(TRY_SRC.map(async([nm,sub])=>{try{const mod=await Promise.race([import('https://esm.run/trystero@'+TRY_V+sub),new Promise((_,rj)=>setTimeout(()=>rj(new Error('limit czasu')),20000))]);
    const room=mod.joinRoom(cfg,'lochy-'+code,()=>nlog('Złe hasło: drugi gracz ma inne hasło do tego pokoju (albo jeden z was ma hasło, a drugi nie).')),[send,get]=room.makeAction('g'),l={nm,room,send,peers:{}};links.push(l);
    get((m,pid)=>onRaw(l,m,pid));
    room.onPeerJoin(pid=>{nlog('Sieć '+nm+': połączono z graczem '+String(pid).slice(0,5));try{send({k:'h',f:ID},pid)}catch(e){}});
    room.onPeerLeave(pid=>lost(l,pid));
    nlog('Sieć pośrednicząca '+nm+': działa.')}catch(e){nlog('Sieć '+nm+' niedostępna: '+(e&&e.message||e))}}));
- const mql=await mqLink(code,pass,ID,{onRaw,lost,routes});if(mql)links.push(mql);
- if(!links.length)throw new Error('Nie udało się połączyć z serwerami pośredniczącymi P2P (sprawdź blokery reklam/VPN).');
+ if(!links.length&&!await mqP)throw new Error('Nie udało się połączyć z serwerami pośredniczącymi P2P (sprawdź blokery reklam/VPN).');
  return{self:ID,
   send:(m,t)=>{const p=m&&m.t==='p',w={f:ID,q:++seq,d:m};if(t)w.t=t;for(const id of t?[t]:[...known.keys()]){const rs=routes(id);for(const[l,pid]of(p?rs.slice(0,1):rs)){try{const r=l.send(w,pid);if(r&&r.catch)r.catch(()=>{})}catch(e){}}}},
-  onMsg:f=>oM=f,onJoin:f=>oJ=f,onLeave:f=>oL=f,
+  onMsg:f=>oM=f,onJoin:f=>{oJ=f;for(const id of known.keys())f(id)},onLeave:f=>oL=f,
   ping:async id=>{const r=routes(id)[0];return r?await r[0].room.ping(r[1]):null},
   via:id=>{const r=routes(id)[0];return r?(r[0].relay?'przez serwer':'P2P'):''},
-  leave:()=>{for(const l of links)try{l.room.leave()}catch(e){}}}}
+  leave:()=>{dead=true;for(const l of links)try{l.room.leave()}catch(e){}}}}
 async function netJoin(code,pass,mine,title){pass=String(pass||'').trim().slice(0,32);code=String(code||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,16);if(!code){NET.err='Wpisz kod pokoju (litery i cyfry).';openMP();return}
  if(NET.on)netLeave();NET.busy=true;NET.err='';NET.log=[];openMP();nlog('Łączenie z pokojem „'+code+'”…');
  try{let tp;if(window.__NETT)tp=await window.__NETT(code,pass);else{tp=await realTransport(code,pass)}
