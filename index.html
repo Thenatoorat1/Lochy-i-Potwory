@@ -245,7 +245,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.52.2',VL='Alpha 0.52.2',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.52.3',VL='Alpha 0.52.3',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -1332,7 +1332,7 @@ function netMsgState(){const st=stats();return{t:'p',x:Math.round(P.x*10)/10,y:M
 function netApply(id,d){if(!d||typeof d!=='object')return;const g=NET.peers[id]||(NET.peers[id]={x:0,y:0,tx:0,ty:0,walk:0,got:0,ping:null,nm:'?',cls:'warrior',tr:[0,0,0,0],ctx:'',run:null});
  if(d.t==='p'){const n=v=>Math.max(-1e5,Math.min(1e5,+v||0));g.tx=n(d.x);g.ty=n(d.y);if(!g.got||g.ctx!==String(d.ctx).slice(0,40)){g.x=g.tx;g.y=g.ty}g.got=1;g.seen=tm;g.fd=['N','NE','SE','S','SW','NW'].includes(d.fd)?d.fd:'S';g.face=d.fa<0?-1:1;g.mv=d.mv?1:0;g.aA=n(d.aA);g.aM=Math.max(.1,n(d.aM)||.3);g.iv=d.iv?1:0;g.hp=n(d.hp);g.mh=Math.max(1,n(d.mh));g.cls=CLS[d.cls]?d.cls:'warrior';g.nm=String(d.nm||'Gracz').replace(/[<>&"]/g,'').slice(0,14);g.lv=n(d.lv)|0;g.tr=Array.isArray(d.tr)?d.tr.slice(0,4).map(v=>Math.max(0,Math.min(3,v|0))):[0,0,0,0];g.ctx=String(d.ctx).slice(0,40);
   const r=d.run;g.run=r&&typeof r==='object'?{k:r.k==='f'?'f':'r',id:String(r.id||'').slice(0,20),sd:r.sd|0,fl:Math.max(1,r.fl|0)}:null}}
-const TURN={app:'',key:''};
+const TURN={app:'lochyipotwory',key:'97a78803fb805af7463319d598d486113390'};
 const LB={list:[],err:'',t:0,busy:false,hb:0};
 const rid6=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let o='';for(let i=0;i<6;i++)o+=a[Math.random()*a.length|0];return o};
 function lbPut(){const m=NET.mine;if(!m)return;m.n=1+Object.keys(NET.peers).length;const f={name:{stringValue:m.name},host:{stringValue:String(save&&save.name||'Gracz').slice(0,14)},lock:{booleanValue:!!m.lock},n:{integerValue:String(m.n)},v:{stringValue:VERSION},t:{integerValue:String(Date.now())}};return fetch(FBU+'/rooms/'+m.id+'?key='+FB.k,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})}).catch(()=>{})}
@@ -1353,7 +1353,7 @@ function turnProbe(ice){return new Promise(res=>{let pc,done=false;const end=v=>
  W.prototype=O.prototype;Object.setPrototypeOf(W,O);W.__lw=1;window.RTCPeerConnection=W})();
 async function realTransport(code,pass){
  let turn=await turnPub();
- if(TURN.app&&TURN.key){try{const r=await Promise.race([fetch('https://'+TURN.app+'.metered.live/api/v1/turn/credentials?apiKey='+TURN.key).then(x=>x.json()),new Promise((_,rj)=>setTimeout(rj,4000))]);if(Array.isArray(r)&&r.length)turn=r.filter(x=>x&&x.urls)}catch(e){}}
+ if(TURN.app&&TURN.key){try{const r=await Promise.race([fetch('https://'+TURN.app+'.metered.live/api/v1/turn/credentials?apiKey='+TURN.key).then(x=>x.json()),new Promise((_,rj)=>setTimeout(rj,4000))]);if(Array.isArray(r)&&r.length){turn=r.filter(x=>x&&x.urls);nlog('Pobrano dane przekaźnika Metered ('+turn.length+' serwerów).')}else nlog('Metered: brak danych przekaźnika – sprawdź klucz API.')}catch(e){nlog('Metered: nie udało się pobrać danych przekaźnika.')}}
  turnProbe(turn).then(ok=>nlog(ok?'Przekaźnik TURN: działa (zapas dla sieci komórkowej).':'Przekaźnik TURN: nie odpowiada – połączenie zadziała tylko, gdy sieci pozwolą na bezpośrednie P2P.'));
  const ID=Math.random().toString(36).slice(2,10),links=[],known=new Map(),seen={};let seq=0,oM=()=>{},oJ=()=>{},oL=()=>{};
  const cfg={appId:'thenatoorat1/lochy-i-potwory',turnConfig:turn};if(pass)cfg.password=pass;
