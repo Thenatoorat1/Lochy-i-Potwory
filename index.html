@@ -245,7 +245,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.53.1',VL='Alpha 0.53.1',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.53.2',VL='Alpha 0.53.2',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -1363,12 +1363,12 @@ async function mqLink(code,pass,ID,{onRaw,lost,routes}){try{
  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lochy-i-potwory|'+code+'|'+(pass||'')))),topic='lochy-i-potwory/r/'+[...h.slice(0,12)].map(b=>b.toString(16).padStart(2,'0')).join('');
  const l={nm:'serwer',relay:true,peers:{},seenAt:{},cl:[]},pub=w=>{const t=JSON.stringify(w);for(const c of l.cl)if(c.connected)try{c.publish(topic,t)}catch(e){}};
  l.send=(w)=>pub(w);
- l.room={ping:async()=>null,leave:()=>{clearInterval(l.hb);document.removeEventListener('visibilitychange',l.vis);pub({k:'b',f:ID});setTimeout(()=>{for(const c of l.cl)try{c.end(true)}catch(e){}},300)}};
+ l.room={ping:async()=>null,leave:()=>{l.dead=1;clearInterval(l.hb);document.removeEventListener('visibilitychange',l.vis);pub({k:'b',f:ID});setTimeout(()=>{for(const c of l.cl)try{c.end(true)}catch(e){}},300)}};
  for(const u of MQ_BRK()){const c=mq.connect(u,{clean:true,connectTimeout:8000,reconnectPeriod:5000,keepalive:30});l.cl.push(c);
   c.on('connect',()=>{c.subscribe(topic);try{c.publish(topic,JSON.stringify({k:'h',f:ID}))}catch(e){}if(!l.ok){l.ok=1;nlog('Serwer zapasowy (gdy P2P nie przejdzie): połączono.')}});
   c.on('message',(t,b)=>{let m;try{m=JSON.parse(String(b))}catch(e){return}if(!m||typeof m!=='object'||!m.f||m.f===ID)return;const f=String(m.f).slice(0,16);
    if(m.k==='b'){if(l.peers[f])lost(l,f);return}l.seenAt[f]=Date.now();if(!l.peers[f]&&!routes(f).length)nlog('Drugi gracz widoczny przez serwer zapasowy (P2P łączy się albo nie przeszło).');onRaw(l,m,f)});
-  c.on('error',()=>{})}
+  c.on('close',()=>{if(l.ok&&!l.dead&&!l.cl.some(x=>x.connected))nlog('Serwer zapasowy: utracono połączenie, łączę ponownie…')});c.on('reconnect',()=>{});c.on('error',()=>{})}
  l.hb=setInterval(()=>{pub({k:'h',f:ID});const now=Date.now();for(const pid in l.peers)if(now-(l.seenAt[pid]||0)>20000)lost(l,pid)},3000);
  l.vis=()=>{if(document.visibilityState!=='visible')return;for(const c of l.cl)if(!c.connected)try{c.reconnect()}catch(e){}pub({k:'h',f:ID})};document.addEventListener('visibilitychange',l.vis);
  return l}catch(e){nlog('Serwer zapasowy niedostępny: '+(e&&e.message||e));return null}}
@@ -1412,7 +1412,7 @@ async function netJoin(code,pass,mine,title){pass=String(pass||'').trim().slice(
 function netLeave(){NET.relay='';if(NET.mine){lbDel();clearInterval(LB.hb);NET.mine=null}NET.title='';try{NET.tp&&NET.tp.leave&&NET.tp.leave()}catch(e){}NET.on=false;NET.tp=null;NET.peers={};NET.code='';if($('mpb'))$('mpb').hidden=true}
 function netTick(dt){if(!NET.tp)return;NET.acc+=dt;NET.pacc+=dt;
  for(const g of Object.values(NET.peers)){const k=Math.min(1,dt*14);g.x+=(g.tx-g.x)*k;g.y+=(g.ty-g.y)*k;if(g.mv)g.walk+=dt*9;if(g.aA>0)g.aA=Math.max(0,g.aA-dt)}
- if(NET.acc>=.1){NET.acc=0;if(P&&state!=='menu'&&Object.keys(NET.peers).length)NET.tp.send(netMsgState())}
+ const slow=Object.values(NET.peers).some(g=>g.via==='przez serwer');if(NET.acc>=(slow?.2:.1)){NET.acc=0;if(P&&state!=='menu'&&Object.keys(NET.peers).length){const m=netMsgState(),k=JSON.stringify(m);if(k!==NET.lastK||tm-(NET.lastS||0)>1){NET.lastK=k;NET.lastS=tm;NET.tp.send(m)}}}
  if(NET.pacc>=3){NET.pacc=0;for(const id of Object.keys(NET.peers))Promise.resolve(NET.tp.ping(id)).then(v=>{const g=NET.peers[id];if(g){g.ping=v==null||!isFinite(v)?null:Math.round(v);g.via=NET.tp.via?NET.tp.via(id):''}}).catch(()=>{});if($('ptitle').textContent==='Gra wieloosobowa'&&!$('panel').hidden&&document.activeElement!==$('mpcode'))openMP()}
  const b=$('mpb');if(b){b.textContent='👥 '+(1+Object.keys(NET.peers).length);b.hidden=!(state==='play')}}
 function drawGhost(g){shadow(g.x,g.y+5,6);const t=g.tr,h8=hero8Of(g.cls,t);let top;
@@ -1441,6 +1441,7 @@ function netFollow(id){const g=NET.peers[id];if(!g||!P)return;closePanel();if(g.
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{if(TS.on)titleDraw(now);else{update(dt);render()}}catch(err){console.error(err)}requestAnimationFrame(frame)}
 function start(data){save=(data&&data.save)||load();rebuildInst();campMap=genCamp();P=null;map=campMap;campMap.cv=renderMap(campMap);objs=campMap.objs;titleInit();showTitle('press');requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot?.(()=>({save}));
+if(/github\.io$/.test(location.hostname))setTimeout(()=>{fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/const VERSION='([^']+)'/.exec(t);if(m&&m[1]!==VERSION){let k='';try{k=sessionStorage.getItem('lochy_rl')}catch(e){}if(k!==m[1]){try{sessionStorage.setItem('lochy_rl',m[1])}catch(e){}if(!NET.on&&(!P||state==='menu'))location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);else showBanner('Nowa wersja '+m[1],'Odśwież stronę, żeby grać na najnowszej.','#ffd257')}}}).catch(()=>{})},1500);
 const boot=d=>Promise.all([heroReady,assetsReady]).then(()=>{start(d);window.__ldrDone&&__ldrDone()});
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 
