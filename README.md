@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.51.1** – multiplayer: usunięty martwy publiczny TURN (opóźniał/psuł łączenie); opcjonalny TURN z Metered przez stałą `TURN={app,key}`; lepszy komunikat przy peer-connect-failed.
 - **0.51.0** – multiplayer: lista dostępnych pokoi (Firestore, kolekcja `rooms`), zakładanie pokoju z nazwą i opcjonalnym hasłem (hasło szyfruje łączenie P2P), dołączanie z listy, odświeżanie, wpis znika po wyjściu hosta.
 - **0.50.6** – mobilne: przycisk menu (i odznaka graczy) przesunięty pod minimapę, żeby jej nie zasłaniał.
 - **0.50.5** – naprawa: błąd rysowania beczek/skrzyń (0.48.0) przerywał klatkę – w lochach znikali gracz i potwory (ukryte pod beczką w świetle).
