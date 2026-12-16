@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.52.2** – multiplayer: działający zapasowy przekaźnik TURN (Open Relay ze statycznym sekretem, krótkie hasła liczone w przeglądarce) dla telefonu na danych komórkowych; dołączanie do otwartego pokoju z listy nie wysyła już hasła (autouzupełnione hasło blokowało połączenie); dziennik pokazuje test TURN, znalezienie gracza, złe hasło, nieudane połączenie i typ połączenia (bezpośrednio / przez TURN).
 - **0.52.1** – „Gra wieloosobowa” na ekranie głównym otwiera ten sam ekran wyboru bohatera co „Zacznij grę” (Kontynuuj / nowa postać), a potem od razu panel pokoi.
 - **0.52.0** – multiplayer jak w Stromiźnie: Trystero przypięte do 0.22.0, łączenie równolegle przez 3 sieci pośredniczące (torrent, mqtt, nostr) z deduplikacją wiadomości i własnym ID, TURN Open Relay przywrócony (w 0.22 działa poprawnie).
 - **0.51.1** – multiplayer: usunięty martwy publiczny TURN (opóźniał/psuł łączenie); opcjonalny TURN z Metered przez stałą `TURN={app,key}`; lepszy komunikat przy peer-connect-failed.
