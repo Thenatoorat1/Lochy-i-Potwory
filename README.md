@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.54.0** – multiplayer: portale powrotu z lochu otwierają się w obozie obok siebie (miejsce wg numeru gracza), z numerem i imieniem nad portalem; widać portale innych graczy, a wejście w portal znajomego przenosi do jego lochu (to samo piętro); numer gracza przy imieniu postaci; płynny ruch innych graczy (bufor i interpolacja z opóźnieniem dopasowanym do sieci, mniej skakania na LTE).
 - **0.53.2** – multiplayer: przez serwer zapasowy pozycja wysyłana 5×/s i tylko gdy się zmienia (plus co 1 s), żeby publiczny broker nie zrywał połączenia; dziennik pokazuje utratę połączenia z serwerem zapasowym; gra na GitHub Pages sama przeładowuje się do nowej wersji (cache Safari).
 - **0.53.1** – multiplayer: serwer zapasowy łączy się od razu, niezależnie od Metered i sieci P2P; po chwilowej utracie zasięgu / powrocie do karty sam się wznawia (gracz znika dopiero po 20 s ciszy); założyciel pokoju dostaje zawsze ten sam kod pokoju (do 12 h), więc po ponownym założeniu znajomy trafia do tego samego pokoju; z listy znikają pokoje nieaktywne od 45 s.
 - **0.53.0** – multiplayer: serwer zapasowy – gdy połączenie P2P (WebRTC) nie przejdzie przez sieć komórkową, dane graczy idą przez publiczny broker MQTT (WebSocket, emqx + hivemq); P2P ma pierwszeństwo, gdy działa. Na liście graczy widać „P2P” albo „przez serwer”.
