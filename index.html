@@ -84,7 +84,7 @@ h2{font:clamp(13px,2.4vw,17px)/1.3 "Press Start 2P",monospace;margin:0;color:#ff
 #tver{position:absolute;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));font:10px "Press Start 2P",monospace;color:rgba(230,220,200,.45)}
 #tui .tpanel{margin-bottom:0}
 @media (max-height:520px) and (orientation:landscape){#tmenu{flex-direction:row;flex-wrap:wrap;justify-content:center}.tbtn{min-width:0}}
-#panel:not([hidden])~#touch,#panel:not([hidden])~#ib,#panel:not([hidden])~#zb,#panel:not([hidden])~#party,#title:not([hidden])~#party,#panel:not([hidden])~#sb,#title:not([hidden])~#touch,#title:not([hidden])~#zb,#title:not([hidden])~#sb,#title:not([hidden])~#ib{display:none!important}
+#panel:not([hidden])~#touch,#panel:not([hidden])~#ib,#panel:not([hidden])~#zb,#panel:not([hidden])~#party,#panel:not([hidden])~#mpb,#panel:not([hidden])~#chatb,#panel:not([hidden])~#chat,#title:not([hidden])~#party,#panel:not([hidden])~#sb,#title:not([hidden])~#touch,#title:not([hidden])~#zb,#title:not([hidden])~#sb,#title:not([hidden])~#ib{display:none!important}
 
 .ctabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 -2px;position:relative;z-index:1}
 .ctab{touch-action:manipulation;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 6px;background:rgba(14,10,20,.75);border:2px solid #3e3150;border-bottom:none;color:#a99bbd;font:700 clamp(12px,1.6vw,16px)/1.1 Cinzel,Georgia,serif;letter-spacing:.04em;cursor:pointer;border-radius:8px 8px 0 0;transition:color .15s,background .15s}
@@ -262,7 +262,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.55.0',VL='Alpha 0.55.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.55.1',VL='Alpha 0.55.1',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
