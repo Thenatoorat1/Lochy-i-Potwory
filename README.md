@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.56.0** – grafika WebGL2, etap 1: nowe światło liczone na karcie graficznej – ściany rzucają cienie (pochodnia za ścianą nie świeci przez nią), kolor światła miesza się z otoczeniem; w Menu (Esc) i w Opcjach na ekranie głównym przełącznik „Grafika”: Wysoka (z cieniami) / Średnia (bez cieni) / Prosta (stary tryb Canvas 2D). Bez WebGL2 albo gdy gra zwalnia, sama przechodzi na niższy tryb.
 - **0.55.1** – poprawka: przyciski 👥 i 💬 (oraz okno czatu) chowają się, gdy otwarte jest okno ekwipunku lub inne okno, więc nie zasłaniają już przycisku X.
 - **0.55.0** – multiplayer: panel drużyny po lewej (główka postaci, numer, imię, poziom, gdzie jest, pasek życia – także gdy jesteście w różnych miejscach) z przyciskiem „Przenieś” (teleport obok gracza, także do jego lochu); czat 💬 (Enter otwiera, dymek z nową wiadomością, licznik nieprzeczytanych).
 - **0.54.0** – multiplayer: portale powrotu z lochu otwierają się w obozie obok siebie (miejsce wg numeru gracza), z numerem i imieniem nad portalem; widać portale innych graczy, a wejście w portal znajomego przenosi do jego lochu (to samo piętro); numer gracza przy imieniu postaci; płynny ruch innych graczy (bufor i interpolacja z opóźnieniem dopasowanym do sieci, mniej skakania na LTE).
