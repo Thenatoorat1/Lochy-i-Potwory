@@ -179,6 +179,7 @@ body.touch #ib{display:none!important}#bMP{right:0}
       <h3>Opcje</h3>
       <label class="sl" for="vm"><span>Muzyka</span><input type="range" id="vm" min="0" max="100" step="5"><b id="vmv"></b></label>
       <label class="sl" for="vs"><span>Efekty</span><input type="range" id="vs" min="0" max="100" step="5"><b id="vsv"></b></label>
+      <button class="tbtn nine" id="tgfx" style="margin-top:8px">Grafika</button>
       <button class="tbtn nine" data-t="back" style="margin-top:8px">Wróć</button>
     </div>
     <div id="thsc" class="tpanel nine" hidden>
@@ -262,7 +263,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.55.1',VL='Alpha 0.55.1',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.56.0',VL='Alpha 0.56.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -973,7 +974,7 @@ function repHTML(){const L0=repList(),pg=pgOf('rep',L0.length),L=L0.slice(pg*PGN
  return`<h3 class="ih">Naprawa sprzętu <span>koszt = połowa ceny</span></h3><div class="rows"><button class="btn alt" style="margin:0 0 10px;width:100%" data-a="repall"${L0.length&&save.gold>=tot?'':' disabled'}>Napraw wszystko (${tot} zł)</button>${rows}${pager('rep',L0.length,pg)}</div>`}
 function openSmith(){const c=CLS[save.cls],s=stats(true),wc=Math.round(60*Math.pow(1.55,save.wpn)),ac=Math.round(50*Math.pow(1.55,save.arm)),nd=(c.dmg+(save.lvl-1)*c.dmgL+IB().dmg)*(1+(save.wpn+1)*.18);
  panel('Kowal',`<p class="sub">„Dobra stal nie pyta o cenę.” Masz <b class="g">${save.gold} zł</b>.</p>${tabsH('smith',smithTab,[['up','Ulepszenia'],['rep','Naprawa ('+repList().length+')'],['sell','Skup ('+save.inv.filter(k=>SMS.includes(IT[k].slot)).length+')']])}${smithTab==='rep'?repHTML():smithTab==='up'?`<div class="rows">${row(c.wpn+' +'+save.wpn,`Obrażenia ${Math.round(s.dmg)} → ${Math.round(nd)}`,'poz. '+save.wpn+'/10',save.wpn>=10?'Maks.':wc+' zł','up:wpn',save.wpn>=10||save.gold<wc)}${row('Pancerz +'+save.arm,`Zdrowie ${s.mhp} → ${s.mhp+16} · redukcja obrażeń ${Math.round(s.def*100)}% → ${Math.round(Math.min(.5,(save.arm+1)*.04)*100)}%`,'poz. '+save.arm+'/10',save.arm>=10?'Maks.':ac+' zł','up:arm',save.arm>=10||save.gold<ac)}</div>`:`<h3 class="ih">Skup broni i zbroi <span>${save.inv.length} / ${invCap()}</span></h3><div class="rows">${sellRows(it=>SMS.includes(it.slot),'Nie masz broni ani zbroi na sprzedaż.','smith')}</div>`}`,openSmith)}
-function openPause(){panel('Menu',`<p class="sub">Gra jest wstrzymana.</p><div class="rows">${row('Wróć do gry','Zamknij menu i graj dalej.','','Wróć','camp',false)}${row('Gra wieloosobowa',NET.on?'Pokój „'+escH(NET.code)+'”, graczy w pokoju: '+(1+Object.keys(NET.peers).length)+'.':'Zagraj z 2–3 znajomymi przez internet (wersja alfa).','','Otwórz','mp',false)}${row('Wróć do ekranu głównego','Wynik z tej wyprawy zostanie zapisany. Postęp bohatera zapisuje się sam.','','Wyjdź','home',false)}</div>`,null)}
+function openPause(){panel('Menu',`<p class="sub">Gra jest wstrzymana.</p><div class="rows">${row('Wróć do gry','Zamknij menu i graj dalej.','','Wróć','camp',false)}${row('Gra wieloosobowa',NET.on?'Pokój „'+escH(NET.code)+'”, graczy w pokoju: '+(1+Object.keys(NET.peers).length)+'.':'Zagraj z 2–3 znajomymi przez internet (wersja alfa).','','Otwórz','mp',false)}${row('Grafika',GL.ok?'Wysoka: światło WebGL2 z cieniami od ścian. Średnia: bez cieni. Prosta: stary tryb Canvas 2D.':'Ta przeglądarka nie obsługuje WebGL2, działa grafika prosta.',GL.ok?GQN[GQ]:'Prosta','Zmień','gfx',!GL.ok)}${row('Wróć do ekranu głównego','Wynik z tej wyprawy zostanie zapisany. Postęp bohatera zapisuje się sam.','','Wyjdź','home',false)}</div>`,null)}
 function openGuild(){const s=stats(),c=CLS[save.cls];
  panel('Mistrz Gildii',`<p class="sub">${c.name}, poziom ${save.lvl}. Zdrowie ${s.mhp}, mana ${s.mmp}, obrażenia ${Math.round(s.dmg)}. Umiejętność: ${c.sk} (${c.skc} many).</p><div class="rows">${Object.keys(CLS).map(k=>row(CLS[k].name,CLS[k].desc,k===save.cls?'Twoja klasa':'','Wybierz','cls:'+k,k===save.cls)).join('')}</div><p class="keys">Zmiana klasy zachowuje poziom, złoto i ulepszenia. Postęp zapisuje się w tej przeglądarce.</p><button class="btn alt" data-a="reset">${resetArmed?'Na pewno? Kliknij ponownie':'Nowa gra'}</button>`,openGuild)}
 const FAIRY={str:{n:'Eliksir siły',d:'+35% obrażeń przez 2 minuty.',c:45},spd:{n:'Eliksir zwinności',d:'+25% szybkości ruchu i ataku przez 2 minuty.',c:45},def:{n:'Tarcza światła',d:'−30% otrzymanych obrażeń przez 2 minuty.',c:55}};
@@ -998,6 +999,7 @@ $('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');i
  const wasAll=sAll;if(k!=='sall')sAll=null;
  if(k==='tab'){if(v==='shop')shopTab=w;else if(v==='smith')smithTab=w;else fairyTab=w;shopPg=smithPg=repPg=0;sfx('ui')}
  else if(k==='pg'){if(v==='shop')shopPg=+w;else if(v==='smith')smithPg=+w;else repPg=+w;sfx('ui')}
+ else if(k==='gfx'){setGfx(GQ>0?GQ-1:2);sfx('ui');openPause();return}
  else if(k==='mp'){openMP();return}
  else if(k==='mpjoin'){netJoin(($('mpcode')||{}).value);return}
  else if(k==='mpleave'){netLeave();openMP();return}
@@ -1038,6 +1040,7 @@ function titleInit(){const A=window.ASSETS||{};document.documentElement.style.se
  if(matchMedia('(pointer:coarse)').matches)$('press').textContent='DOTKNIJ EKRANU';
  const vm=$('vm'),vs=$('vs'),upd=()=>{$('vmv').textContent=vm.value;$('vsv').textContent=vs.value};vm.value=Math.round(SND.vm*100);vs.value=Math.round(SND.vs*100);upd();
  vm.oninput=vs.oninput=e=>{SND.setVol(vm.value/100,vs.value/100);upd()};vs.onchange=()=>sfx('coin');
+ {const gb=$('tgfx'),gu=()=>gb.textContent='Grafika: '+(GL.ok?GQN[GQ]:'Prosta (brak WebGL2)');gu();gb.onclick=()=>{if(!GL.ok)return;setGfx(GQ>0?GQ-1:2);sfx('ui');gu()}}
  document.querySelectorAll('#title [data-t]').forEach(b=>b.addEventListener('click',()=>titleAct(b.dataset.t)));
  $('tmute').addEventListener('pointerup',e=>e.stopPropagation());$('tmute').addEventListener('click',e=>{e.stopPropagation();SND.init();toggleMute()});
  $('mback').onclick=()=>{mpAfter=false;$('menu').hidden=true;sfx('ui');titleStage('menu')};
@@ -1213,6 +1216,71 @@ function propDraw(o){
  return{y:o.y,f:()=>drawSpr(A1(o.t),o.x,o.y+1)}}
 function splash(q){if(q.sp)return;q.sp=1;sfx('boom');fx.push({k:'boom',x:q.x,y:q.y,t:.25,m:.25});for(const e of enemies)if(!e.dead&&!(q.hs&&q.hs.has(e))&&Math.hypot(e.x-q.x,e.y-q.y)<q.splash+e.r&&seeE(q.x,q.y,e))hurt(e,q.dmg*.5,null);hitProps(q.x,q.y,q.splash)}
 
+/* ---------- grafika WebGL2: światło z cieniami (0.56) · zapas: stary Canvas 2D ---------- */
+let GQ=2;try{const v=localStorage.getItem('lochy_gfx');if(v!==null&&+v>=0&&+v<=2)GQ=+v}catch(e){}
+const GQN=['Prosta','Średnia','Wysoka'];
+const GL=(()=>{
+ const cv=document.createElement('canvas');let g=null,ok=false,pL,pB,fb,tM,tA,tO,buf,LW=0,LH=0,CW=0,CH=0,occM=null,occF=0,ambS='',amb=[.26,.26,.3];
+ const NL=48,LU=new Float32Array(NL*4),CU=new Float32Array(NL*3);
+ const VS=`#version 300 es
+in vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
+ const FL=`#version 300 es
+precision highp float;
+uniform vec2 uO,uS;uniform float uZ,uLH,uSh;uniform int uN;uniform vec4 uL[${NL}];uniform vec3 uC[${NL}],uAmb;uniform sampler2D uOcc;uniform ivec2 uMS;
+layout(location=0) out vec4 oM;layout(location=1) out vec4 oA;
+float sh(vec2 w,vec2 l){ivec2 tw=ivec2(floor(w/16.)),tl=ivec2(floor(l/16.));vec2 d=w-l,im=1./(16.*vec2(uMS));if(texelFetch(uOcc,tw,0).r>.5)return 1.;int n=int(clamp(length(d)/4.,2.,24.));float s=1.;
+ for(int i=1;i<24;i++){if(i>=n)break;vec2 q=l+d*(float(i)/float(n));ivec2 t=ivec2(floor(q/16.));if(t==tw||t==tl)continue;s*=1.-.8*smoothstep(.55,.95,texture(uOcc,q*im).r);if(s<.04)break;}return s;}
+float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec2 sp=vec2(gl_FragCoord.x,uLH-gl_FragCoord.y)*uS,w=uO+sp/uZ;float keep=1.,tw=0.;vec3 tc=vec3(0),ad=vec3(0);
+ for(int i=0;i<${NL};i++){if(i>=uN)break;vec4 L=uL[i];vec2 d=w-L.xy;float r=L.z,dd=dot(d,d);if(dd>=r*r)continue;
+  float dl=sqrt(dd)/r,gc=dl<.5?1.-.6*dl:1.4*(1.-dl),s=uSh>0.?mix(1.,sh(w,L.xy),uSh):1.;gc*=s;keep*=1.-gc;
+  vec3 c=L.w>0.?uC[i]:vec3(1.,.93,.82);tc+=c*gc;tw+=gc;
+  if(L.w>0.){float a=max(0.,1.-dl/.9);ad+=c*.34*a*(.55+.45*a)*s;}}
+ float vis=1.-keep;vec3 t=tw>0.?tc/tw:vec3(1.);t/=max(max(t.r,t.g),max(t.b,.001));
+ vec3 m=uAmb+(1.-uAmb)*vis*mix(vec3(1.),t,.28);float n=(hs(gl_FragCoord.xy)-.5)/128.;
+ oM=vec4(min(m+n,vec3(1.)),1.);oA=vec4(max(ad+n*.5,vec3(0.)),1.);}`;
+ const FB=`#version 300 es
+precision mediump float;in vec2 v;uniform sampler2D uT;out vec4 o;void main(){o=texture(uT,v);}`;
+ function sh(t,src){const s=g.createShader(t);g.shaderSource(s,src);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(s));return s}
+ function prog(fs){const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,VS));g.attachShader(p,sh(g.FRAGMENT_SHADER,fs));g.bindAttribLocation(p,0,'p');g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error(g.getProgramInfoLog(p));
+  const u={},n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=g.getActiveUniform(p,i),k=a.name.replace(/\[0\]$/,'');u[k]=g.getUniformLocation(p,a.name)}p.u=u;return p}
+ function tex(f,w,h,fmt,ifmt,type){const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,f);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,f);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);if(w)g.texImage2D(g.TEXTURE_2D,0,ifmt||g.RGBA8,w,h,0,fmt||g.RGBA,type||g.UNSIGNED_BYTE,null);return t}
+ function init(){ok=false;try{
+  g=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});if(!g)return;
+  pL=prog(FL);pB=prog(FB);buf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+  g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);g.pixelStorei(g.UNPACK_ALIGNMENT,1);
+  tO=tex(g.LINEAR);fb=g.createFramebuffer();LW=LH=0;occM=null;ok=true}catch(e){console.warn('WebGL2 niedostępne, zostaje Canvas 2D:',e&&e.message);ok=false}}
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false});cv.addEventListener('webglcontextrestored',init);
+ init();
+ function size(VW,VH){const q=VW*VH>2.2e6?.28:VW*VH>1e6?.38:.5,w=Math.max(1,Math.ceil(VW*q)),h=Math.max(1,Math.ceil(VH*q));
+  if(w===LW&&h===LH)return;LW=w;LH=h;CW=LW*2;CH=LH;cv.width=CW;cv.height=CH;
+  if(tM){g.deleteTexture(tM);g.deleteTexture(tA)}tM=tex(g.LINEAR,LW,LH);tA=tex(g.LINEAR,LW,LH);
+  g.bindFramebuffer(g.FRAMEBUFFER,fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,tM,0);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT1,g.TEXTURE_2D,tA,0);g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1]);
+  if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE){ok=false;console.warn('WebGL2: FBO niekompletne, Canvas 2D')}g.bindFramebuffer(g.FRAMEBUFFER,null)}
+ function occ(m){if(m===occM&&(++occF%20))return;occM=m;const W=m.w,H=m.h,a=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const v=m.t[i];a[i]=v===2||v===0?255:0}
+  g.bindTexture(g.TEXTURE_2D,tO);g.texImage2D(g.TEXTURE_2D,0,g.R8,W,H,0,g.RED,g.UNSIGNED_BYTE,a)}
+ function ambOf(s){if(s===ambS)return amb;ambS=s;const m=/rgba?\(([\d.]+),([\d.]+),([\d.]+),?([\d.]*)\)/.exec(s.replace(/\s/g,''));if(!m)return amb;const a=m[4]===''?1:+m[4],r=[+m[1],+m[2],+m[3]],mx=Math.max(1,...r);amb=r.map(v=>Math.min(1,(1-a)*(.78+.5*v/mx)));return amb}
+ // Rysuje mapę światła i dokleja ją do ctx (multiply + lighter). Zwraca false, gdy trzeba użyć starego światła.
+ function light(ctx,lights,ox,oy,Z,VW,VH,ambStr,m,shadows){if(!ok||GQ<1)return false;try{
+  size(VW,VH);if(!ok)return false;const n=Math.min(NL,lights.length);
+  for(let i=0;i<n;i++){const L=lights[i];LU[i*4]=L.x;LU[i*4+1]=L.y;LU[i*4+2]=L.r;LU[i*4+3]=L.c?1:0;if(L.c){CU[i*3]=L.c[0]/255;CU[i*3+1]=L.c[1]/255;CU[i*3+2]=L.c[2]/255}}
+  const uS=shadows&&GQ>=2&&m&&m.t;if(uS)occ(m);
+  g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,LW,LH);g.useProgram(pL);const u=pL.u;
+  g.uniform2f(u.uO,ox,oy);g.uniform2f(u.uS,VW/LW,VH/LH);g.uniform1f(u.uZ,Z);g.uniform1f(u.uLH,LH);g.uniform1f(u.uSh,uS?.92:0);g.uniform1i(u.uN,n);
+  g.uniform4fv(u.uL,LU);g.uniform3fv(u.uC,CU);g.uniform3fv(u.uAmb,ambOf(ambStr));
+  g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tO);g.uniform1i(u.uOcc,0);if(uS)g.uniform2i(u.uMS,m.w,m.h);else g.uniform2i(u.uMS,1,1);
+  g.drawArrays(g.TRIANGLES,0,3);
+  g.bindFramebuffer(g.FRAMEBUFFER,null);g.useProgram(pB);g.uniform1i(pB.u.uT,0);
+  g.viewport(0,0,LW,LH);g.bindTexture(g.TEXTURE_2D,tM);g.drawArrays(g.TRIANGLES,0,3);
+  g.viewport(LW,0,LW,LH);g.bindTexture(g.TEXTURE_2D,tA);g.drawArrays(g.TRIANGLES,0,3);
+  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;
+  ctx.globalCompositeOperation='multiply';ctx.drawImage(cv,0,0,LW,LH,0,0,VW,VH);
+  ctx.globalCompositeOperation='lighter';ctx.drawImage(cv,LW,0,LW,LH,0,0,VW,VH);
+  ctx.imageSmoothingEnabled=false;return true}catch(e){console.warn('WebGL2 światło: błąd, wracam do Canvas 2D',e);ok=false;return false}}
+ return{light,get ok(){return ok},cv};
+})();
+function setGfx(v){GQ=v;try{localStorage.setItem('lochy_gfx',v)}catch(e){}}
+
 /* ---------- render ---------- */
 function txt(s,x,y,c,al='left',sz=8){ctx.font=sz+'px "Press Start 2P",monospace';ctx.textAlign=al;ctx.textBaseline='top';x=Math.round(x);y=Math.round(y);ctx.fillStyle='#07080c';for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[1,1]])ctx.fillText(s,x+a,y+b);ctx.fillStyle=c;ctx.fillText(s,x,y)}
 function npcSnd(o){const dd=P?Math.hypot(P.x-o.x,P.y-o.y):999,v=Math.pow(Math.max(0,1-dd/200),2),fire=k=>{if(v>.04&&state==='play'&&!paused)sfx(k,v)};
@@ -1272,11 +1340,11 @@ function render(){
  for(const q of projs)if(q.k==='fireball'||q.k==='fire')lights.push({x:q.x,y:q.y,r:30,c:[255,130,40]});
  // lighting in screen space
  const amb=map.kind==='camp'?'rgba(8,10,28,0.55)':TH.amb,sx=x=>(x-ox)*Z,sy=y=>(y-oy)*Z;
- lx.setTransform(LQ,0,0,LQ,0,0);lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VW,VH);lx.fillStyle=amb;lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
  const vis=lights.filter(L=>L.x-ox>-L.r&&L.y-oy>-L.r&&L.x-ox<HW+L.r&&L.y-oy<HH+L.r);
+ if(!GL.light(ctx,vis,ox,oy,Z,VW,VH,amb,map,map.kind!=='camp')){ lx.setTransform(LQ,0,0,LQ,0,0);lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VW,VH);lx.fillStyle=amb;lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
  for(const L of vis){const x=sx(L.x),y=sy(L.y),rr=L.r*Z,g=lx.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.5,'rgba(0,0,0,.7)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(x-rr,y-rr,rr*2,rr*2)}
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(lc,0,0,VW,VH);ctx.imageSmoothingEnabled=false;
- ctx.globalCompositeOperation='lighter';for(const L of vis){if(!L.c)continue;const x=sx(L.x),y=sy(L.y),rr=L.r*Z,g=ctx.createRadialGradient(x,y,0,x,y,rr*.9);g.addColorStop(0,`rgba(${L.c},.32)`);g.addColorStop(1,`rgba(${L.c},0)`);ctx.fillStyle=g;ctx.fillRect(x-rr,y-rr,rr*2,rr*2)}
+ ctx.globalCompositeOperation='lighter';for(const L of vis){if(!L.c)continue;const x=sx(L.x),y=sy(L.y),rr=L.r*Z,g=ctx.createRadialGradient(x,y,0,x,y,rr*.9);g.addColorStop(0,`rgba(${L.c},.32)`);g.addColorStop(1,`rgba(${L.c},0)`);ctx.fillStyle=g;ctx.fillRect(x-rr,y-rr,rr*2,rr*2)}}
  W2();
  for(const p of parts)if(p.glow){ctx.globalAlpha=clamp(p.life*2,0,1);R(p.x,p.y,p.s,p.s,p.c)}ctx.globalAlpha=1;
  for(const q of projs){
@@ -1485,7 +1553,8 @@ $('chatf').onsubmit=e=>{e.preventDefault();const i=$('chati'),m=i.value.replace(
 $('chati').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')chatToggle(false)});
 addEventListener('keydown',e=>{if(e.key==='Enter'&&NET.on&&state==='play'&&$('chat').hidden&&!(e.target&&e.target.tagName==='INPUT')&&$('panel').hidden){e.preventDefault();chatToggle(true)}});
 
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{if(TS.on)titleDraw(now);else{update(dt);render()}}catch(err){console.error(err)}requestAnimationFrame(frame)}
+let gfxSlow=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(GQ>0&&GL.ok&&!TS.on&&state==='play'&&!paused&&!document.hidden){gfxSlow=dt>.036?gfxSlow+dt:Math.max(0,gfxSlow-dt*.5);if(gfxSlow>6){gfxSlow=0;GQ--;if(P)ftext(P.x,P.y-34,'Grafika: '+GQN[GQ]+' (płynniej)','#a3abbd')}}try{if(TS.on)titleDraw(now);else{update(dt);render()}}catch(err){console.error(err)}requestAnimationFrame(frame)}
 function start(data){save=(data&&data.save)||load();rebuildInst();campMap=genCamp();P=null;map=campMap;campMap.cv=renderMap(campMap);objs=campMap.objs;titleInit();showTitle('press');requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot?.(()=>({save}));
 if(/github\.io$/.test(location.hostname))setTimeout(()=>{fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/const VERSION='([^']+)'/.exec(t);if(m&&m[1]!==VERSION){let k='';try{k=sessionStorage.getItem('lochy_rl')}catch(e){}if(k!==m[1]){try{sessionStorage.setItem('lochy_rl',m[1])}catch(e){}if(!NET.on&&(!P||state==='menu'))location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);else showBanner('Nowa wersja '+m[1],'Odśwież stronę, żeby grać na najnowszej.','#ffd257')}}}).catch(()=>{})},1500);
