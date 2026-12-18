@@ -263,7 +263,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.57.0',VL='Alpha 0.57.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.58.0',VL='Alpha 0.58.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -802,7 +802,7 @@ function seeE(x,y,e){if(los(x,y,e.x,e.y))return true;const dx=e.x-x,dy=e.y-y,d=M
 function freeSpot(x,y,r,avoid,o){for(let R=0;R<=170;R+=6){const n=R?Math.max(8,Math.round(R/4)):1;for(let i=0;i<n;i++){const a=i/n*6.283,cx=x+Math.cos(a)*R,cy=y+Math.sin(a)*R;if(hitBox(cx,cy,r))continue;if(avoid&&Math.hypot(cx-avoid.x,cy-avoid.y)<avoid.d)continue;if(!los(o?o.x:x,o?o.y:y,cx,cy))continue;return{x:cx,y:cy}}}return{x:x,y:y}}
 function hitBox(x,y,r){return solidAt(x-r,y-r*.3)||solidAt(x+r,y-r*.3)||solidAt(x-r,y+r)||solidAt(x+r,y+r)}
 function move(e,dx,dy){if(dx&&!hitBox(e.x+dx,e.y,e.r))e.x+=dx;if(dy&&!hitBox(e.x,e.y+dy,e.r))e.y+=dy}
-function puff(x,y,c,n=8,sp=50){for(let i=0;i<n;i++){const a=rnd()*6.283,s=rnd()*sp;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-10,life:.3+rnd()*.4,c,s:rnd()<.3?2:1})}}
+function puff(x,y,c,n=8,sp=50){sparks(x,y,c,n*2,sp*1.3);for(let i=0;i<n;i++){const a=rnd()*6.283,s=rnd()*sp;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-10,life:.3+rnd()*.4,c,s:rnd()<.3?2:1})}}
 function ftext(x,y,t,c,big){texts.push({x,y,t,c,life:big?1.4:.8,big})}
 
 /* ---------- combat ---------- */
@@ -825,7 +825,7 @@ function kill(e){e.dead=1;if(run){run.kills=(run.kills|0)+1;run.pts=(run.pts|0)+
 function bossDown(e){for(const o of enemies)if(o!==e&&!o.dead){o.dead=1;o.hp=0;puff(o.x,o.y,'#a0a0c0',10)}boss=null;shake=8;
  const id=run&&run.d?run.d.id:null;if(id&&!save.done[id]){save.done[id]=1;showBanner('Zwycięstwo!',e.d.n+' pokonany · nowy loch odblokowany','#ffd257')}else showBanner('Zwycięstwo!',e.d.n+' pokonany','#ffd257');
  {const cs=freeSpot(e.x-(e.d.dem?34:14),e.y+(e.d.dem?26:18),10,null,e),ps=freeSpot(e.x+(e.d.dem?40:18),e.y+(e.d.dem?26:18),9,{x:cs.x,y:cs.y,d:30},e);objs.push({k:'chest',x:cs.x,y:cs.y,gold:Math.round(220+e.lvl*40),big:1},{k:'portal',x:ps.x,y:ps.y,t0:tm})}persist()}
-function gainXP(x){x=Math.round(x*(blessed?1.2:1)*stats().xpm);save.xp+=x;let up=false;while(save.xp>=xpNeed(save.lvl)){save.xp-=xpNeed(save.lvl);save.lvl++;up=true}if(up){sfx('lvl');const s=stats();P.hp=s.mhp;P.mp=s.mmp;showBanner('Awans!','Poziom '+save.lvl+' · pełne zdrowie i mana','#7ec8ff');fx.push({k:'ring',x:P.x,y:P.y-4,t:.6,m:.6,c:'#7ec8ff'});persist()}}
+function gainXP(x){x=Math.round(x*(blessed?1.2:1)*stats().xpm);save.xp+=x;let up=false;while(save.xp>=xpNeed(save.lvl)){save.xp-=xpNeed(save.lvl);save.lvl++;up=true}if(up){sfx('lvl');const s=stats();P.hp=s.mhp;P.mp=s.mmp;showBanner('Awans!','Poziom '+save.lvl+' · pełne zdrowie i mana','#7ec8ff');fx.push({k:'ring',x:P.x,y:P.y-4,t:.6,m:.6,c:'#7ec8ff'});sparks(P.x,P.y-10,'#9fd4ff',90,90,1.2,-20);persist()}}
 function hurtP(d){if(P.inv>0||state!=='play')return;d=Math.max(1,Math.round(d*(1-stats().def)));P.hp-=d;wearArmor();P.inv=.35;flash=.35;sfx('hurt');shake=Math.max(shake,3);ftext(P.x,P.y-32,'-'+d,'#ff4a3a');puff(P.x,P.y,'#b02020',5);if(P.hp<=0)die()}
 function die(){recordScore();state='dead';sfx('death');const lost=Math.round(save.gold*.25);save.gold-=lost;persist();
  panel('Poległeś',`<p class="sub">${map.name?map.name+'. ':''}Ciemność cię pochłonęła. Tracisz <b class="g">${lost} zł</b>, ale doświadczenie zostaje.</p><button class="btn" data-a="camp">Wróć do obozu</button>`)}
@@ -974,7 +974,7 @@ function repHTML(){const L0=repList(),pg=pgOf('rep',L0.length),L=L0.slice(pg*PGN
  return`<h3 class="ih">Naprawa sprzętu <span>koszt = połowa ceny</span></h3><div class="rows"><button class="btn alt" style="margin:0 0 10px;width:100%" data-a="repall"${L0.length&&save.gold>=tot?'':' disabled'}>Napraw wszystko (${tot} zł)</button>${rows}${pager('rep',L0.length,pg)}</div>`}
 function openSmith(){const c=CLS[save.cls],s=stats(true),wc=Math.round(60*Math.pow(1.55,save.wpn)),ac=Math.round(50*Math.pow(1.55,save.arm)),nd=(c.dmg+(save.lvl-1)*c.dmgL+IB().dmg)*(1+(save.wpn+1)*.18);
  panel('Kowal',`<p class="sub">„Dobra stal nie pyta o cenę.” Masz <b class="g">${save.gold} zł</b>.</p>${tabsH('smith',smithTab,[['up','Ulepszenia'],['rep','Naprawa ('+repList().length+')'],['sell','Skup ('+save.inv.filter(k=>SMS.includes(IT[k].slot)).length+')']])}${smithTab==='rep'?repHTML():smithTab==='up'?`<div class="rows">${row(c.wpn+' +'+save.wpn,`Obrażenia ${Math.round(s.dmg)} → ${Math.round(nd)}`,'poz. '+save.wpn+'/10',save.wpn>=10?'Maks.':wc+' zł','up:wpn',save.wpn>=10||save.gold<wc)}${row('Pancerz +'+save.arm,`Zdrowie ${s.mhp} → ${s.mhp+16} · redukcja obrażeń ${Math.round(s.def*100)}% → ${Math.round(Math.min(.5,(save.arm+1)*.04)*100)}%`,'poz. '+save.arm+'/10',save.arm>=10?'Maks.':ac+' zł','up:arm',save.arm>=10||save.gold<ac)}</div>`:`<h3 class="ih">Skup broni i zbroi <span>${save.inv.length} / ${invCap()}</span></h3><div class="rows">${sellRows(it=>SMS.includes(it.slot),'Nie masz broni ani zbroi na sprzedaż.','smith')}</div>`}`,openSmith)}
-function openPause(){panel('Menu',`<p class="sub">Gra jest wstrzymana.</p><div class="rows">${row('Wróć do gry','Zamknij menu i graj dalej.','','Wróć','camp',false)}${row('Gra wieloosobowa',NET.on?'Pokój „'+escH(NET.code)+'”, graczy w pokoju: '+(1+Object.keys(NET.peers).length)+'.':'Zagraj z 2–3 znajomymi przez internet (wersja alfa).','','Otwórz','mp',false)}${row('Grafika',GL.ok?'Wysoka: światło WebGL2 z cieniami od ścian, poświata czarów i ognia, mgła. Średnia: bez cieni i poświaty. Prosta: stary tryb Canvas 2D.':'Ta przeglądarka nie obsługuje WebGL2, działa grafika prosta.',GL.ok?GQN[GQ]:'Prosta','Zmień','gfx',!GL.ok)}${row('Wróć do ekranu głównego','Wynik z tej wyprawy zostanie zapisany. Postęp bohatera zapisuje się sam.','','Wyjdź','home',false)}</div>`,null)}
+function openPause(){panel('Menu',`<p class="sub">Gra jest wstrzymana.</p><div class="rows">${row('Wróć do gry','Zamknij menu i graj dalej.','','Wróć','camp',false)}${row('Gra wieloosobowa',NET.on?'Pokój „'+escH(NET.code)+'”, graczy w pokoju: '+(1+Object.keys(NET.peers).length)+'.':'Zagraj z 2–3 znajomymi przez internet (wersja alfa).','','Otwórz','mp',false)}${row('Grafika',GL.ok?'Wysoka: światło WebGL2 z cieniami od ścian, poświata, mgła i cząsteczki. Średnia: bez cieni i poświaty. Prosta: stary tryb Canvas 2D.':'Ta przeglądarka nie obsługuje WebGL2, działa grafika prosta.',GL.ok?GQN[GQ]:'Prosta','Zmień','gfx',!GL.ok)}${row('Wróć do ekranu głównego','Wynik z tej wyprawy zostanie zapisany. Postęp bohatera zapisuje się sam.','','Wyjdź','home',false)}</div>`,null)}
 function openGuild(){const s=stats(),c=CLS[save.cls];
  panel('Mistrz Gildii',`<p class="sub">${c.name}, poziom ${save.lvl}. Zdrowie ${s.mhp}, mana ${s.mmp}, obrażenia ${Math.round(s.dmg)}. Umiejętność: ${c.sk} (${c.skc} many).</p><div class="rows">${Object.keys(CLS).map(k=>row(CLS[k].name,CLS[k].desc,k===save.cls?'Twoja klasa':'','Wybierz','cls:'+k,k===save.cls)).join('')}</div><p class="keys">Zmiana klasy zachowuje poziom, złoto i ulepszenia. Postęp zapisuje się w tej przeglądarce.</p><button class="btn alt" data-a="reset">${resetArmed?'Na pewno? Kliknij ponownie':'Nowa gra'}</button>`,openGuild)}
 const FAIRY={str:{n:'Eliksir siły',d:'+35% obrażeń przez 2 minuty.',c:45},spd:{n:'Eliksir zwinności',d:'+25% szybkości ruchu i ataku przez 2 minuty.',c:45},def:{n:'Tarcza światła',d:'−30% otrzymanych obrażeń przez 2 minuty.',c:55}};
@@ -1216,11 +1216,11 @@ function propDraw(o){
  return{y:o.y,f:()=>drawSpr(A1(o.t),o.x,o.y+1)}}
 function splash(q){if(q.sp)return;q.sp=1;sfx('boom');fx.push({k:'boom',x:q.x,y:q.y,t:.25,m:.25});for(const e of enemies)if(!e.dead&&!(q.hs&&q.hs.has(e))&&Math.hypot(e.x-q.x,e.y-q.y)<q.splash+e.r&&seeE(q.x,q.y,e))hurt(e,q.dmg*.5,null);hitProps(q.x,q.y,q.splash)}
 
-/* ---------- grafika WebGL2: światło z cieniami (0.56), bloom + mgła + winieta (0.57) · zapas: stary Canvas 2D ---------- */
+/* ---------- grafika WebGL2: światło z cieniami (0.56), bloom + mgła + winieta (0.57), cząsteczki GPU (0.58) · zapas: stary Canvas 2D ---------- */
 let GQ=2;try{const v=localStorage.getItem('lochy_gfx');if(v!==null&&+v>=0&&+v<=2)GQ=+v}catch(e){}
 const GQN=['Prosta','Średnia','Wysoka'];
 const GL=(()=>{
- const cv=document.createElement('canvas');let g=null,ok=false,pL,pB,pBr,pBl,pC,b1,b2,tS=null,SW=0,SH=0,BW=0,BH=0,fb,tM,tA,tO,buf,LW=0,LH=0,CW=0,CH=0,occM=null,occF=0,ambS='',amb=[.26,.26,.3];
+ const cv=document.createElement('canvas');let g=null,ok=false,pP,pD,vaE,vaP,pbuf,PN=6144,PD=new Float32Array(6144*12),ph=0,dLo=1e9,dHi=-1,pT=0,SV=0,SVW=0,SVH=0,pL,pB,pBr,pBl,pC,b1,b2,tS=null,SW=0,SH=0,BW=0,BH=0,fb,tM,tA,tO,buf,LW=0,LH=0,CW=0,CH=0,occM=null,occF=0,ambS='',amb=[.26,.26,.3];
  const NL=48,LU=new Float32Array(NL*4),CU=new Float32Array(NL*3);
  const VS=`#version 300 es
 in vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
@@ -1255,8 +1255,30 @@ void main(){vec3 c=uBs>0.?texture(uB,v).rgb*uBs:vec3(0);
  if(uF>0.){vec2 w=uO+vec2(v.x,1.-v.y)*uR/uZ;vec3 m=texture(uM,v).rgb;float lit=smoothstep(.25,1.,max(m.r,max(m.g,m.b)));
   float f=fbm(w*.018+vec2(uT*.05,uT*.018))*.65+fbm(w*.045-vec2(uT*.03,-uT*.04))*.35;f=smoothstep(.35,.85,f);c+=uFc*f*uF*(.2+.8*lit);}
  o=vec4(c,1.);}`;
+ const VP=`#version 300 es
+layout(location=0) in vec4 a0;layout(location=1) in vec4 a1;layout(location=2) in vec4 a2;
+uniform vec2 uO,uR;uniform float uZ,uT;out vec4 c;
+void main(){float t=uT-a1.x;if(t<0.||t>a1.y){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;c=vec4(0);return;}
+ float k=t/a1.y,dr=a2.w;vec2 p=a0.xy+(dr>0.?a0.zw*(1.-exp(-dr*t))/dr:a0.zw*t)+vec2(0.,.5*a1.w*t*t);
+ vec2 sp=(p-uO)*uZ;gl_Position=vec4(sp.x/uR.x*2.-1.,1.-sp.y/uR.y*2.,0.,1.);
+ gl_PointSize=max(1.,floor(a1.z*uZ*(1.-.45*k)+.5));
+ float fl=.78+.22*sin(t*31.+float(gl_VertexID)*1.7);c=vec4(a2.rgb*(1.-k*k)*fl,1.);}`;
+ const FPP=`#version 300 es
+precision mediump float;in vec4 c;out vec4 o;void main(){o=c;}`;
+ const VD=`#version 300 es
+uniform vec2 uO,uR,uW,uMS;uniform float uZ,uT;uniform sampler2D uM,uOc;out vec4 c;
+float h(float n){return fract(sin(n)*43758.5453);}
+void main(){float i=float(gl_VertexID);vec2 b=vec2(h(i*12.9898),h(i*78.233+1.3))*2000.;
+ vec2 off=vec2(sin(uT*.35+i)*7.+uT*(h(i+5.)*4.-2.),cos(uT*.27+i*1.7)*5.-uT*(1.5+h(i+9.)*2.5));
+ vec2 rel=mod(b+off-(uO-16.),uW+32.)-16.;vec2 sp=rel*uZ;
+ vec2 uv=vec2(sp.x/uR.x,1.-sp.y/uR.y);vec3 m=textureLod(uM,uv,0.).rgb;float lit=smoothstep(.45,1.,max(m.r,max(m.g,m.b)));
+ float tw=.55+.45*sin(uT*(1.3+h(i+3.)*2.)+i);if(uMS.x>0.&&textureLod(uOc,(uO+rel)/16./uMS,0.).r>.5)tw=0.;
+ gl_Position=vec4(sp.x/uR.x*2.-1.,1.-sp.y/uR.y*2.,0.,1.);gl_PointSize=max(1.,floor(uZ*(h(i+7.)<.2?1.5:1.)+.5));
+ c=vec4(vec3(1.,.92,.75)*.42*lit*tw,1.);}`;
  const FB=`#version 300 es
 precision mediump float;in vec2 v;uniform sampler2D uT;out vec4 o;void main(){o=texture(uT,v);}`;
+ function progV(vs,fs){const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,vs));g.attachShader(p,sh(g.FRAGMENT_SHADER,fs));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error(g.getProgramInfoLog(p));
+  const u={},n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=g.getActiveUniform(p,i);u[a.name.replace(/\[0\]$/,'')]=g.getUniformLocation(p,a.name)}p.u=u;return p}
  function sh(t,src){const s=g.createShader(t);g.shaderSource(s,src);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(s));return s}
  function prog(fs){const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,VS));g.attachShader(p,sh(g.FRAGMENT_SHADER,fs));g.bindAttribLocation(p,0,'p');g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error(g.getProgramInfoLog(p));
   const u={},n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=g.getActiveUniform(p,i),k=a.name.replace(/\[0\]$/,'');u[k]=g.getUniformLocation(p,a.name)}p.u=u;return p}
@@ -1265,13 +1287,14 @@ precision mediump float;in vec2 v;uniform sampler2D uT;out vec4 o;void main(){o=
  function rts(r,w,h){g.bindTexture(g.TEXTURE_2D,r.t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null);g.bindFramebuffer(g.FRAMEBUFFER,r.f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,r.t,0)}
  function init(){ok=false;try{
   g=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});if(!g)return;
-  pL=prog(FL);pB=prog(FB);pBr=prog(FBR);pBl=prog(FBL);pC=prog(FC);b1=rt();b2=rt();tS=tex(g.LINEAR);SW=SH=0;buf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+  pL=prog(FL);pB=prog(FB);pBr=prog(FBR);pBl=prog(FBL);pC=prog(FC);b1=rt();b2=rt();tS=tex(g.LINEAR);SW=SH=0;SVW=SVH=0;
+  pP=progV(VP,FPP);pD=progV(VD,FPP);vaE=g.createVertexArray();vaP=g.createVertexArray();g.bindVertexArray(vaP);pbuf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,pbuf);g.bufferData(g.ARRAY_BUFFER,PD.byteLength,g.DYNAMIC_DRAW);for(let i=0;i<3;i++){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,4,g.FLOAT,false,48,i*16)}g.bindVertexArray(null);g.bindBuffer(g.ARRAY_BUFFER,buf);PD.fill(0);dLo=1e9;dHi=-1;buf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
   g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);g.pixelStorei(g.UNPACK_ALIGNMENT,1);
   tO=tex(g.LINEAR);fb=g.createFramebuffer();LW=LH=0;occM=null;ok=true}catch(e){console.warn('WebGL2 niedostępne, zostaje Canvas 2D:',e&&e.message);ok=false}}
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false});cv.addEventListener('webglcontextrestored',init);
  init();
- function size(VW,VH){const q=VW*VH>2.2e6?.28:VW*VH>1e6?.38:.5,w=Math.max(1,Math.ceil(VW*q)),h=Math.max(1,Math.ceil(VH*q));
-  if(w===LW&&h===LH)return;LW=w;LH=h;CW=LW*3;CH=LH;const bq=VW*VH>2.2e6?6:4;BW=Math.max(1,Math.ceil(VW/bq));BH=Math.max(1,Math.ceil(VH/bq));rts(b1,BW,BH);rts(b2,BW,BH);cv.width=CW;cv.height=CH;
+ function size(VW,VH){if(VW===SVW&&VH===SVH)return;SVW=VW;SVH=VH;const q=VW*VH>2.2e6?.28:VW*VH>1e6?.38:.5,w=Math.max(1,Math.ceil(VW*q)),h=Math.max(1,Math.ceil(VH*q));
+  LW=w;LH=h;CW=Math.max(LW*3,VW);CH=LH+VH;SV=VH;const bq=VW*VH>2.2e6?6:4;BW=Math.max(1,Math.ceil(VW/bq));BH=Math.max(1,Math.ceil(VH/bq));rts(b1,BW,BH);rts(b2,BW,BH);cv.width=CW;cv.height=CH;
   if(tM){g.deleteTexture(tM);g.deleteTexture(tA)}tM=tex(g.LINEAR,LW,LH);tA=tex(g.LINEAR,LW,LH);
   g.bindFramebuffer(g.FRAMEBUFFER,fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,tM,0);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT1,g.TEXTURE_2D,tA,0);g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1]);
   if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE){ok=false;console.warn('WebGL2: FBO niekompletne, Canvas 2D')}g.bindFramebuffer(g.FRAMEBUFFER,null)}
@@ -1292,13 +1315,23 @@ precision mediump float;in vec2 v;uniform sampler2D uT;out vec4 o;void main(){o=
   g.viewport(0,0,LW,LH);g.bindTexture(g.TEXTURE_2D,tM);g.drawArrays(g.TRIANGLES,0,3);
   g.viewport(LW,0,LW,LH);g.bindTexture(g.TEXTURE_2D,tA);g.drawArrays(g.TRIANGLES,0,3);
   ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;
-  ctx.globalCompositeOperation='multiply';ctx.drawImage(cv,0,0,LW,LH,0,0,VW,VH);
-  ctx.globalCompositeOperation='lighter';ctx.drawImage(cv,LW,0,LW,LH,0,0,VW,VH);
+  ctx.globalCompositeOperation='multiply';ctx.drawImage(cv,0,SV,LW,LH,0,0,VW,VH);
+  ctx.globalCompositeOperation='lighter';ctx.drawImage(cv,LW,SV,LW,LH,0,0,VW,VH);
   ctx.imageSmoothingEnabled=false;return true}catch(e){console.warn('WebGL2 światło: błąd, wracam do Canvas 2D',e);ok=false;return false}}
+ // cząsteczki: bezstanowe na GPU – pozycja liczona w shaderze z czasu, CPU tylko je dopisuje do bufora
+ function emit(x,y,vx,vy,life,r,gg,b,sz,grav,drag){const i=ph,o=i*12;ph=(ph+1)%PN;PD[o]=x;PD[o+1]=y;PD[o+2]=vx;PD[o+3]=vy;PD[o+4]=pT;PD[o+5]=life;PD[o+6]=sz;PD[o+7]=grav;PD[o+8]=r;PD[o+9]=gg;PD[o+10]=b;PD[o+11]=drag;if(i<dLo)dLo=i;if(i>dHi)dHi=i}
+ const on=()=>ok&&GQ>=1;
+ function parts(ctx,ox,oy,Z,VW,VH,m,t){g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,LH,VW,VH);g.clearColor(0,0,0,1);g.enable(g.SCISSOR_TEST);g.scissor(0,LH,VW,VH);g.clear(g.COLOR_BUFFER_BIT);g.disable(g.SCISSOR_TEST);
+  g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);
+  if(dHi>=0){g.bindBuffer(g.ARRAY_BUFFER,pbuf);g.bufferSubData(g.ARRAY_BUFFER,dLo*48,PD,dLo*12,(dHi-dLo+1)*12);dLo=1e9;dHi=-1;g.bindBuffer(g.ARRAY_BUFFER,buf)}
+  if(m&&m.kind!=='camp'){g.useProgram(pD);const u=pD.u;g.uniform2f(u.uO,ox,oy);g.uniform2f(u.uR,VW,VH);g.uniform2f(u.uW,VW/Z,VH/Z);g.uniform1f(u.uZ,Z);g.uniform1f(u.uT,t);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tM);g.uniform1i(u.uM,0);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,tO);g.uniform1i(u.uOc,1);g.activeTexture(g.TEXTURE0);g.uniform2f(u.uMS,occM===m&&GQ>=2?m.w:0,m.h);g.bindVertexArray(vaE);g.drawArrays(g.POINTS,0,Math.round(Math.min(420,VW*VH/Z/Z/90)));g.bindVertexArray(null)}
+  g.useProgram(pP);const u=pP.u;g.uniform2f(u.uO,ox,oy);g.uniform2f(u.uR,VW,VH);g.uniform1f(u.uZ,Z);g.uniform1f(u.uT,t);g.bindVertexArray(vaP);g.drawArrays(g.POINTS,0,PN);g.bindVertexArray(null);
+  g.disable(g.BLEND);
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.drawImage(cv,0,0,VW,VH,0,0,VW,VH);ctx.globalCompositeOperation='source-over'}
  // Po efektach czarów: bloom (świecenie jasnych miejsc) + mgła lochu, doklejane trybem lighter.
  let fogC=[.5,.55,.65],fogK='';
  function post(ctx,src,ox,oy,Z,VW,VH,m,TH,t){if(!ok||GQ<1||!LW)return;try{
-  const bloom=GQ>=2,fog=m&&m.kind!=='camp'?.11:0;if(!bloom&&!fog)return;
+  pT=t;const bloom=GQ>=2,fog=m&&m.kind!=='camp'?.11:0;if(bloom||fog){
   if(bloom){g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tS);
    if(SW!==src.width||SH!==src.height){SW=src.width;SH=src.height;g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,src)}else g.texSubImage2D(g.TEXTURE_2D,0,0,0,g.RGBA,g.UNSIGNED_BYTE,src);
    g.bindFramebuffer(g.FRAMEBUFFER,b1.f);g.viewport(0,0,BW,BH);g.useProgram(pBr);g.uniform1i(pBr.u.uT,0);g.uniform2f(pBr.u.uPx,1/SW,1/SH);g.uniform1f(pBr.u.uTh,m&&m.kind==='camp'?.8:.66);g.drawArrays(g.TRIANGLES,0,3);
@@ -1310,10 +1343,20 @@ precision mediump float;in vec2 v;uniform sampler2D uT;out vec4 o;void main(){o=
   g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,b1.t);g.uniform1i(u.uB,0);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,tM);g.uniform1i(u.uM,1);g.activeTexture(g.TEXTURE0);
   g.uniform2f(u.uO,ox,oy);g.uniform2f(u.uR,VW,VH);g.uniform1f(u.uZ,Z);g.uniform1f(u.uT,t);g.uniform1f(u.uBs,bloom?.85:0);g.uniform1f(u.uF,fog);g.uniform3fv(u.uFc,fogC);
   g.drawArrays(g.TRIANGLES,0,3);
-  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.globalCompositeOperation='lighter';ctx.drawImage(cv,2*LW,0,LW,LH,0,0,VW,VH);ctx.imageSmoothingEnabled=false;ctx.globalCompositeOperation='source-over'}catch(e){console.warn('WebGL2 post-process: błąd, wyłączam',e);ok=false}}
- return{light,post,get ok(){return ok},cv};
+  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.globalCompositeOperation='lighter';ctx.drawImage(cv,2*LW,SV,LW,LH,0,0,VW,VH);ctx.imageSmoothingEnabled=false;ctx.globalCompositeOperation='source-over'}
+  parts(ctx,ox,oy,Z,VW,VH,m,t)}catch(e){console.warn('WebGL2 post-process: błąd, wyłączam',e);ok=false}}
+ return{light,post,emit,on,get ok(){return ok},set t(v){pT=v},cv};
 })();
 function setGfx(v){GQ=v;try{localStorage.setItem('lochy_gfx',v)}catch(e){}}
+const HXC={};function hexRGB(c){let v=HXC[c];if(v)return v;let r=1,g=1,b=1;const m=/^#([0-9a-f]{6})$/i.exec(c);if(m){const n=parseInt(m[1],16);r=(n>>16)/255;g=(n>>8&255)/255;b=(n&255)/255}else{const q=/(\d+),\s*(\d+),\s*(\d+)/.exec(c);if(q){r=q[1]/255;g=q[2]/255;b=q[3]/255}}return HXC[c]=[r,g,b]}
+function sparks(x,y,c,n,sp,life=.7,grav=50){if(!GL.on())return;GL.t=tm;const[r,g,b]=Array.isArray(c)?c:hexRGB(c);for(let i=0;i<n;i++){const a=rnd()*6.283,s=sp*(.3+rnd()*.9);GL.emit(x,y,Math.cos(a)*s,Math.sin(a)*s*.8-sp*.25,life*(.5+rnd()*.8),r*1.1,g*1.1,b*1.1,rnd()<.25?1.5:1,grav,2.5)}}
+let gpT=0;
+// Ciągłe źródła cząsteczek (żar z pochodni i ognisk, ślady pocisków, iskry portali); woła render raz na klatkę.
+function gpuEmit(vis){if(!GL.on()){gpT=tm;return}const dt=Math.min(.1,Math.max(0,tm-gpT));gpT=tm;if(!dt)return;GL.t=tm;
+ for(const L of vis){if(!L.fire||!L.c)continue;const c=L.c,w=L.fire>1?14:6;const big=L.fire>1;let n=dt*(big?26:4);while(n>0){if(n<1&&rnd()>n)break;n--;const k=.25+rnd()*.35;GL.emit(L.x+(rnd()-.5)*w,L.y-2+rnd()*4,rnd()*10-5,-14-rnd()*22,.8+rnd()*1.1,c[0]/255*(1-k)+k,c[1]/255*(1-k)+k*.8,c[2]/255*(1-k)+k*.4,big?(rnd()<.5?2:1.5):rnd()<.3?1.5:1,big?-14:-8,.6)}}
+ for(const q of projs){if(q.k==='fireball'||q.k==='fire'){for(let i=0,n=Math.ceil(dt*45);i<n;i++)GL.emit(q.x+rnd()*4-2,q.y+rnd()*4-2,rnd()*16-8-(q.vx||0)*.08,rnd()*16-8-(q.vy||0)*.08,.25+rnd()*.35,1,.42+rnd()*.4,.1,rnd()<.4?1.5:1,-20,2)}
+  else if(q.k==='acid'){for(let i=0,n=Math.ceil(dt*20);i<n;i++)GL.emit(q.x+rnd()*4-2,q.y,rnd()*10-5,-rnd()*6,.35+rnd()*.3,.55,1,.2,1,60,1)}}
+ for(const o of objs)if(o.k==='portal'&&Math.abs(o.x-cam.x-HW/2)<HW&&Math.abs(o.y-cam.y-HH/2)<HH){for(let i=0,n=Math.ceil(dt*14);i<n;i++){const a=rnd()*6.283,rr=6+rnd()*8;GL.emit(o.x+Math.cos(a)*rr,o.y-10+Math.sin(a)*rr*.7,-Math.sin(a)*10,-8-rnd()*14,.7+rnd()*.7,.62,.45,1,1,-6,.8)}}}
 
 /* ---------- render ---------- */
 function txt(s,x,y,c,al='left',sz=8){ctx.font=sz+'px "Press Start 2P",monospace';ctx.textAlign=al;ctx.textBaseline='top';x=Math.round(x);y=Math.round(y);ctx.fillStyle='#07080c';for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[1,1]])ctx.fillText(s,x+a,y+b);ctx.fillStyle=c;ctx.fillText(s,x,y)}
@@ -1345,22 +1388,22 @@ function render(){
   else if(o.k==='stairs'){drawSpr(A1('stairs'),o.x,o.y+9);lights.push({x:o.x,y:o.y,r:34,c:[255,210,90]})}
   else if(o.k==='portal'){const pf=AS.portal_all,age=o.t0!=null?tm-o.t0:9;let fr;if(pf){if(pf.length===8)fr=age<1.2?pf[Math.min(7,age*7|0)]:pf[(tm*6|0)%8];else if(age<1.2)fr=pf[[6,7,3,4,5,5][Math.min(5,age*5|0)]];else fr=pf[PLOOP[(tm*6|0)%PLOOP.length]]};if(fr)drawSpr(fr,o.x,o.y+10,false,false,1.9);else drawSpr(A1('portal'),o.x,o.y+9);if(o.lbl)txt(o.lbl,o.x,o.y-40,'#d8c8ff','center',5);lights.push({x:o.x,y:o.y-6,r:56+Math.sin(tm*4)*4,c:[150,110,255]})}
   else if(o.k==='gate'){const gn=AS.gate_new,go=AS.gate_open,gl=AS.gate_loop;if(gn){const near=P&&Math.hypot(P.x-o.x,P.y-o.y)<60;if(near&&!(o.op>0))sfx('gate');const gdt=Math.min(.1,tm-(o.lt??tm));o.lt=tm;o.op=clamp((o.op||0)+(near?1:-1)*gdt*2.2,0,1);drawSpr(gn[(tm*5|0)%gn.length],o.x,o.y-3)}else if(go&&gl){const near=P&&Math.hypot(P.x-o.x,P.y-o.y)<60;if(near&&!(o.op>0))sfx('gate');const gdt=Math.min(.1,tm-(o.lt??tm));o.lt=tm;o.op=clamp((o.op||0)+(near?1:-1)*gdt*2.2,0,1);const fr=o.op>=1?gl[(tm*7|0)%gl.length]:go[Math.min(3,o.op*4|0)];drawSpr(fr,o.x,o.y-3)}if(AS.gate_new)lights.push({x:o.x,y:o.y-16,r:46+60*(o.op||0),c:[120,110,255]});else if((o.op||0)>.3)lights.push({x:o.x,y:o.y-16,r:40+70*o.op,c:[120,110,255]})}
-  else if(o.k==='fire')lights.push({x:o.x,y:o.y-4,r:125+Math.sin(tm*11)*6,c:[255,140,50]})}
+  else if(o.k==='fire')lights.push({x:o.x,y:o.y-4,r:125+Math.sin(tm*11)*6,fire:2,c:[255,140,50]})}
  const tor=AS['torch_'+map.theme]||AS.torch;
- if(map.props)for(const p of map.props){const a=AS[p.n];if(!a)continue;drawSpr(a[((tm*p.fps+p.o)|0)%a.length],p.x,p.y);if(p.lt)lights.push({x:p.x,y:p.y-8,r:52+Math.sin(tm*9+p.o)*3,c:TH.light})}
+ if(map.props)for(const p of map.props){const a=AS[p.n];if(!a)continue;drawSpr(a[((tm*p.fps+p.o)|0)%a.length],p.x,p.y);if(p.lt)lights.push({x:p.x,y:p.y-8,r:52+Math.sin(tm*9+p.o)*3,fire:1,c:TH.light})}
  {const on=P&&state==='play'&&!paused,dv=(x,y,R)=>on?Math.pow(Math.max(0,1-Math.hypot(P.x-x,P.y-y)/R),2):0;let vc=0,vf=0,vt=0;
   if(on){for(const o of objs){if(o.k==='fire')vc=Math.max(vc,dv(o.x,o.y,190));else if(o.k==='forge')vf=Math.max(vf,dv(o.x,o.y,140))}
    for(const tc of map.torches)vt=Math.max(vt,dv(tc.x,tc.y,110))}
   SND.amb('fire_camp',vc*.9);SND.amb('fire_forge',vf*.8);SND.amb('fire_torch',vt*.4)}
- for(const tc of map.torches){const f=Math.sin(tm*13+tc.x)*1.2;if(tor)drawSpr(tor[((tm*8+tc.x)|0)%tor.length],tc.x,tc.y+7);lights.push({x:tc.x,y:tc.y,r:62+f*2,c:map.kind==='camp'?[255,120,50]:TH.light})}
+ for(const tc of map.torches){const f=Math.sin(tm*13+tc.x)*1.2;if(tor)drawSpr(tor[((tm*8+tc.x)|0)%tor.length],tc.x,tc.y+7);lights.push({x:tc.x,y:tc.y,r:62+f*2,fire:1,c:map.kind==='camp'?[255,120,50]:TH.light})}
  if(map.lamps)for(const l of map.lamps)lights.push({x:l.x,y:l.y,r:60,c:[255,180,90]});
  for(const o of objs)if(o.who==='fairy'){if(rnd()<.25)parts.push({x:o.x+rnd()*16-8,y:o.y-6-rnd()*14,vx:rnd()*8-4,vy:-8-rnd()*8,life:.8,c:rnd()<.5?'#ffe8ff':'#c8e8ff',s:1,glow:1})}
  const list=[];
  for(const o of objs){if(o.k==='prop')list.push(propDraw(o));
   if(o.k==='chest')list.push(propDraw(o));
   if(o.k==='fire'&&AS.campfire)list.push({y:o.y+11,f:()=>drawSpr(AS.campfire[(tm*8+.5|0)%AS.campfire.length],o.x,o.y+11)});
-  if(o.k==='forge'&&AS.forge){list.push({y:o.y,f:()=>drawSpr(AS.forge[(tm*7|0)%AS.forge.length],o.x,o.y)});lights.push({x:o.x,y:o.y-10,r:58+Math.sin(tm*12)*4,c:[255,130,40]})}
-  if(o.k==='sign'){const sg=AS.sign;if(sg){list.push({y:o.y,f:()=>{shadow(o.x,o.y,13);drawSpr(sg[(tm*6|0)%sg.length],o.x,o.y+3,false,false,2)}});const f=Math.sin(tm*9)*2+Math.sin(tm*23)*1.2;lights.push({x:o.x+14,y:o.y-28,r:52+f,c:[255,150,60]})}}
+  if(o.k==='forge'&&AS.forge){list.push({y:o.y,f:()=>drawSpr(AS.forge[(tm*7|0)%AS.forge.length],o.x,o.y)});lights.push({x:o.x,y:o.y-10,r:58+Math.sin(tm*12)*4,fire:1,c:[255,130,40]})}
+  if(o.k==='sign'){const sg=AS.sign;if(sg){list.push({y:o.y,f:()=>{shadow(o.x,o.y,13);drawSpr(sg[(tm*6|0)%sg.length],o.x,o.y+3,false,false,2)}});const f=Math.sin(tm*9)*2+Math.sin(tm*23)*1.2;lights.push({x:o.x+14,y:o.y-28,r:52+f,fire:1,c:[255,150,60]})}}
   if(o.k==='npc')list.push({y:o.y,f:()=>{npcSnd(o);shadow(o.x,o.y,6);const fl=P&&P.x<o.x,nf=AS['npc_'+o.who];const na=AS['npcact_'+o.who];if(na&&nf){const ph=((tm+o.x*.37)%11)/11,act=ph>.72;drawSpr(act?na[Math.min(na.length-1,((ph-.72)/.28*na.length)|0)]:nf[(tm*3|0)%nf.length],o.x,o.y+1,fl,false,CS)}else if(o.who==='fairy'&&nf&&AS.fairy_fly){const ph=(tm%14)/14,fly=ph>.62&&ph<.86,u=fly?(ph-.62)/.24:0,lift=fly?Math.sin(u*Math.PI)*9+Math.sin(tm*6)*1.2:0;if(fly)drawSpr(AS.fairy_fly[(tm*9|0)%AS.fairy_fly.length],o.x,o.y+1-lift,fl,false,CS);else drawSpr(nf[(tm*5|0)%nf.length],o.x,o.y+1,fl,false,CS)}else if(nf)drawSpr(nf[((tm*1.3+o.x*.01)|0)%nf.length],o.x,o.y+1,fl,false,CS);else drawSpr(SPR[o.who][(tm*1.5|0)%2],o.x,o.y+1,fl,false,CS)}})}
  if(map.kind==='camp')for(const s of map.stalls){const f=AS[s.spr]&&AS[s.spr][0];if(f)list.push({y:(s.y+s.h)*T-1,f:()=>{footShadow(f,(s.x+s.w/2)*T,(s.y+s.h)*T+2,false,1,.98);drawSpr(f,(s.x+s.w/2)*T,(s.y+s.h)*T+2)}})}
  if(map.kind==='camp')for(const t of map.trees){if(t.k.startsWith('rock'))continue;const fs=AS[t.k];if(!fs)continue;const tx=t.x*T+8,ty=(t.y+1)*T+2,hh=(t.x*73856093^t.y*19349663)>>>0,fl=hh%2;list.push({y:ty-2,f:()=>{const per=9+hh%7,ph=(tm+(hh%97)*.61)%per;drawSpr(fs[ph<1.5?(ph*6|0)%fs.length:0],tx,ty,fl)}})}
@@ -1375,7 +1418,7 @@ function render(){
  // lighting in screen space
  const amb=map.kind==='camp'?'rgba(8,10,28,0.55)':TH.amb,sx=x=>(x-ox)*Z,sy=y=>(y-oy)*Z;
  const vis=lights.filter(L=>L.x-ox>-L.r&&L.y-oy>-L.r&&L.x-ox<HW+L.r&&L.y-oy<HH+L.r);
- const lit3d=GL.light(ctx,vis,ox,oy,Z,VW,VH,amb,map,map.kind!=='camp');if(!lit3d){ lx.setTransform(LQ,0,0,LQ,0,0);lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VW,VH);lx.fillStyle=amb;lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
+ const lit3d=GL.light(ctx,vis,ox,oy,Z,VW,VH,amb,map,map.kind!=='camp');if(lit3d)gpuEmit(vis);if(!lit3d){ lx.setTransform(LQ,0,0,LQ,0,0);lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VW,VH);lx.fillStyle=amb;lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
  for(const L of vis){const x=sx(L.x),y=sy(L.y),rr=L.r*Z,g=lx.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.5,'rgba(0,0,0,.7)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(x-rr,y-rr,rr*2,rr*2)}
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(lc,0,0,VW,VH);ctx.imageSmoothingEnabled=false;
  ctx.globalCompositeOperation='lighter';for(const L of vis){if(!L.c)continue;const x=sx(L.x),y=sy(L.y),rr=L.r*Z,g=ctx.createRadialGradient(x,y,0,x,y,rr*.9);g.addColorStop(0,`rgba(${L.c},.32)`);g.addColorStop(1,`rgba(${L.c},0)`);ctx.fillStyle=g;ctx.fillRect(x-rr,y-rr,rr*2,rr*2)}}
