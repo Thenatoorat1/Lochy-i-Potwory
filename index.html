@@ -263,7 +263,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.56.0',VL='Alpha 0.56.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.57.0',VL='Alpha 0.57.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -974,7 +974,7 @@ function repHTML(){const L0=repList(),pg=pgOf('rep',L0.length),L=L0.slice(pg*PGN
  return`<h3 class="ih">Naprawa sprzętu <span>koszt = połowa ceny</span></h3><div class="rows"><button class="btn alt" style="margin:0 0 10px;width:100%" data-a="repall"${L0.length&&save.gold>=tot?'':' disabled'}>Napraw wszystko (${tot} zł)</button>${rows}${pager('rep',L0.length,pg)}</div>`}
 function openSmith(){const c=CLS[save.cls],s=stats(true),wc=Math.round(60*Math.pow(1.55,save.wpn)),ac=Math.round(50*Math.pow(1.55,save.arm)),nd=(c.dmg+(save.lvl-1)*c.dmgL+IB().dmg)*(1+(save.wpn+1)*.18);
  panel('Kowal',`<p class="sub">„Dobra stal nie pyta o cenę.” Masz <b class="g">${save.gold} zł</b>.</p>${tabsH('smith',smithTab,[['up','Ulepszenia'],['rep','Naprawa ('+repList().length+')'],['sell','Skup ('+save.inv.filter(k=>SMS.includes(IT[k].slot)).length+')']])}${smithTab==='rep'?repHTML():smithTab==='up'?`<div class="rows">${row(c.wpn+' +'+save.wpn,`Obrażenia ${Math.round(s.dmg)} → ${Math.round(nd)}`,'poz. '+save.wpn+'/10',save.wpn>=10?'Maks.':wc+' zł','up:wpn',save.wpn>=10||save.gold<wc)}${row('Pancerz +'+save.arm,`Zdrowie ${s.mhp} → ${s.mhp+16} · redukcja obrażeń ${Math.round(s.def*100)}% → ${Math.round(Math.min(.5,(save.arm+1)*.04)*100)}%`,'poz. '+save.arm+'/10',save.arm>=10?'Maks.':ac+' zł','up:arm',save.arm>=10||save.gold<ac)}</div>`:`<h3 class="ih">Skup broni i zbroi <span>${save.inv.length} / ${invCap()}</span></h3><div class="rows">${sellRows(it=>SMS.includes(it.slot),'Nie masz broni ani zbroi na sprzedaż.','smith')}</div>`}`,openSmith)}
-function openPause(){panel('Menu',`<p class="sub">Gra jest wstrzymana.</p><div class="rows">${row('Wróć do gry','Zamknij menu i graj dalej.','','Wróć','camp',false)}${row('Gra wieloosobowa',NET.on?'Pokój „'+escH(NET.code)+'”, graczy w pokoju: '+(1+Object.keys(NET.peers).length)+'.':'Zagraj z 2–3 znajomymi przez internet (wersja alfa).','','Otwórz','mp',false)}${row('Grafika',GL.ok?'Wysoka: światło WebGL2 z cieniami od ścian. Średnia: bez cieni. Prosta: stary tryb Canvas 2D.':'Ta przeglądarka nie obsługuje WebGL2, działa grafika prosta.',GL.ok?GQN[GQ]:'Prosta','Zmień','gfx',!GL.ok)}${row('Wróć do ekranu głównego','Wynik z tej wyprawy zostanie zapisany. Postęp bohatera zapisuje się sam.','','Wyjdź','home',false)}</div>`,null)}
+function openPause(){panel('Menu',`<p class="sub">Gra jest wstrzymana.</p><div class="rows">${row('Wróć do gry','Zamknij menu i graj dalej.','','Wróć','camp',false)}${row('Gra wieloosobowa',NET.on?'Pokój „'+escH(NET.code)+'”, graczy w pokoju: '+(1+Object.keys(NET.peers).length)+'.':'Zagraj z 2–3 znajomymi przez internet (wersja alfa).','','Otwórz','mp',false)}${row('Grafika',GL.ok?'Wysoka: światło WebGL2 z cieniami od ścian, poświata czarów i ognia, mgła. Średnia: bez cieni i poświaty. Prosta: stary tryb Canvas 2D.':'Ta przeglądarka nie obsługuje WebGL2, działa grafika prosta.',GL.ok?GQN[GQ]:'Prosta','Zmień','gfx',!GL.ok)}${row('Wróć do ekranu głównego','Wynik z tej wyprawy zostanie zapisany. Postęp bohatera zapisuje się sam.','','Wyjdź','home',false)}</div>`,null)}
 function openGuild(){const s=stats(),c=CLS[save.cls];
  panel('Mistrz Gildii',`<p class="sub">${c.name}, poziom ${save.lvl}. Zdrowie ${s.mhp}, mana ${s.mmp}, obrażenia ${Math.round(s.dmg)}. Umiejętność: ${c.sk} (${c.skc} many).</p><div class="rows">${Object.keys(CLS).map(k=>row(CLS[k].name,CLS[k].desc,k===save.cls?'Twoja klasa':'','Wybierz','cls:'+k,k===save.cls)).join('')}</div><p class="keys">Zmiana klasy zachowuje poziom, złoto i ulepszenia. Postęp zapisuje się w tej przeglądarce.</p><button class="btn alt" data-a="reset">${resetArmed?'Na pewno? Kliknij ponownie':'Nowa gra'}</button>`,openGuild)}
 const FAIRY={str:{n:'Eliksir siły',d:'+35% obrażeń przez 2 minuty.',c:45},spd:{n:'Eliksir zwinności',d:'+25% szybkości ruchu i ataku przez 2 minuty.',c:45},def:{n:'Tarcza światła',d:'−30% otrzymanych obrażeń przez 2 minuty.',c:55}};
@@ -1216,17 +1216,17 @@ function propDraw(o){
  return{y:o.y,f:()=>drawSpr(A1(o.t),o.x,o.y+1)}}
 function splash(q){if(q.sp)return;q.sp=1;sfx('boom');fx.push({k:'boom',x:q.x,y:q.y,t:.25,m:.25});for(const e of enemies)if(!e.dead&&!(q.hs&&q.hs.has(e))&&Math.hypot(e.x-q.x,e.y-q.y)<q.splash+e.r&&seeE(q.x,q.y,e))hurt(e,q.dmg*.5,null);hitProps(q.x,q.y,q.splash)}
 
-/* ---------- grafika WebGL2: światło z cieniami (0.56) · zapas: stary Canvas 2D ---------- */
+/* ---------- grafika WebGL2: światło z cieniami (0.56), bloom + mgła + winieta (0.57) · zapas: stary Canvas 2D ---------- */
 let GQ=2;try{const v=localStorage.getItem('lochy_gfx');if(v!==null&&+v>=0&&+v<=2)GQ=+v}catch(e){}
 const GQN=['Prosta','Średnia','Wysoka'];
 const GL=(()=>{
- const cv=document.createElement('canvas');let g=null,ok=false,pL,pB,fb,tM,tA,tO,buf,LW=0,LH=0,CW=0,CH=0,occM=null,occF=0,ambS='',amb=[.26,.26,.3];
+ const cv=document.createElement('canvas');let g=null,ok=false,pL,pB,pBr,pBl,pC,b1,b2,tS=null,SW=0,SH=0,BW=0,BH=0,fb,tM,tA,tO,buf,LW=0,LH=0,CW=0,CH=0,occM=null,occF=0,ambS='',amb=[.26,.26,.3];
  const NL=48,LU=new Float32Array(NL*4),CU=new Float32Array(NL*3);
  const VS=`#version 300 es
 in vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
  const FL=`#version 300 es
 precision highp float;
-uniform vec2 uO,uS;uniform float uZ,uLH,uSh;uniform int uN;uniform vec4 uL[${NL}];uniform vec3 uC[${NL}],uAmb;uniform sampler2D uOcc;uniform ivec2 uMS;
+uniform vec2 uO,uS,uR;uniform float uZ,uLH,uSh,uVig;uniform int uN;uniform vec4 uL[${NL}];uniform vec3 uC[${NL}],uAmb;uniform sampler2D uOcc;uniform ivec2 uMS;
 layout(location=0) out vec4 oM;layout(location=1) out vec4 oA;
 float sh(vec2 w,vec2 l){ivec2 tw=ivec2(floor(w/16.)),tl=ivec2(floor(l/16.));vec2 d=w-l,im=1./(16.*vec2(uMS));if(texelFetch(uOcc,tw,0).r>.5)return 1.;int n=int(clamp(length(d)/4.,2.,24.));float s=1.;
  for(int i=1;i<24;i++){if(i>=n)break;vec2 q=l+d*(float(i)/float(n));ivec2 t=ivec2(floor(q/16.));if(t==tw||t==tl)continue;s*=1.-.8*smoothstep(.55,.95,texture(uOcc,q*im).r);if(s<.04)break;}return s;}
@@ -1237,23 +1237,41 @@ void main(){vec2 sp=vec2(gl_FragCoord.x,uLH-gl_FragCoord.y)*uS,w=uO+sp/uZ;float 
   vec3 c=L.w>0.?uC[i]:vec3(1.,.93,.82);tc+=c*gc;tw+=gc;
   if(L.w>0.){float a=max(0.,1.-dl/.9);ad+=c*.34*a*(.55+.45*a)*s;}}
  float vis=1.-keep;vec3 t=tw>0.?tc/tw:vec3(1.);t/=max(max(t.r,t.g),max(t.b,.001));
- vec3 m=uAmb+(1.-uAmb)*vis*mix(vec3(1.),t,.28);float n=(hs(gl_FragCoord.xy)-.5)/128.;
+ vec3 m=uAmb+(1.-uAmb)*vis*mix(vec3(1.),t,.28);float n=(hs(gl_FragCoord.xy)-.5)/128.;vec2 q=(sp/uR-.5)*vec2(uR.x/uR.y,1.);m*=1.-uVig*smoothstep(.35,1.05,length(q));
  oM=vec4(min(m+n,vec3(1.)),1.);oA=vec4(max(ad+n*.5,vec3(0.)),1.);}`;
+ const FBR=`#version 300 es
+precision mediump float;in vec2 v;uniform sampler2D uT;uniform vec2 uPx;uniform float uTh;out vec4 o;
+void main(){vec2 u=vec2(v.x,1.-v.y);vec3 c=(texture(uT,u+uPx*vec2(-1,-1)).rgb+texture(uT,u+uPx*vec2(1,-1)).rgb+texture(uT,u+uPx*vec2(-1,1)).rgb+texture(uT,u+uPx*vec2(1,1)).rgb)*.25;
+ float l=dot(c,vec3(.3,.55,.15)),k=smoothstep(uTh,uTh+.22,l);o=vec4(c*k*k,1.);}`;
+ const FBL=`#version 300 es
+precision mediump float;in vec2 v;uniform sampler2D uT;uniform vec2 uD;out vec4 o;
+void main(){vec3 c=texture(uT,v).rgb*.227;c+=(texture(uT,v+uD*1.385).rgb+texture(uT,v-uD*1.385).rgb)*.316;c+=(texture(uT,v+uD*3.231).rgb+texture(uT,v-uD*3.231).rgb)*.07;o=vec4(c,1.);}`;
+ const FC=`#version 300 es
+precision highp float;in vec2 v;uniform sampler2D uB,uM;uniform vec2 uO,uR;uniform float uZ,uT,uBs,uF;uniform vec3 uFc;out vec4 o;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(17.3,9.1);a*=.5;}return s;}
+void main(){vec3 c=uBs>0.?texture(uB,v).rgb*uBs:vec3(0);
+ if(uF>0.){vec2 w=uO+vec2(v.x,1.-v.y)*uR/uZ;vec3 m=texture(uM,v).rgb;float lit=smoothstep(.25,1.,max(m.r,max(m.g,m.b)));
+  float f=fbm(w*.018+vec2(uT*.05,uT*.018))*.65+fbm(w*.045-vec2(uT*.03,-uT*.04))*.35;f=smoothstep(.35,.85,f);c+=uFc*f*uF*(.2+.8*lit);}
+ o=vec4(c,1.);}`;
  const FB=`#version 300 es
 precision mediump float;in vec2 v;uniform sampler2D uT;out vec4 o;void main(){o=texture(uT,v);}`;
  function sh(t,src){const s=g.createShader(t);g.shaderSource(s,src);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(s));return s}
  function prog(fs){const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,VS));g.attachShader(p,sh(g.FRAGMENT_SHADER,fs));g.bindAttribLocation(p,0,'p');g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error(g.getProgramInfoLog(p));
   const u={},n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=g.getActiveUniform(p,i),k=a.name.replace(/\[0\]$/,'');u[k]=g.getUniformLocation(p,a.name)}p.u=u;return p}
  function tex(f,w,h,fmt,ifmt,type){const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,f);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,f);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);if(w)g.texImage2D(g.TEXTURE_2D,0,ifmt||g.RGBA8,w,h,0,fmt||g.RGBA,type||g.UNSIGNED_BYTE,null);return t}
+ function rt(){const t=tex(g.LINEAR),f=g.createFramebuffer();return{t,f}}
+ function rts(r,w,h){g.bindTexture(g.TEXTURE_2D,r.t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null);g.bindFramebuffer(g.FRAMEBUFFER,r.f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,r.t,0)}
  function init(){ok=false;try{
   g=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});if(!g)return;
-  pL=prog(FL);pB=prog(FB);buf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+  pL=prog(FL);pB=prog(FB);pBr=prog(FBR);pBl=prog(FBL);pC=prog(FC);b1=rt();b2=rt();tS=tex(g.LINEAR);SW=SH=0;buf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
   g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);g.pixelStorei(g.UNPACK_ALIGNMENT,1);
   tO=tex(g.LINEAR);fb=g.createFramebuffer();LW=LH=0;occM=null;ok=true}catch(e){console.warn('WebGL2 niedostępne, zostaje Canvas 2D:',e&&e.message);ok=false}}
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false});cv.addEventListener('webglcontextrestored',init);
  init();
  function size(VW,VH){const q=VW*VH>2.2e6?.28:VW*VH>1e6?.38:.5,w=Math.max(1,Math.ceil(VW*q)),h=Math.max(1,Math.ceil(VH*q));
-  if(w===LW&&h===LH)return;LW=w;LH=h;CW=LW*2;CH=LH;cv.width=CW;cv.height=CH;
+  if(w===LW&&h===LH)return;LW=w;LH=h;CW=LW*3;CH=LH;const bq=VW*VH>2.2e6?6:4;BW=Math.max(1,Math.ceil(VW/bq));BH=Math.max(1,Math.ceil(VH/bq));rts(b1,BW,BH);rts(b2,BW,BH);cv.width=CW;cv.height=CH;
   if(tM){g.deleteTexture(tM);g.deleteTexture(tA)}tM=tex(g.LINEAR,LW,LH);tA=tex(g.LINEAR,LW,LH);
   g.bindFramebuffer(g.FRAMEBUFFER,fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,tM,0);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT1,g.TEXTURE_2D,tA,0);g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1]);
   if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE){ok=false;console.warn('WebGL2: FBO niekompletne, Canvas 2D')}g.bindFramebuffer(g.FRAMEBUFFER,null)}
@@ -1266,7 +1284,7 @@ precision mediump float;in vec2 v;uniform sampler2D uT;out vec4 o;void main(){o=
   for(let i=0;i<n;i++){const L=lights[i];LU[i*4]=L.x;LU[i*4+1]=L.y;LU[i*4+2]=L.r;LU[i*4+3]=L.c?1:0;if(L.c){CU[i*3]=L.c[0]/255;CU[i*3+1]=L.c[1]/255;CU[i*3+2]=L.c[2]/255}}
   const uS=shadows&&GQ>=2&&m&&m.t;if(uS)occ(m);
   g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,LW,LH);g.useProgram(pL);const u=pL.u;
-  g.uniform2f(u.uO,ox,oy);g.uniform2f(u.uS,VW/LW,VH/LH);g.uniform1f(u.uZ,Z);g.uniform1f(u.uLH,LH);g.uniform1f(u.uSh,uS?.92:0);g.uniform1i(u.uN,n);
+  g.uniform2f(u.uO,ox,oy);g.uniform2f(u.uS,VW/LW,VH/LH);g.uniform2f(u.uR,VW,VH);g.uniform1f(u.uVig,GQ>=1?.42:0);g.uniform1f(u.uZ,Z);g.uniform1f(u.uLH,LH);g.uniform1f(u.uSh,uS?.92:0);g.uniform1i(u.uN,n);
   g.uniform4fv(u.uL,LU);g.uniform3fv(u.uC,CU);g.uniform3fv(u.uAmb,ambOf(ambStr));
   g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tO);g.uniform1i(u.uOcc,0);if(uS)g.uniform2i(u.uMS,m.w,m.h);else g.uniform2i(u.uMS,1,1);
   g.drawArrays(g.TRIANGLES,0,3);
@@ -1277,7 +1295,23 @@ precision mediump float;in vec2 v;uniform sampler2D uT;out vec4 o;void main(){o=
   ctx.globalCompositeOperation='multiply';ctx.drawImage(cv,0,0,LW,LH,0,0,VW,VH);
   ctx.globalCompositeOperation='lighter';ctx.drawImage(cv,LW,0,LW,LH,0,0,VW,VH);
   ctx.imageSmoothingEnabled=false;return true}catch(e){console.warn('WebGL2 światło: błąd, wracam do Canvas 2D',e);ok=false;return false}}
- return{light,get ok(){return ok},cv};
+ // Po efektach czarów: bloom (świecenie jasnych miejsc) + mgła lochu, doklejane trybem lighter.
+ let fogC=[.5,.55,.65],fogK='';
+ function post(ctx,src,ox,oy,Z,VW,VH,m,TH,t){if(!ok||GQ<1||!LW)return;try{
+  const bloom=GQ>=2,fog=m&&m.kind!=='camp'?.11:0;if(!bloom&&!fog)return;
+  if(bloom){g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tS);
+   if(SW!==src.width||SH!==src.height){SW=src.width;SH=src.height;g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,src)}else g.texSubImage2D(g.TEXTURE_2D,0,0,0,g.RGBA,g.UNSIGNED_BYTE,src);
+   g.bindFramebuffer(g.FRAMEBUFFER,b1.f);g.viewport(0,0,BW,BH);g.useProgram(pBr);g.uniform1i(pBr.u.uT,0);g.uniform2f(pBr.u.uPx,1/SW,1/SH);g.uniform1f(pBr.u.uTh,m&&m.kind==='camp'?.8:.66);g.drawArrays(g.TRIANGLES,0,3);
+   g.useProgram(pBl);g.uniform1i(pBl.u.uT,0);
+   for(let i=0;i<2;i++){g.bindFramebuffer(g.FRAMEBUFFER,b2.f);g.bindTexture(g.TEXTURE_2D,b1.t);g.uniform2f(pBl.u.uD,(1+i)/BW,0);g.drawArrays(g.TRIANGLES,0,3);
+    g.bindFramebuffer(g.FRAMEBUFFER,b1.f);g.bindTexture(g.TEXTURE_2D,b2.t);g.uniform2f(pBl.u.uD,0,(1+i)/BH);g.drawArrays(g.TRIANGLES,0,3)}}
+  const k=TH&&TH.light?TH.light.join():'';if(k!==fogK){fogK=k;const L=TH&&TH.light?TH.light:[150,160,190];fogC=[0,1,2].map(i=>.6*(.62+[.0,.04,.12][i])+.4*L[i]/255)}
+  g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(2*LW,0,LW,LH);g.useProgram(pC);const u=pC.u;
+  g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,b1.t);g.uniform1i(u.uB,0);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,tM);g.uniform1i(u.uM,1);g.activeTexture(g.TEXTURE0);
+  g.uniform2f(u.uO,ox,oy);g.uniform2f(u.uR,VW,VH);g.uniform1f(u.uZ,Z);g.uniform1f(u.uT,t);g.uniform1f(u.uBs,bloom?.85:0);g.uniform1f(u.uF,fog);g.uniform3fv(u.uFc,fogC);
+  g.drawArrays(g.TRIANGLES,0,3);
+  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.globalCompositeOperation='lighter';ctx.drawImage(cv,2*LW,0,LW,LH,0,0,VW,VH);ctx.imageSmoothingEnabled=false;ctx.globalCompositeOperation='source-over'}catch(e){console.warn('WebGL2 post-process: błąd, wyłączam',e);ok=false}}
+ return{light,post,get ok(){return ok},cv};
 })();
 function setGfx(v){GQ=v;try{localStorage.setItem('lochy_gfx',v)}catch(e){}}
 
@@ -1341,7 +1375,7 @@ function render(){
  // lighting in screen space
  const amb=map.kind==='camp'?'rgba(8,10,28,0.55)':TH.amb,sx=x=>(x-ox)*Z,sy=y=>(y-oy)*Z;
  const vis=lights.filter(L=>L.x-ox>-L.r&&L.y-oy>-L.r&&L.x-ox<HW+L.r&&L.y-oy<HH+L.r);
- if(!GL.light(ctx,vis,ox,oy,Z,VW,VH,amb,map,map.kind!=='camp')){ lx.setTransform(LQ,0,0,LQ,0,0);lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VW,VH);lx.fillStyle=amb;lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
+ const lit3d=GL.light(ctx,vis,ox,oy,Z,VW,VH,amb,map,map.kind!=='camp');if(!lit3d){ lx.setTransform(LQ,0,0,LQ,0,0);lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VW,VH);lx.fillStyle=amb;lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
  for(const L of vis){const x=sx(L.x),y=sy(L.y),rr=L.r*Z,g=lx.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.5,'rgba(0,0,0,.7)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(x-rr,y-rr,rr*2,rr*2)}
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(lc,0,0,VW,VH);ctx.imageSmoothingEnabled=false;
  ctx.globalCompositeOperation='lighter';for(const L of vis){if(!L.c)continue;const x=sx(L.x),y=sy(L.y),rr=L.r*Z,g=ctx.createRadialGradient(x,y,0,x,y,rr*.9);g.addColorStop(0,`rgba(${L.c},.32)`);g.addColorStop(1,`rgba(${L.c},0)`);ctx.fillStyle=g;ctx.fillRect(x-rr,y-rr,rr*2,rr*2)}}
@@ -1364,6 +1398,7 @@ function render(){
   else if(f.k==='zone'){const k=1-f.t/f.m;ctx.strokeStyle='rgba(255,120,40,.95)';ctx.fillStyle='rgba(255,90,20,'+(.1+k*.3)+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(f.x,f.y,20,13,0,0,6.283);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(f.x,f.y,20*k,13*k,0,0,6.283);ctx.stroke()}
   else if(f.k==='ring'){ctx.strokeStyle=f.c;ctx.globalAlpha=1-k;ctx.beginPath();ctx.arc(f.x,f.y,6+k*40,0,6.283);ctx.stroke();ctx.globalAlpha=1}}
  ctx.globalCompositeOperation='source-over';
+ if(lit3d){GL.post(ctx,cv,ox,oy,Z,VW,VH,map,TH,tm);W2()}
  for(const e of enemies){const top=e.y+e.r+1-sprH(SPR[e.d.spr][0])*ESC(e)-(e.d.fly?6:0);if(!e.d.boss)txt(''+e.lvl,e.x,top-(e.d.mb?12:7),e.el||e.d.mb?'#ffd257':'#ff3b30','center',6);if(e.d.mb){txt(e.d.n,e.x,top-19,'#ffd257','center',6);R(e.x-14,top-6,28,2.2,'#2a0a0a');R(e.x-14,top-6,28*Math.max(0,e.hp/e.mhp),2.2,'#e0353a')}else if(e.hp<e.mhp&&!e.d.boss){R(e.x-7,top-1,14,1.5,'#2a0a0a');R(e.x-7,top-1,14*Math.max(0,e.hp/e.mhp),1.5,'#e0353a')}}
  if(P&&state!=='menu')txt(''+save.lvl,P.x,P.y+P.r-sprH(SPR[save.cls][0])*CS-7,'#5aa9ff','center',6);
  for(const o of objs)if(o.k==='sign'&&P){const d=Math.hypot(P.x-o.x,P.y-o.y),al=clamp((100-d)/30,0,1);if(al>0){ctx.globalAlpha=al;const by=o.y+3;for(const[n,dx,dy,a]of[['BRAMA LOCHÓW',0,-73,'center'],['KOWAL',-23,-55,'right'],['HANDLARZ',24,-47,'left'],['MISTRZ GILDII',-23,-32,'right'],['WRÓŻKA',21,-21,'left']])txt(n,o.x+dx,by+dy,'#ffe2a0',a,5);ctx.globalAlpha=1}}
