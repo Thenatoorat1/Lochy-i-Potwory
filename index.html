@@ -263,7 +263,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.58.0',VL='Alpha 0.58.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.59.0',VL='Alpha 0.59.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -527,11 +527,11 @@ function genCamp(){
  for(let y=3;y<H-1;y++){t[I(16,y)]=4;t[I(17,y)]=4}for(let x=1;x<W-1;x++){t[I(x,14)]=4;t[I(x,15)]=4}
  const stalls=[{who:'smith',spr:'smith',x:4,y:5,w:5,h:2,label:'KOWAL',nx:7.9},{who:'shop',spr:'shop',x:25,y:5,w:3,h:2,label:'HANDLARZ',nx:26.5},{who:'guild',spr:'guild',x:5,y:18,w:3,h:2,label:'MISTRZ GILDII',nx:6.5},{who:'fairy',spr:'tent',x:25,y:18,w:3,h:2,label:'WRÓŻKA',nx:26.5}];
  for(const s of stalls)for(let y=s.y;y<s.y+s.h;y++)for(let x=s.x;x<s.x+s.w;x++)t[I(x,y)]=5;
- for(const[x,y]of[[16,14],[17,14],[16,15],[17,15],[15,13]])t[I(x,y)]=5;
+ for(const[x,y]of[[16,14],[17,14],[16,15],[17,15],[15,13],[14,16],[15,16]])t[I(x,y)]=5;
  const trees=[],kinds=['tree1','tree2','pine','pine','tree1','rock1','rock2','rock3'];
  for(let y=3;y<H-1;y++)for(let x=1;x<W-1;x++){const edge=x<3||x>W-4||y>H-4||(y<5&&(x<13||x>20));if(edge&&t[I(x,y)]===3&&r()<.34){t[I(x,y)]=5;trees.push({x,y,k:kinds[r()*kinds.length|0]})}}
  const objs=stalls.filter(s=>s.who).map(s=>({k:'npc',who:s.who,label:s.label,x:s.nx*T,y:(s.y+s.h+.75)*T,face:1}));
- objs.push({k:'gate',x:17*T,y:3*T+4,label:'BRAMA LOCHÓW'},{k:'fire',x:17*T,y:15*T},{k:'forge',x:6.5*T-3.75,y:7*T+.8},{k:'sign',x:15.6*T,y:14*T-2});
+ objs.push({k:'gate',x:17*T,y:3*T+4,label:'BRAMA LOCHÓW'},{k:'fire',x:17*T,y:15*T},{k:'forge',x:6.5*T-3.75,y:7*T+.8},{k:'sign',x:15.6*T,y:14*T-2},{k:'stash',x:14.8*T,y:16.9*T});
  const torches=[3,7,11,23,27,31].map(x=>({x:x*T+8,y:2*T+7}));
  return{w:W,h:H,t,theme:'camp',objs,spawns:[],torches,deco:[],trees,stalls,start:{x:17*T,y:19*T},kind:'camp',lamps:stalls.filter(s=>s.who).map(s=>({x:s.nx*T,y:(s.y+s.h)*T}))};
 }
@@ -749,6 +749,46 @@ function invAct(a){const sel=invSel;if(a.startsWith('eq:')){const sl=a.slice(3);
  if(a==='unequip'&&sel&&sel.eq){const k=save.eq[sel.eq],it=IT[k];if(!k)return;const capAfter=invCap()-(it.slot==='bag'?it.st.cap:0);if(save.inv.length+1>capAfter){sfx('deny');return}if(sel.eq==='weapon'){sfx('deny');return}delete save.eq[sel.eq];save.inv.push(k);invSel=null;sfx('equip');afterEq();return}
  if(a==='drop'&&sel&&sel.i!=null){const k=save.inv.splice(sel.i,1)[0];if(map&&P)picks.push({k:'item',key:k,x:P.x+12,y:P.y+6,vy:-30,z:0,cool:2});invSel=null;sfx('ui');afterEq()}}
 function afterEq(){const s=stats();P.hp=Math.min(P.hp,s.mhp);P.mp=Math.min(P.mp,s.mmp);persist();openInv()}
+// ---- skrzynia w obozie: wspólna dla wszystkich postaci w tej przeglądarce (osobny klucz, przetrwa zmianę klasy i nową grę) ----
+const STK='lochy_stash',STCAP=48;
+function stLoad(){try{const a=JSON.parse(localStorage.getItem(STK)||'[]');return Array.isArray(a)?a.filter(e=>e&&typeof e.k==='string'&&IT[e.k]&&!e.k.includes('#')):[]}catch(e){return[]}}
+function stSave(a){try{localStorage.setItem(STK,JSON.stringify(a.slice(0,STCAP)))}catch(e){}}
+function stPut(i,quiet){const k=save.inv[i];if(!k||!IT[k])return;const a=stLoad();if(a.length>=STCAP){if(!quiet){sfx('deny');ftext(P.x,P.y-32,'Skrzynia pełna','#a3abbd')}return}
+ const b=k.split('#')[0],d=k.includes('#')&&save.dur&&save.dur[k]!=null?Math.round(save.dur[k]*10)/10:null;a.push(d==null?{k:b}:{k:b,d});stSave(a);save.inv.splice(i,1);if(save.dur)delete save.dur[k];if(!quiet)sfx('equip')}
+function stTake(i){const a=stLoad(),e=a[i];if(!e)return;if(save.inv.length>=invCap()){sfx('deny');ftext(P.x,P.y-32,'Plecak pełny','#a3abbd');return}
+ let k=e.k;if(e.d!=null&&isGear(IT[k])){k=e.k+'#'+(save.uid=(save.uid|0)+1);mkInst(k);if(!save.dur)save.dur={};save.dur[k]=Math.max(0,Math.min(durMax(k),+e.d||0))}
+ a.splice(i,1);stSave(a);save.inv.push(k);sfx('equip')}
+function openStash(){if(!save)return;invInit();const a=stLoad(),cap=invCap(),cell=(k,i,act,d)=>{const it=IT[k];if(!it)return'<button class="islot" disabled></button>';const nd=d!=null&&isGear(it)?' · wytrzymałość '+Math.ceil(d)+'/'+durMax(k):'',dim=it.cls&&it.cls!==save.cls?'opacity:.55;':'';return`<button class="islot" data-a="${act}:${i}" style="border-color:${RAR[it.tier].c}" title="${it.n} (${RAR[it.tier].n}${it.cls?', '+CLS[it.cls].name:''}${nd})"><img src="${iconURL(k)}" alt="${it.n}" style="${dim}"></button>`};
+ let sg='';for(let i=0;i<STCAP;i++){const e=a[i];sg+=e?cell(e.k,i,'stt',e.d):'<button class="islot" disabled></button>'}
+ let bg='';for(let i=0;i<cap;i++){const k=save.inv[i];bg+=k?cell(k,i,'stp',k.includes('#')?durOf(k):null):'<button class="islot" disabled></button>'}
+ panel('Skrzynia obozowa',`<p class="sub">Wspólna dla wszystkich twoich postaci – zostaje po zmianie klasy u Mistrza Gildii. Dotknij przedmiot w plecaku, żeby go schować, albo w skrzyni, żeby go wyjąć.</p><h3 class="ih">Plecak <span>${save.inv.length} / ${cap}</span></h3><div class="igrid">${bg}</div><h3 class="ih">Skrzynia <span>${a.length} / ${STCAP}</span></h3><div class="igrid">${sg}</div><div style="display:flex;gap:6px;margin:-4px 0 4px"><button class="btn alt" style="flex:1" data-a="stall"${save.inv.length&&a.length<STCAP?'':' disabled'}>Włóż wszystko</button><button class="btn alt" style="flex:1" data-a="stsort"${a.length>1?'':' disabled'}>Sortuj</button></div>`,openStash)}
+// tymczasowa grafika skrzyni rysowana kodem (zastąpi ją AS.stash, gdy pojawi się w assets)
+let STSPR=null;
+function stashSpr(open){const key=open?1:0;if(STSPR&&STSPR[key])return STSPR[key];STSPR=STSPR||[];
+ const W=64,H=50,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},hs=(x,y)=>((x*73856093^y*19349663)>>>0)%7;
+ const OL='#2a1509',WD=['#5e3418','#7a4520','#8f5428','#a8693a'],IR='#4f5663',IRL='#8d96a6',IRD='#2f343d',GO='#d9a531',GOL='#ffe07a',GOD='#8a5a14';
+ const bx=3,bw=58,by=24,bh=24;
+ // korpus
+ F(bx,by,bw,bh,OL);for(let y=by+1;y<by+bh-1;y++)for(let x=bx+1;x<bx+bw-1;x++){const pl=(y-by-1)%7,base=pl===0?0:pl===1?3:hs(x,y)<1?1:2;F(x,y,1,1,WD[base])}
+ F(bx+1,by+bh-3,bw-2,2,WD[0]);
+ // wieko
+ const ly=open?2:8,lh=open?10:by-ly;
+ if(open){F(bx+2,ly,bw-4,lh,OL);for(let y=ly+1;y<ly+lh-1;y++)for(let x=bx+3;x<bx+bw-3;x++)F(x,y,1,1,WD[(y-ly)%4===0?0:1]);F(bx+1,by-3,bw-2,4,OL);F(bx+2,by-2,bw-4,2,'#1a0d05');F(bx+6,by-1,bw-12,2,'#ffd257');}
+ else{for(let y=ly;y<by;y++){const t=(by-y)/lh,ins=Math.round(10*(1-Math.sqrt(Math.max(0,1-t*t*0.9)))*1.4);F(bx+ins,y,bw-ins*2,1,OL);if(y>ly)for(let x=bx+ins+1;x<bx+bw-ins-1;x++){const pl=(y-ly)%5;F(x,y,1,1,WD[pl===0?0:pl===1?3:hs(x,y)<1?1:2])}}
+  F(bx+11,ly+1,bw-22,1,WD[3]);}
+ // okucia: obręcz przy pokrywie i na dole
+ F(bx,by-1,bw,4,IRD);F(bx+1,by,bw-2,2,IR);F(bx+1,by,bw-2,1,IRL);
+ F(bx,by+bh-4,bw,3,IRD);F(bx+1,by+bh-3,bw-2,1,IR);
+ // pionowe pasy żelaza
+ for(const vx of[bx+7,bx+bw-12]){F(vx,open?by-1:ly+3,5,(open?bh:by+bh-ly-3),IRD);F(vx+1,open?by:ly+4,3,(open?bh-2:by+bh-ly-5),IR);F(vx+1,open?by:ly+4,1,(open?bh-2:by+bh-ly-5),IRL);
+  for(let y=(open?by+3:ly+7);y<by+bh-4;y+=6){F(vx+2,y,1,1,'#d8dde6');F(vx+2,y+1,1,1,IRD)}}
+ // narożniki
+ for(const[cx,cy]of[[bx,by+bh-6],[bx+bw-5,by+bh-6]]){F(cx,cy,5,6,IRD);F(cx+1,cy+1,3,4,IR);F(cx+1,cy+1,1,1,IRL)}
+ // złoty zamek
+ const lx=bx+bw/2-5,lyy=by-4;F(lx,lyy,10,13,GOD);F(lx+1,lyy+1,8,11,GO);F(lx+1,lyy+1,8,2,GOL);F(lx+4,lyy+5,2,3,OL);F(lx+4.5,lyy+8,1,2,OL);
+ // uchwyty po bokach
+ F(bx-2,by+7,3,6,IRD);F(bx+bw-1,by+7,3,6,IRD);
+ c.hr=2/MZ;return STSPR[key]=c}
 
 const HSK='lochy_hs';
 function loadHS(){try{const a=JSON.parse(localStorage.getItem(HSK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
@@ -945,8 +985,8 @@ function bossAI(e,dt,a){if(!e.roared){e.roared=1;if(!monS(e,'roar'))sfx('roar')}
  if(e.t2<=0){e.t2=7;monS(e,'roar');if(enemies.filter(o=>!o.d.boss&&!o.dead).length<8)for(let i=0;i<3;i++){const an=rnd()*6.283,x=e.x+Math.cos(an)*30,y=e.y+Math.sin(an)*30;if(!hitBox(x,y,5)){const m=spawn(e.d.summon,x,y,Math.max(1,e.lvl-2));m.ag=1;puff(x,y,'#a0a0c0',10)}}}}
 
 /* ---------- interaction & panels ---------- */
-const RANGE={npc:24,gate:30,portal:20,stairs:18,chest:20};
-const LABEL={npc:'Rozmawiaj',gate:'Wybierz loch',portal:'Wróć do obozu',stairs:'Zejdź niżej',chest:'Otwórz'};
+const RANGE={npc:24,gate:30,portal:20,stairs:18,chest:20,stash:26};
+const LABEL={npc:'Rozmawiaj',gate:'Wybierz loch',portal:'Wróć do obozu',stairs:'Zejdź niżej',chest:'Otwórz',stash:'Skrzynia'};
 function interact(){if(!target)return;const o=target;
  if(o.k==='npc')({smith:()=>{smithTab='up';openSmith()},shop:()=>{shopTab='buy';openShop()},guild:openGuild,fairy:()=>{fairyTab='buy';openFairy()}})[o.who]();
  else if(o.k==='gate')openGate();
@@ -954,7 +994,8 @@ function interact(){if(!target)return;const o=target;
  else if(o.k==='portal'&&o.camp){sfx('warp');backToDungeon()}
  else if(o.k==='portal'){sfx('warp');enterCamp('portal')}
  else if(o.k==='stairs'){sfx('stairs');run.pts=(run.pts|0)+30*run.floor;run.floor++;if(run.kind==='r'&&run.floor>save.best){save.best=run.floor;persist()}loadFloor()}
- else if(o.k==='chest')openChest(o)}
+ else if(o.k==='chest')openChest(o)
+ else if(o.k==='stash')openStash()}
 let refresh=null;
 function panel(title,html,rf){sfx('ui');$('ptitle').textContent=title;$('pbody').innerHTML=html;$('panel').hidden=false;paused=true;refresh=rf||null}
 function closePanel(){invSel=null;if(state==='dead'){enterCamp()}$('panel').hidden=true;paused=false;refresh=null;resetArmed=false}
@@ -976,7 +1017,7 @@ function openSmith(){const c=CLS[save.cls],s=stats(true),wc=Math.round(60*Math.p
  panel('Kowal',`<p class="sub">„Dobra stal nie pyta o cenę.” Masz <b class="g">${save.gold} zł</b>.</p>${tabsH('smith',smithTab,[['up','Ulepszenia'],['rep','Naprawa ('+repList().length+')'],['sell','Skup ('+save.inv.filter(k=>SMS.includes(IT[k].slot)).length+')']])}${smithTab==='rep'?repHTML():smithTab==='up'?`<div class="rows">${row(c.wpn+' +'+save.wpn,`Obrażenia ${Math.round(s.dmg)} → ${Math.round(nd)}`,'poz. '+save.wpn+'/10',save.wpn>=10?'Maks.':wc+' zł','up:wpn',save.wpn>=10||save.gold<wc)}${row('Pancerz +'+save.arm,`Zdrowie ${s.mhp} → ${s.mhp+16} · redukcja obrażeń ${Math.round(s.def*100)}% → ${Math.round(Math.min(.5,(save.arm+1)*.04)*100)}%`,'poz. '+save.arm+'/10',save.arm>=10?'Maks.':ac+' zł','up:arm',save.arm>=10||save.gold<ac)}</div>`:`<h3 class="ih">Skup broni i zbroi <span>${save.inv.length} / ${invCap()}</span></h3><div class="rows">${sellRows(it=>SMS.includes(it.slot),'Nie masz broni ani zbroi na sprzedaż.','smith')}</div>`}`,openSmith)}
 function openPause(){panel('Menu',`<p class="sub">Gra jest wstrzymana.</p><div class="rows">${row('Wróć do gry','Zamknij menu i graj dalej.','','Wróć','camp',false)}${row('Gra wieloosobowa',NET.on?'Pokój „'+escH(NET.code)+'”, graczy w pokoju: '+(1+Object.keys(NET.peers).length)+'.':'Zagraj z 2–3 znajomymi przez internet (wersja alfa).','','Otwórz','mp',false)}${row('Grafika',GL.ok?'Wysoka: światło WebGL2 z cieniami od ścian, poświata, mgła i cząsteczki. Średnia: bez cieni i poświaty. Prosta: stary tryb Canvas 2D.':'Ta przeglądarka nie obsługuje WebGL2, działa grafika prosta.',GL.ok?GQN[GQ]:'Prosta','Zmień','gfx',!GL.ok)}${row('Wróć do ekranu głównego','Wynik z tej wyprawy zostanie zapisany. Postęp bohatera zapisuje się sam.','','Wyjdź','home',false)}</div>`,null)}
 function openGuild(){const s=stats(),c=CLS[save.cls];
- panel('Mistrz Gildii',`<p class="sub">${c.name}, poziom ${save.lvl}. Zdrowie ${s.mhp}, mana ${s.mmp}, obrażenia ${Math.round(s.dmg)}. Umiejętność: ${c.sk} (${c.skc} many).</p><div class="rows">${Object.keys(CLS).map(k=>row(CLS[k].name,CLS[k].desc,k===save.cls?'Twoja klasa':'','Wybierz','cls:'+k,k===save.cls)).join('')}</div><p class="keys">Zmiana klasy zachowuje poziom, złoto i ulepszenia. Postęp zapisuje się w tej przeglądarce.</p><button class="btn alt" data-a="reset">${resetArmed?'Na pewno? Kliknij ponownie':'Nowa gra'}</button>`,openGuild)}
+ panel('Mistrz Gildii',`<p class="sub">${c.name}, poziom ${save.lvl}. Zdrowie ${s.mhp}, mana ${s.mmp}, obrażenia ${Math.round(s.dmg)}. Umiejętność: ${c.sk} (${c.skc} many).</p><div class="rows">${Object.keys(CLS).map(k=>row(CLS[k].name,CLS[k].desc,k===save.cls?'Twoja klasa':'','Wybierz','cls:'+k,k===save.cls)).join('')}</div><p class="keys">Zmiana klasy zachowuje poziom, złoto i ulepszenia. Skrzynia przy ognisku jest wspólna dla wszystkich klas. Postęp zapisuje się w tej przeglądarce.</p><button class="btn alt" data-a="reset">${resetArmed?'Na pewno? Kliknij ponownie':'Nowa gra'}</button>`,openGuild)}
 const FAIRY={str:{n:'Eliksir siły',d:'+35% obrażeń przez 2 minuty.',c:45},spd:{n:'Eliksir zwinności',d:'+25% szybkości ruchu i ataku przez 2 minuty.',c:45},def:{n:'Tarcza światła',d:'−30% otrzymanych obrażeń przez 2 minuty.',c:55}};
 const SCR={meteor:{n:'Zwój ognistego deszczu',d:'Meteory spadają na wszystkich wrogów wokół ciebie. Klawisz 1.',c:35},home:{n:'Zwój powrotu',d:'Natychmiast przenosi do obozu razem z łupami. Klawisz 2.',c:30}};
 function openFairy(){const im=window.ASSETS&&ASSETS.fairy_big?`<img src="${ASSETS.fairy_big.u}" alt="" style="float:right;height:150px;image-rendering:pixelated;margin:0 0 8px 12px">`:'';
@@ -1021,6 +1062,10 @@ $('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');i
  else if(k==='bless'){if(!blessed){blessed=true;sfx('bless');const s=stats();P.hp=Math.min(s.mhp,P.hp+s.mhp*.1);fx.push({k:'ring',x:P.x,y:P.y-4,t:.6,m:.6,c:'#f0c8ff'})}}
  else if(k==='buf'){const f=FAIRY[v];if(save.gold>=f.c){save.gold-=f.c;BUF[v]=120;sfx('buff')}}
  else if(k==='scr'){const f=SCR[v];if(save.gold>=f.c&&save.scr[v]<5){save.gold-=f.c;save.scr[v]++;sfx('buy')}}
+ else if(k==='stp')stPut(+v);
+ else if(k==='stt')stTake(+v);
+ else if(k==='stall'){let n=0;while(save.inv.length&&stLoad().length<STCAP&&n<99){stPut(0,1);n++}if(n)sfx('equip')}
+ else if(k==='stsort'){const a=stLoad();a.sort((x,y)=>IT[y.k].tier-IT[x.k].tier||String(IT[x.k].slot).localeCompare(IT[y.k].slot)||IT[x.k].n.localeCompare(IT[y.k].n));stSave(a);sfx('ui')}
  else if(k==='run'){startRun(v,w);return}
  else if(k==='camp'){closePanel();return}
  else if(k==='name'){startNamed();return}
@@ -1401,6 +1446,7 @@ function render(){
  const list=[];
  for(const o of objs){if(o.k==='prop')list.push(propDraw(o));
   if(o.k==='chest')list.push(propDraw(o));
+  if(o.k==='stash'){const op=!$('panel').hidden&&refresh===openStash,im=(AS.stash&&AS.stash[op&&AS.stash[1]?1:0])||stashSpr(op);list.push({y:o.y,f:()=>{shadow(o.x,o.y-1,20);drawSpr(im,o.x,o.y+1,false,false,AS.stash?1:1.35)}});lights.push({x:o.x,y:o.y-10,r:op?34:20,c:[255,205,110]})}
   if(o.k==='fire'&&AS.campfire)list.push({y:o.y+11,f:()=>drawSpr(AS.campfire[(tm*8+.5|0)%AS.campfire.length],o.x,o.y+11)});
   if(o.k==='forge'&&AS.forge){list.push({y:o.y,f:()=>drawSpr(AS.forge[(tm*7|0)%AS.forge.length],o.x,o.y)});lights.push({x:o.x,y:o.y-10,r:58+Math.sin(tm*12)*4,fire:1,c:[255,130,40]})}
   if(o.k==='sign'){const sg=AS.sign;if(sg){list.push({y:o.y,f:()=>{shadow(o.x,o.y,13);drawSpr(sg[(tm*6|0)%sg.length],o.x,o.y+3,false,false,2)}});const f=Math.sin(tm*9)*2+Math.sin(tm*23)*1.2;lights.push({x:o.x+14,y:o.y-28,r:52+f,fire:1,c:[255,150,60]})}}
