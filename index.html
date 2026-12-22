@@ -263,20 +263,20 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.72.0',VL='Alpha 0.72.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.73.0',VL='Alpha 0.73.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 /* ---------- sound: synthesized SFX + generative folk-fantasy music ---------- */
 const SND=(()=>{
- let ac=null,out,sfxG,musG,rev,revIn,noiseB,cur=null,want='camp',lastT={},mode=0,sched=null,VM=.8,VS=.8;try{const o=JSON.parse(localStorage.getItem('lochy_vol')||'{}');if(o.m!=null)VM=o.m;if(o.s!=null)VS=o.s}catch(e){}
+ let ac=null,out,sfxG,musG,bgG,rev,revIn,noiseB,cur=null,want='camp',lastT={},mode=0,sched=null,VM=.8,VS=.8;try{const o=JSON.parse(localStorage.getItem('lochy_vol')||'{}');if(o.m!=null)VM=o.m;if(o.s!=null)VS=o.s}catch(e){}
  try{const v=+localStorage.getItem('lochy_snd');if(v>=0&&v<=2)mode=v}catch(e){}
  const mtof=m=>440*Math.pow(2,(m-69)/12);
  function init(){if(ac){if(ac.state!=='running')ac.resume();return}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(ac.destination);
-  out=ac.createGain();out.connect(comp);sfxG=ac.createGain();sfxG.connect(out);musG=ac.createGain();musG.connect(out);
+  out=ac.createGain();out.connect(comp);sfxG=ac.createGain();sfxG.connect(out);musG=ac.createGain();musG.connect(out);bgG=ac.createGain();bgG.connect(musG);
   rev=ac.createConvolver();const L=ac.sampleRate*2.8,ib=ac.createBuffer(2,L,ac.sampleRate);
   for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6)}
   rev.buffer=ib;revIn=ac.createGain();revIn.gain.value=1;revIn.connect(rev);const rg=ac.createGain();rg.gain.value=.55;rev.connect(rg);rg.connect(out);
@@ -338,7 +338,7 @@ const SND=(()=>{
   eshot:()=>nz(.15,{ft:'bandpass',f:1200,f2:500,q:2,v:.14}),
   deny:()=>tone(160,.14,{w:'square',v:.06,lp:600}),
   ui:()=>tone(1100,.04,{w:'triangle',v:.06})};
- const SFXN=['prop_barrel','prop_crate','prop_chest','prop_fuse','prop_blast','prop_skel','fire_camp','fire_forge','fire_torch','swing','hit','crit','bow','fire','boom','whirl','nova','volley','edie','bossdie','roar','hurt','death','pot','heal','coin','chest','lvl','buy','forge','bless','buff','meteor','home','warp','gate','stairs','eshot','deny','ui','equip','pickup','sp_web','sp_web_b','eq_t1','eq_t1_b','eq_t2','eq_t2_b','eq_t3','eq_t3_b','npc_smith','npc_smith_b','npc_shopa','npc_shopa_b','npc_shopb','npc_shopb_b','npc_guild','npc_guild_b','npc_fairy','npc_fairy_b','npc_fairyfly','npc_fairyfly_b','npc_smithtoss','npc_smithtoss_b','npc_fairyidle','npc_fairyidle_b','npc_shopmutter','npc_shopmutter_b','npc_guildidle','npc_guildidle_b','sp_acid','sp_acid_b','sp_lunge','sp_lunge_b','sp_rage','sp_rage_b','mb_fire','mb_fire_b','mb_claw','mb_claw_b','mb_dark','mb_dark_b','mb_wing','mb_wing_b','mb_rev','mb_rev_b','mon_spider_walk','mon_spider_atk','mon_spider_idle','mon_spider_die','mon_bat_walk','mon_bat_atk','mon_bat_idle','mon_bat_die','mon_skeleton_walk','mon_skeleton_atk','mon_skeleton_idle','mon_skeleton_die','mon_slime_walk','mon_slime_atk','mon_slime_idle','mon_slime_die','mon_fslime_walk','mon_fslime_atk','mon_fslime_idle','mon_fslime_die','mon_imp_walk','mon_imp_atk','mon_imp_idle','mon_imp_die','mon_queen_atk','mon_queen_spc','mon_queen_roar','mon_queen_die','mon_boneking_atk','mon_boneking_spc','mon_boneking_roar','mon_boneking_die','mon_squeen_atk','mon_squeen_spc','mon_squeen_roar','mon_squeen_die','mon_rking_atk','mon_rking_spc','mon_rking_roar','mon_rking_die','mon_fking_atk','mon_fking_spc','mon_fking_roar','mon_fking_die','mon_demon_atk','mon_demon_spc','mon_demon_roar','mon_demon_die'],BUFS={},LOADING={},VARY={mon_spider_walk:1,mon_spider_atk:1,mon_spider_idle:1,mon_spider_die:1,mon_bat_walk:1,mon_bat_atk:1,mon_bat_idle:1,mon_bat_die:1,mon_skeleton_walk:1,mon_skeleton_atk:1,mon_skeleton_idle:1,mon_skeleton_die:1,mon_slime_walk:1,mon_slime_atk:1,mon_slime_idle:1,mon_slime_die:1,mon_fslime_walk:1,mon_fslime_atk:1,mon_fslime_idle:1,mon_fslime_die:1,mon_imp_walk:1,mon_imp_atk:1,mon_imp_idle:1,mon_imp_die:1,mon_queen_atk:1,mon_queen_spc:1,mon_queen_roar:1,mon_queen_die:1,mon_boneking_atk:1,mon_boneking_spc:1,mon_boneking_roar:1,mon_boneking_die:1,mon_squeen_atk:1,mon_squeen_spc:1,mon_squeen_roar:1,mon_squeen_die:1,mon_rking_atk:1,mon_rking_spc:1,mon_rking_roar:1,mon_rking_die:1,mon_fking_atk:1,mon_fking_spc:1,mon_fking_roar:1,mon_fking_die:1,mon_demon_atk:1,mon_demon_spc:1,mon_demon_roar:1,mon_demon_die:1,npc_guildidle:1,npc_smithtoss:1,npc_fairyidle:1,npc_shopmutter:1,sp_web:1,eq_t1:1,eq_t2:1,eq_t3:1,npc_smith:1,npc_shopa:1,npc_shopb:1,npc_guild:1,npc_fairy:1,npc_fairyfly:1,sp_acid:1,sp_lunge:1,sp_rage:1,mb_fire:1,mb_claw:1,mb_dark:1,mb_wing:1,mb_rev:1,hit:1,swing:1,coin:1,bow:1,edie:1,hurt:1,eshot:1,pickup:1};let genMus=false;
+ const SFXN=['prop_barrel','prop_crate','prop_chest','prop_fuse','prop_blast','prop_skel','fire_camp','fire_forge','fire_torch','swing','hit','crit','bow','fire','boom','whirl','nova','volley','edie','bossdie','roar','hurt','death','pot','heal','coin','chest','lvl','buy','forge','bless','buff','meteor','home','warp','gate','stairs','eshot','deny','ui','equip','pickup','sp_web','sp_web_b','eq_t1','eq_t1_b','eq_t2','eq_t2_b','eq_t3','eq_t3_b','npc_smith','npc_smith_b','npc_shopa','npc_shopa_b','npc_shopb','npc_shopb_b','npc_guild','npc_guild_b','npc_fairy','npc_fairy_b','npc_fairyfly','npc_fairyfly_b','npc_smithtoss','npc_smithtoss_b','npc_fairyidle','npc_fairyidle_b','npc_shopmutter','npc_shopmutter_b','npc_guildidle','npc_guildidle_b','sp_acid','sp_acid_b','sp_lunge','sp_lunge_b','sp_rage','sp_rage_b','mb_fire','mb_fire_b','mb_claw','mb_claw_b','mb_dark','mb_dark_b','mb_wing','mb_wing_b','mb_rev','mb_rev_b','mon_spider_walk','mon_spider_atk','mon_spider_idle','mon_spider_die','mon_bat_walk','mon_bat_atk','mon_bat_idle','mon_bat_die','mon_skeleton_walk','mon_skeleton_atk','mon_skeleton_idle','mon_skeleton_die','mon_slime_walk','mon_slime_atk','mon_slime_idle','mon_slime_die','mon_fslime_walk','mon_fslime_atk','mon_fslime_idle','mon_fslime_die','mon_imp_walk','mon_imp_atk','mon_imp_idle','mon_imp_die','mon_queen_atk','mon_queen_spc','mon_queen_roar','mon_queen_die','mon_boneking_atk','mon_boneking_spc','mon_boneking_roar','mon_boneking_die','mon_squeen_atk','mon_squeen_spc','mon_squeen_roar','mon_squeen_die','mon_rking_atk','mon_rking_spc','mon_rking_roar','mon_rking_die','mon_fking_atk','mon_fking_spc','mon_fking_roar','mon_fking_die','mon_demon_atk','mon_demon_spc','mon_demon_roar','mon_demon_die','st_lute1','st_lute2','st_lute3','st_clap','st_clap_b','st_brawa','st_brawa_b','st_whistle','st_whistle_b','st_whistle2','st_whistle2_b','st_flame','st_flame_b','st_scarf','st_scarf_b','hr_snort','hr_snort_b','hr_nicker','hr_nicker_b','hr_paw','hr_paw_b','hr_eat'],BUFS={},LOADING={},VARY={mon_spider_walk:1,mon_spider_atk:1,mon_spider_idle:1,mon_spider_die:1,mon_bat_walk:1,mon_bat_atk:1,mon_bat_idle:1,mon_bat_die:1,mon_skeleton_walk:1,mon_skeleton_atk:1,mon_skeleton_idle:1,mon_skeleton_die:1,mon_slime_walk:1,mon_slime_atk:1,mon_slime_idle:1,mon_slime_die:1,mon_fslime_walk:1,mon_fslime_atk:1,mon_fslime_idle:1,mon_fslime_die:1,mon_imp_walk:1,mon_imp_atk:1,mon_imp_idle:1,mon_imp_die:1,mon_queen_atk:1,mon_queen_spc:1,mon_queen_roar:1,mon_queen_die:1,mon_boneking_atk:1,mon_boneking_spc:1,mon_boneking_roar:1,mon_boneking_die:1,mon_squeen_atk:1,mon_squeen_spc:1,mon_squeen_roar:1,mon_squeen_die:1,mon_rking_atk:1,mon_rking_spc:1,mon_rking_roar:1,mon_rking_die:1,mon_fking_atk:1,mon_fking_spc:1,mon_fking_roar:1,mon_fking_die:1,mon_demon_atk:1,mon_demon_spc:1,mon_demon_roar:1,mon_demon_die:1,npc_guildidle:1,npc_smithtoss:1,npc_fairyidle:1,npc_shopmutter:1,sp_web:1,eq_t1:1,eq_t2:1,eq_t3:1,npc_smith:1,npc_shopa:1,npc_shopb:1,npc_guild:1,npc_fairy:1,npc_fairyfly:1,sp_acid:1,sp_lunge:1,sp_rage:1,mb_fire:1,mb_claw:1,mb_dark:1,mb_wing:1,mb_rev:1,hit:1,swing:1,coin:1,bow:1,edie:1,hurt:1,eshot:1,pickup:1,st_clap:1,st_brawa:1,st_whistle:1,st_whistle2:1,st_flame:1,st_scarf:1,hr_snort:1,hr_nicker:1,hr_paw:1};let genMus=false;
  function load(n){if(!ac||BUFS[n]!==undefined||LOADING[n])return;LOADING[n]=1;fetch('audio/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>ac.decodeAudioData(a,ok,no))).then(b=>{BUFS[n]=b}).catch(()=>{BUFS[n]=null;if(n.startsWith('m_'))genMus=true})}
  function play(k,vol=1){if(!ac||mode===2)return;const now=performance.now();if(now-(lastT[k]||0)<45)return;lastT[k]=now;let b=BUFS[k];if(BUFS[k+'_b']&&Math.random()<.5)b=BUFS[k+'_b'];
   if(b){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;if(VARY[k])s.playbackRate.value=.93+Math.random()*.14;g.gain.value=(k==='ui'||k==='deny'?1.3:1)*vol;s.connect(g);g.connect(sfxG);s.start();return}
@@ -367,9 +367,9 @@ const SND=(()=>{
     pluck(n([0,4,0,7,0,4,0,5][s%8]),t,.16,g,.8);
     if(s%2===0){st.mel=st.mel??7;if(Math.random()<.75){st.mel=Math.max(4,Math.min(12,st.mel+[-1,-1,1,1,2,-2,0][Math.random()*7|0]));gurdy(n(st.mel)+12,t,b*1.9,.05,g)}}}}};
  let tr=null;
- function start(k){const T=TR[k],g=ac.createGain();g.gain.value=0;g.connect(musG);g.gain.setTargetAtTime(1.8,ac.currentTime,1.2);return{k,T,g,s:0,next:ac.currentTime+.15,st:{phr:1}}}
+ function start(k){const T=TR[k],g=ac.createGain();g.gain.value=0;g.connect(bgG);g.gain.setTargetAtTime(1.8,ac.currentTime,1.2);return{k,T,g,s:0,next:ac.currentTime+.15,st:{phr:1}}}
  let ms=null;
- function musicTick(){const name='m_'+want;load(name);if(!ms||ms.k!==want){if(ms){const o=ms;o.g.gain.setTargetAtTime(0,ac.currentTime,.7);setTimeout(()=>{try{o.g.disconnect()}catch(e){}},6000)}ms={k:want,g:ac.createGain(),next:0,st:0};ms.g.gain.value=0;ms.g.connect(musG);ms.g.gain.setTargetAtTime(1,ac.currentTime,.9)}
+ function musicTick(){const name='m_'+want;load(name);if(!ms||ms.k!==want){if(ms){const o=ms;o.g.gain.setTargetAtTime(0,ac.currentTime,.7);setTimeout(()=>{try{o.g.disconnect()}catch(e){}},6000)}ms={k:want,g:ac.createGain(),next:0,st:0};ms.g.gain.value=0;ms.g.connect(bgG);ms.g.gain.setTargetAtTime(1,ac.currentTime,.9)}
   const b=BUFS[name];if(!b)return;const XF=4;if(ms.next<ac.currentTime+.6){const t=Math.max(ac.currentTime+.05,ms.next),src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;src.connect(g);g.connect(ms.g);
    if(ms.st){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+XF)}else g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+b.duration-XF);g.gain.linearRampToValueAtTime(0,t+b.duration);src.start(t);src.stop(t+b.duration+.1);ms.st=1;ms.next=t+b.duration-XF}}
  function tick(){if(!ac||ac.state!=='running')return;if(!genMus){musicTick();return}
@@ -379,7 +379,12 @@ const SND=(()=>{
  function music(k){want=k}
  const unlock=()=>init();['pointerdown','pointerup','click','keydown','touchstart','touchend'].forEach(e=>addEventListener(e,unlock,{passive:true,capture:true}));
  const AMB={};function amb(k,v){if(!ac)return;let a=AMB[k];if(!a){load(k);const b=BUFS[k];if(!b)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g);g.connect(sfxG);s.start(0,Math.random()*b.duration);a=AMB[k]={g}}a.g.gain.setTargetAtTime(v,ac.currentTime,.25)}
- return{has:k=>!!BUFS[k],amb,init,get running(){return!!ac&&ac.state==='running'},play,music,setMode,setVol,get vm(){return VM},get vs(){return VS},get mode(){return mode}}})();
+ // melodia grana w świecie gry (lutnia barda): k – plik lub null, t – sekunda utworu, v – głośność 0..1; muzyka w tle cichnie, gdy melodia gra
+ let sg=null;function song(k,t,v){if(!ac||ac.state!=='running')return;const n=ac.currentTime;
+  if(sg&&(sg.k!==k||Math.abs(n-sg.t0-t)>4)){sg.g.gain.setTargetAtTime(0,n,.12);sg.s.stop(n+.8);sg=null}
+  if(!sg&&k&&v>.01){load(k);const b=BUFS[k];if(b&&t<b.duration-.2){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=0;s.connect(g);g.connect(musG);s.start(0,t);sg={k,s,g,t0:n-t}}}
+  if(sg)sg.g.gain.setTargetAtTime(v*1.3,n,.12);bgG.gain.setTargetAtTime(k&&BUFS[k]?1-.9*Math.min(1,v*1.6):1,n,.5)}
+ return{has:k=>!!BUFS[k],amb,song,init,get running(){return!!ac&&ac.state==='running'},play,music,setMode,setVol,get vm(){return VM},get vs(){return VS},get mode(){return mode}}})();
 const sfx=(k,v)=>SND.play(k,v);
 function setZoom(d){zi=clamp(zi+d,0,2);Z=ZL[zi];try{localStorage.setItem('lochy_zoom',zi)}catch(e){}resize();const b=$('zb');if(b)b.textContent='\u{1F50D} '+ZN[zi]}
 const RNG=s=>{s=Math.abs(Math.floor(s))%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647};
@@ -1485,6 +1490,23 @@ function folkTick(dt){const s=showNow();for(const o of objs){if(o.k!=='folk')con
   if(B&&s.bow&&!o.bd){o.bd=1;if(rnd()<.6)o.bk={s:B[rnd()*B.length|0],t:1.7}}if(!s.bow)o.bd=0;
   if(o.who==='bard'&&P&&(o.nt=(o.nt||0)-dt)<=0){o.nt=s.d===1?.7:.42;(o.notes=o.notes||[]).push({x:o.x+4,y:o.y-16,t:0,v:rnd()*6.28,k:rnd()<.5})}
   if(o.notes){for(const n of o.notes)n.t+=dt;o.notes=o.notes.filter(n=>n.t<2)}}}
+// dźwięki sceny i konia: tylko w obozie i tylko blisko (cichną z odległością)
+const SSN={act:{},wt:0,bow:false,dn:-1,ht:0};
+const HSN=[[2.2,'hr_nicker',.5,.45],[16.4,'hr_snort',.6,1],[20.35,'hr_paw',.5,1],[22.6,'hr_snort',.45,.4],[24.35,'hr_paw',.5,1]];
+function stageSnd(){const on=P&&state==='play'&&!paused&&map&&map.kind==='camp',nr=(x,y,R)=>on?Math.pow(Math.max(0,1-Math.hypot(P.x-x,P.y-y)/R),1.5):0;
+ if(!map||map.kind!=='camp'){SND.song(null,0,0);SND.amb('hr_eat',0);return}
+ const s=showNow(),vs=nr(STG.x,STG.y-10,210),vh=nr(HRS.x,HRS.y,130),pl=(k,v)=>{if(v>.02)sfx(k,v)};
+ SND.song('st_lute'+(s.d+1),s.t,vs);
+ // widownia: brawa i gwizd przy ukłonie, w czasie tańca pojedyncze klaskanie i gwizdy
+ if(s.bow!==SSN.bow){SSN.bow=s.bow;if(s.bow){pl('st_brawa',vs*.8);if(tm>SSN.wt){SSN.wt=tm+7;pl('st_whistle',vs*.45)}}}
+ let dancer=null;for(const o of objs){if(o.k!=='folk')continue;if(o.who==='dancer')dancer=o;if(!FBARK[o.who])continue;
+  const a=folkAct(o).a;if(a===SSN.act[o.who])continue;SSN.act[o.who]=a;if(s.bow)continue;
+  if(a==='clap')pl('st_clap',vs*.5);else if(a==='whistle'&&tm>SSN.wt){SSN.wt=tm+7;pl(o.who==='zbyszko'?'st_whistle':'st_whistle2',vs*.35)}}
+ // Mirella: szum płomieni w 1. tańcu, szelest szarfy w 2.; tamburyn 3. tańca jest w melodii
+ const n=s.bow||s.d>1||(dancer&&dancer.say)?-1:Math.floor(s.t/2.4);if(n!==SSN.dn){SSN.dn=n;if(n>=0)pl(s.d?'st_scarf':'st_flame',vs*(s.d?.6:.4))}
+ // koń: w rytmie animacji z horseFr (26 s)
+ const t=tm%26;SND.amb('hr_eat',t>5.2&&t<15?vh*.7:0);
+ for(const[at,k,v,p]of HSN)if(t>=at&&SSN.ht<at&&t-at<.5&&rnd()<p)pl(k,vh*v);SSN.ht=t}
 // rysowane po oświetleniu: nutki, okrzyki, imiona i dymki z tekstem
 function folkOver(){for(const o of objs){if(o.k!=='folk')continue;const f=FOLK[o.who],d=P&&state!=='menu'?Math.hypot(P.x-o.x,P.y-o.y):999,top=folkTop(o);
   if(o.notes)for(const n of o.notes){const x=o.x+4+n.t*7+Math.sin(n.t*4+n.v)*3,y=n.y-n.t*17;ctx.globalAlpha=clamp((2-n.t)*1.2,0,1)*.9;R(x,y,2,2,'#ffe9a0');R(x+1.5,y-4,.75,5,'#ffe9a0');if(n.k){R(x+5,y-1,2,2,'#ffe9a0');R(x+6.5,y-5,.75,5,'#ffe9a0');R(x+1.5,y-5,5.5,1,'#ffe9a0')}else R(x+2,y-4,2,1,'#ffe9a0')}ctx.globalAlpha=1;
@@ -1717,6 +1739,7 @@ function update(dt){tm+=dt;if(NET.on)netTick(dt);SND.music(state==='menu'||!map|
  for(const t of texts){t.y-=(t.big?14:24)*dt;t.life-=dt}texts=texts.filter(t=>t.life>0);
  for(const f of fx)f.t-=dt;fx=fx.filter(f=>f.t>0);
  if(map&&map.kind==='camp')folkTick(dt);
+ stageSnd();
  if(map&&map.kind==='camp'&&rnd()<dt*14)parts.push({x:17*T+rnd()*8-4,y:14*T-6,vx:rnd()*10-5,vy:-30-rnd()*20,life:.6+rnd()*.6,c:rnd()<.5?'#ffb03a':'#ff6a1a',s:1,glow:1});
  if(state!=='play'||paused||!P)return;
  const st=stats(),c=CLS[save.cls];
