@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.60.0** – nowe ściany lochów we wszystkich 6 motywach: kamienna krawędź w kolorze lochu zamiast szarych kratek, zaokrąglone narożniki, wyższy mur z cokołem i filarami, cienie przy ścianach, skała gasnąca w ciemności; motywy mają własne detale (mech, śnieg, lawa, fioletowa magia). Usunięte białe kropki między płytami podłogi. Układ map i kolizje bez zmian
 - **0.59.2** – naprawiony „skaczący” chód postaci w strojach: w arkuszach strojów (najbardziej u maga) postać była w każdej klatce przesunięta w bok nawet o kilkanaście pikseli, teraz gra przy wczytaniu wyrównuje klatki do środka tułowia. Skrzynia w obozie ma normalny rozmiar i stoi po lewej stronie drogowskazu, nad ścieżką (pojemność 48 bez zmian).
 - **0.59.1** – prawdziwa grafika wspólnej skrzyni w obozie (zamknięta i otwarta, pixel-art z ChatGPT) zamiast tymczasowej rysowanej kodem; otwiera się, gdy okno skrzyni jest otwarte. Nowy plik assets5.js (źródło: camp_src/build_stash.ps1).
 - **0.59.0** – skrzynia w obozie pod drogowskazem przy ognisku: 48 miejsc na nieużywany ekwipunek, wspólna dla wszystkich postaci w tej przeglądarce (zostaje po zmianie klasy u Mistrza Gildii i po nowej grze), przedmioty zachowują wytrzymałość. Dotknięcie przedmiotu przekłada go między plecakiem a skrzynią, do tego przyciski „Włóż wszystko” i „Sortuj”. Tymczasowa grafika skrzyni rysowana kodem.
