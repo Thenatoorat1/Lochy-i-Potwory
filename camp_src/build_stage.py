@@ -45,7 +45,9 @@ def save(name,ims,hr=4):
     for i,m in enumerate(ims):S.paste(m,(i*w,0))
     o=io.BytesIO();S.quantize(220,method=Image.FASTOCTREE,dither=0).save(o,'PNG',optimize=True)
     out[name]={"u":"data:image/png;base64,"+base64.b64encode(o.getvalue()).decode(),"w":w,"h":h,"n":len(ims),"hr":hr};prev.append((name,S));print(name,w,h,len(ims),len(o.getvalue())//1024,'KB')
+SK=.75   # 0.74.0: wszystko w skali gracza i pozostałych postaci obozu (człowiek ok. 26 pikseli świata)
 def pack(name,fr,an,s,low=0):
+    s*=SK;low=int(low*SK)
     # an: (x środka, y podłoża) w arkuszu dla każdej klatki; s: skala
     B=[bb(f) for f in fr];hw=int(max(max(a[0]-b[0],b[2]-a[0]) for a,b in zip(an,B))*s)+2;up=int(max(a[1]-b[1] for a,b in zip(an,B))*s)+2;dn=max(low,int(np.ceil(max(b[3]-a[1] for a,b in zip(an,B))*s)));ims=[]
     for f,a in zip(fr,an):
@@ -54,7 +56,7 @@ def pack(name,fr,an,s,low=0):
     save(name,ims);return hw,up,dn
 def main():
     q=key(Image.open(f'{D}/stage/stage.webp'));x0,y0,x1,y1=bb(q);print('stage',x0,y0,x1,y1);pack('st_stage',[q],[((x0+x1)/2,y1)],400/(x1-x0))
-    # Mirella: h = wzrost w arkuszu od czubka głowy do stóp (w grze 35 pikseli świata); w tańcach stopy są na środku komórki
+    # Mirella: h = wzrost w arkuszu od czubka głowy do stóp (w grze 35*SK pikseli świata); w tańcach stopy są na środku komórki
     for n,R,C,h in[('dancer_d1',3,4,277),('dancer_d2',3,4,299),('dancer_d3',3,4,310),('dancer_bow',2,3,465)]:
         fr,ch,cw=cells(n,R,C);an=[]
         for i,f in enumerate(fr):
