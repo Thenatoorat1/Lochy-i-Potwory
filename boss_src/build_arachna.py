@@ -7,12 +7,11 @@ D=os.path.dirname(os.path.abspath(__file__));PAD=8;COL=256;REFW=188
 def key(im):
     a=np.array(im.convert('RGB')).astype(int);r,g,b=a[...,0],a[...,1],a[...,2]
     m=np.minimum(r,b)-g                       # ile w pikselu magenty
-    al=np.where(m>45,0,255)
-    e=(m>4)&(al>0)                            # resztki magenty na krawędzi: ściągnij do zieleni
+    mag=b>r*.75                               # magenta ma b≈r; karmin Arachny ma b dużo mniejsze i ma zostać
+    al=np.where((m>45)&mag,0,255)
+    near=ndi.binary_dilation(al==0,iterations=2)
+    e=near&(al>0)&mag&(m>4)                   # resztki magenty na krawędzi: ściągnij do zieleni
     c=a.copy();c[...,0]=np.where(e,r-m,r);c[...,2]=np.where(e,b-m,b)
-    # różowawe piksele tuż przy tle (r i b mocno nad g)
-    near=ndi.binary_dilation(al==0,iterations=1)
-    f=near&(al>0)&(b>g+18);c[...,2]=np.where(f,g,c[...,2]);c[...,0]=np.where(f&(r>g+30),(r+g)//2,c[...,0])
     return np.dstack([c,al]).clip(0,255).astype(np.uint8)
 def frames(q):
     """24 grupy pikseli: duże plamy to postacie, drobne krople idą do najbliższej postaci w swojej kolumnie."""
