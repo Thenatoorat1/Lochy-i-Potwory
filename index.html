@@ -255,7 +255,7 @@ function run(src,est,from,span){
 }
 function plain(src){return new Promise(function(ok){var s=document.createElement('script');s.src=src;s.onload=s.onerror=ok;document.head.appendChild(s)})}
 function load(src,est,from,span){return run(src,est,from,span).catch(function(){return plain(src)})}
-load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913,.5,.07)}).then(function(){return load('assets3.js',2445639,.57,.05)}).then(function(){return load('assets4.js',473853,.62,.015)}).then(function(){return load('assets5.js',134761,.635,.005)}).then(function(){return load('assets6.js',2480511,.638,.002)}).then(function(){return load('assets7.js',1978847,.638,.002)}).then(function(){return load('assets8.js',220262,.64,.002)}).then(function(){return load('assets9.js',1938610,.642,.002)}).then(function(){return load('assets10.js',2123842,.644,.002)}).then(function(){return load('assets11.js',1845334,.646,.002)}).then(function(){return load('assets12.js',2078586,.648,.002)}).then(function(){return load('assets13.js',247309,.65,.002)}).then(function(){return load('assets14.js',1048074,.649,.001)}).then(function(){
+load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913,.5,.07)}).then(function(){return load('assets3.js',2445639,.57,.05)}).then(function(){return load('assets4.js',473853,.62,.015)}).then(function(){return load('assets5.js',134761,.635,.005)}).then(function(){return load('assets6.js',2480511,.638,.002)}).then(function(){return load('assets7.js',1978847,.638,.002)}).then(function(){return load('assets8.js',220262,.64,.002)}).then(function(){return load('assets9.js',1938610,.642,.002)}).then(function(){return load('assets10.js',2123842,.644,.002)}).then(function(){return load('assets11.js',1845334,.646,.002)}).then(function(){return load('assets12.js',2078586,.648,.002)}).then(function(){return load('assets13.js',247309,.65,.002)}).then(function(){return load('assets14.js',649923,.649,.001)}).then(function(){
   __ldr(.64,'Uruchamianie');
   var m=document.createElement('script');m.textContent=document.getElementById('main').textContent;document.body.appendChild(m);
 });
@@ -263,7 +263,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.73.0',VL='Alpha 0.73.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.74.0',VL='Alpha 0.74.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -554,10 +554,10 @@ function genCamp(){
  for(let y=3;y<H-1;y++)for(let x=1;x<W-1;x++){const edge=x<3||x>W-4||y>H-4||(y<5&&(x<13||x>20));if(edge&&t[I(x,y)]===3&&r()<.34){t[I(x,y)]=5;trees.push({x,y,k:kinds[r()*kinds.length|0]})}}
  // scena przy wschodnim murze: bez drzew i skał pod nią i przed nią
  for(let i=trees.length;i--;){const q=trees[i];if(q.x>26&&q.y>10&&q.y<18){t[I(q.x,q.y)]=3;trees.splice(i,1)}}
- for(let y=13;y<16;y++)for(let x=27;x<33;x++)t[I(x,y)]=5;for(let x=21;x<26;x++)t[I(x,12)]=5;
+ for(let y=13;y<16;y++)for(let x=28;x<33;x++)t[I(x,y)]=5;for(let x=22;x<26;x++)t[I(x,12)]=5;
  const objs=stalls.filter(s=>s.who).map(s=>({k:'npc',who:s.who,label:s.label,x:s.nx*T,y:(s.y+s.h+.75)*T,face:1}));
  objs.push({k:'gate',x:17*T,y:3*T+4,label:'BRAMA LOCHÓW'},{k:'fire',x:17*T,y:15*T},{k:'forge',x:6.5*T-3.75,y:7*T+.8},{k:'sign',x:15.6*T,y:14*T-2},{k:'stash',x:13.2*T,y:13.85*T});
- objs.push({k:'stage',x:STG.x,y:STG.y},{k:'folk',who:'dancer',x:STG.dx,y:STG.dy},{k:'horse',x:HRS.x,y:HRS.y},{k:'folk',who:'bard',x:STG.x-29,y:STG.y-5},{k:'folk',who:'bogna',x:25.5*T,y:17.1*T},{k:'folk',who:'zbyszko',x:26*T,y:15.1*T},{k:'folk',who:'mirosz',x:30.2*T,y:17.9*T,face:-1});
+ objs.push({k:'stage',x:STG.x,y:STG.y},{k:'folk',who:'dancer',x:STG.dx,y:STG.dy},{k:'horse',x:HRS.x,y:HRS.y},{k:'folk',who:'bard',x:STG.x-22,y:STG.y-4},{k:'folk',who:'bogna',x:26.6*T,y:16.9*T},{k:'folk',who:'zbyszko',x:27*T,y:15*T},{k:'folk',who:'mirosz',x:30.7*T,y:17.6*T,face:-1});
  const torches=[3,7,11,23,27,31].map(x=>({x:x*T+8,y:2*T+7}));
  return{w:W,h:H,t,theme:'camp',objs,spawns:[],torches,deco:[],trees,stalls,start:{x:17*T,y:19*T},kind:'camp',lamps:stalls.filter(s=>s.who).map(s=>({x:s.nx*T,y:(s.y+s.h)*T}))};
 }
@@ -1461,15 +1461,15 @@ function bossAI(e,dt,a){if(!e.roared){e.roared=1;if(!monS(e,'roar'))sfx('roar')}
    st_<bogna|zbyszko|mirosz>_admire, _clap, _whistle, _talk;
    st_horse_idle, _down, _eat, _paw; st_post, st_hay0 (całe), st_hay1 (napoczęte), st_bucket.
    quest: miejsce na zadania – funkcja(o), która zwraca true, gdy sama obsłużyła rozmowę (np. otworzyła okno zadania). */
-const STG={x:478,y:260,dx:478,dy:235};
+const STG={x:490,y:259,dx:491,dy:240};
 // koń przy słupku na zachód od sceny: hx/hy – kopyta, px/py – słupek, sx/sy – sianko, bx/by – wiaderko
-const HRS={x:362,y:205,px:404,py:198,sx:393,sy:209,bx:352,by:212};
+const HRS={x:370,y:205,px:401,py:199,sx:393,sy:208,bx:362,by:210,off:0,e:null};
 const FOLK={
- dancer:{n:'MIRELLA',c:'#ffd9a0',h:35,rg:46,quest:null,say:['Tańczę, żeby choć przez chwilę nikt nie myślał o lochach.','Taniec płomieni wymyśliłam po wizycie w Ognistej Otchłani. Uciekałam bardzo rytmicznie.','Wróć cało, a zatańczę coś tylko dla zwycięzców.','Lubisz szarfę? Jedwab z Pajęczego Gniazda. Nie pytaj, kto go zbierał.','Kroki są proste. Trudno tylko nie patrzeć pod nogi. W lochu chyba na odwrót?']},
- bard:{n:'DOBROGOST',c:'#a8e0b0',h:26,rg:34,quest:null,say:['Piszę o tobie balladę. Na razie ginę w niej w drugiej zwrotce. To znaczy: ty giniesz.','Do słowa „Szlamobrzuch” nie ma ładnego rymu. Sprawdziłem wszystkie brzydkie.','Moja lutnia przeżyła trzy karczmy i jedno wesele. Smok jej niestraszny.','Mirella tańczy, ja gram, a złoto jakoś omija nas oboje.','Przynieś mi z lochu dobrą historię. Byle z zakończeniem!']},
- bogna:{n:'BOGNA',c:'#ffe2a0',h:32,rg:24,quest:null,say:['Zostawiłam chleb w piecu, ale jeszcze jeden taniec i lecę!','Coś z Zatrutych Kanałów podjada mi mąkę. I nie są to myszy.','Chudo wyglądasz. Na smoka idzie się po śniadaniu!','Brawo, Mirella! Widzisz te obroty? Ja tak ciasto wyrabiam.','Kowal też tu przychodzi. Mówi, że sprawdzać gwoździe w scenie.']},
- zbyszko:{n:'ZBYSZKO',c:'#b8e08a',h:33,rg:24,quest:null,say:['Ciii! Zaraz będzie obrót! ...Widziałeś?!','Ona na mnie spojrzała. Na pewno na mnie. Albo na konia.','W Zarośniętych Ruinach rosną złote kwiaty. Gdybym tylko miał miecz... i odwagę.','Gwiżdżę najgłośniej w całym królestwie. Konie to potwierdzą.','Kiedyś też pójdę do lochów! Jutro. Albo na wiosnę.']},
- mirosz:{n:'DZIADEK MIROSZ',c:'#c8d0e8',h:31,rg:24,quest:null,say:['Czterdzieści lat służyłem w straży. Takiej warty jeszcze nie miałem.','W Krypcie Kości został mój medalion. Kolano też, ale za nim nie tęsknię.','Pradąb był kiedyś zwykłym dębem. Siadywałem pod nim z żoną.','Ja nie klaszczę, ja rozgrzewam dłonie. No dobrze, klaszczę.','Słuchaj starego: nie stój tam, gdzie boss patrzy.']}};
+ dancer:{n:'MIRELLA',c:'#ffd9a0',h:27,rg:36,quest:null,say:['Tańczę, żeby choć przez chwilę nikt nie myślał o lochach.','Taniec płomieni wymyśliłam po wizycie w Ognistej Otchłani. Uciekałam bardzo rytmicznie.','Wróć cało, a zatańczę coś tylko dla zwycięzców.','Lubisz szarfę? Jedwab z Pajęczego Gniazda. Nie pytaj, kto go zbierał.','Kroki są proste. Trudno tylko nie patrzeć pod nogi. W lochu chyba na odwrót?']},
+ bard:{n:'DOBROGOST',c:'#a8e0b0',h:25,rg:28,quest:null,say:['Piszę o tobie balladę. Na razie ginę w niej w drugiej zwrotce. To znaczy: ty giniesz.','Do słowa „Szlamobrzuch” nie ma ładnego rymu. Sprawdziłem wszystkie brzydkie.','Moja lutnia przeżyła trzy karczmy i jedno wesele. Smok jej niestraszny.','Mirella tańczy, ja gram, a złoto jakoś omija nas oboje.','Przynieś mi z lochu dobrą historię. Byle z zakończeniem!']},
+ bogna:{n:'BOGNA',c:'#ffe2a0',h:24,rg:24,quest:null,say:['Zostawiłam chleb w piecu, ale jeszcze jeden taniec i lecę!','Coś z Zatrutych Kanałów podjada mi mąkę. I nie są to myszy.','Chudo wyglądasz. Na smoka idzie się po śniadaniu!','Brawo, Mirella! Widzisz te obroty? Ja tak ciasto wyrabiam.','Kowal też tu przychodzi. Mówi, że sprawdzać gwoździe w scenie.']},
+ zbyszko:{n:'ZBYSZKO',c:'#b8e08a',h:26,rg:24,quest:null,say:['Ciii! Zaraz będzie obrót! ...Widziałeś?!','Ona na mnie spojrzała. Na pewno na mnie. Albo na konia.','W Zarośniętych Ruinach rosną złote kwiaty. Gdybym tylko miał miecz... i odwagę.','Gwiżdżę najgłośniej w całym królestwie. Konie to potwierdzą.','Kiedyś też pójdę do lochów! Jutro. Albo na wiosnę.']},
+ mirosz:{n:'DZIADEK MIROSZ',c:'#c8d0e8',h:24,rg:24,quest:null,say:['Czterdzieści lat służyłem w straży. Takiej warty jeszcze nie miałem.','W Krypcie Kości został mój medalion. Kolano też, ale za nim nie tęsknię.','Pradąb był kiedyś zwykłym dębem. Siadywałem pod nim z żoną.','Ja nie klaszczę, ja rozgrzewam dłonie. No dobrze, klaszczę.','Słuchaj starego: nie stój tam, gdzie boss patrzy.']}};
 const FBARK={bogna:['Brawo!','Ach, jak pięknie!'],zbyszko:['Fiu, fiuuu!','Jeszcze raz!'],mirosz:['Pięknie, pięknie!','Brawo, dziecko!']};
 // program: taniec 12 s, ukłon 2 s i następny taniec
 function showNow(){const L=14,p=(tm%L),d=Math.floor(tm/L)%3;return{d,t:p,bow:p>12,bt:(p-12)/2}}
@@ -1488,7 +1488,7 @@ function folkTalk(o){const f=FOLK[o.who];if(f.quest&&f.quest(o))return;for(const
 function folkTick(dt){const s=showNow();for(const o of objs){if(o.k!=='folk')continue;if(o.say&&(o.st+=dt)>o.sm)o.say=null;
   if(o.bk&&(o.bk.t-=dt)<=0)o.bk=null;const B=FBARK[o.who];
   if(B&&s.bow&&!o.bd){o.bd=1;if(rnd()<.6)o.bk={s:B[rnd()*B.length|0],t:1.7}}if(!s.bow)o.bd=0;
-  if(o.who==='bard'&&P&&(o.nt=(o.nt||0)-dt)<=0){o.nt=s.d===1?.7:.42;(o.notes=o.notes||[]).push({x:o.x+4,y:o.y-16,t:0,v:rnd()*6.28,k:rnd()<.5})}
+  if(o.who==='bard'&&P&&(o.nt=(o.nt||0)-dt)<=0){o.nt=s.d===1?.7:.42;(o.notes=o.notes||[]).push({x:o.x+3,y:o.y-12,t:0,v:rnd()*6.28,k:rnd()<.5})}
   if(o.notes){for(const n of o.notes)n.t+=dt;o.notes=o.notes.filter(n=>n.t<2)}}}
 // dźwięki sceny i konia: tylko w obozie i tylko blisko (cichną z odległością)
 const SSN={act:{},wt:0,bow:false,dn:-1,ht:0};
@@ -1505,7 +1505,8 @@ function stageSnd(){const on=P&&state==='play'&&!paused&&map&&map.kind==='camp',
  // Mirella: szum płomieni w 1. tańcu, szelest szarfy w 2.; tamburyn 3. tańca jest w melodii
  const n=s.bow||s.d>1||(dancer&&dancer.say)?-1:Math.floor(s.t/2.4);if(n!==SSN.dn){SSN.dn=n;if(n>=0)pl(s.d?'st_scarf':'st_flame',vs*(s.d?.6:.4))}
  // koń: w rytmie animacji z horseFr (26 s)
- const t=tm%26;SND.amb('hr_eat',t>5.2&&t<15?vh*.7:0);
+ horseTick();if(HRS.e!=null){SND.amb('hr_eat',0);return}
+ const t=horseT();SND.amb('hr_eat',t>5.2&&t<15?vh*.7:0);
  for(const[at,k,v,p]of HSN)if(t>=at&&SSN.ht<at&&t-at<.5&&rnd()<p)pl(k,vh*v);SSN.ht=t}
 // rysowane po oświetleniu: nutki, okrzyki, imiona i dymki z tekstem
 function folkOver(){for(const o of objs){if(o.k!=='folk')continue;const f=FOLK[o.who],d=P&&state!=='menu'?Math.hypot(P.x-o.x,P.y-o.y):999,top=folkTop(o);
@@ -1517,32 +1518,39 @@ function bubble(o,t,f){ctx.font='5px "Press Start 2P",monospace';const mw=Math.m
  ctx.globalAlpha=al*.94;R(x+1,y-1,w-2,h+2,'#0b0a10');R(x-1,y+1,w+2,h-2,'#0b0a10');R(x,y,w,h,'#6e4a24');R(x+1,y+1,w-2,h-2,'#1a1420');R(ax-3,y+h,6,1,'#6e4a24');R(ax-2,y+h+1,4,1,'#6e4a24');R(ax-1,y+h+2,2,1,'#6e4a24');ctx.globalAlpha=al;
  txt(f.n,x+5,y+4,f.c,'left',5);L.forEach((s,i)=>txt(s,x+5,y+12+i*7,'#f0ead8','left',5));ctx.globalAlpha=1}
 // koń: stoi, schyla się, je, podnosi głowę, stoi, dwa razy grzebie nogą (26 s); klatka i położenie kółka przy kantarze
-const HHD=(u=>({idle:Array(6).fill(u),paw:Array(6).fill(u),down:[u,[20,-25.5],[19.8,-19.8],[18,-11.8],[15.3,-3.5],[12,-1.5]],eat:[[12.5,-1.5],[13.3,-.8],[13.3,-.8],[13,-1],[12.5,-1.5],[13,-1]]}))([19.8,-28.7]);
-function horseFr(){const t=tm%26,seq=(a,i)=>[a,clamp(i|0,0,5)];
+const HHD=(u=>({idle:Array(6).fill(u),paw:Array(6).fill(u),down:[u,[15,-19.1],[14.9,-14.9],[13.5,-8.9],[11.5,-2.6],[9,-1.1]],eat:[[9.4,-1.1],[10,-.6],[10,-.6],[9.8,-.8],[9.4,-1.1],[9.8,-.8]]}))([14.9,-21.5]);
+// po E (pogłaskanie): podnosi głowę, jeśli jadł, parska i dwa razy kopie kopytem, potem wraca do swojego rytmu
+const horseT=()=>((tm-HRS.off)%26+26)%26;
+function horsePet(o){if(HRS.e!=null)return;const a=horseFr()[0];HRS.e=tm;HRS.up=a==='eat'||a==='down'?.5:0;HRS.n=0;sfx('hr_snort',.9);ftext(o.x+14,o.y-36,'Prrr!','#ffe2b0')}
+function horseTick(){if(HRS.e==null)return;const u=tm-HRS.e-HRS.up;if(HRS.n<2&&u>.35+HRS.n*1.2){HRS.n++;sfx('hr_paw',.8)}
+ if(u>=2.4){HRS.e=null;const t=horseT();HRS.off=tm-(t<10?0:16.5);SSN.ht=horseT()}}
+function horseFr(){const t=horseT(),seq=(a,i)=>[a,clamp(i|0,0,5)];
+ if(HRS.e!=null){const u=tm-HRS.e-HRS.up;return u<0?seq('down',-u*12):seq('paw',u%1.2*5)}
  return t<4?seq('idle',tm*2.5%6):t<5.2?seq('down',(t-4)*5):t<15?seq('eat',tm*4%6):t<16.2?seq('down',5.99-(t-15)*5):t<20?seq('idle',tm*2.5%6):t<21.2?seq('paw',(t-20)*5):t<24?seq('idle',tm*2.5%6):t<25.2?seq('paw',(t-24)*5):seq('idle',tm*2.5%6)}
 function horseList(o,list){const[a,i]=horseFr(),c=(AS['st_horse_'+a]||[])[i],H=HRS,put=(n,x,y,fl,k=0)=>{const q=(AS[n]||[])[k];if(q)list.push({y,s:()=>[q,x,y+1,fl,CS],f:()=>drawSpr(q,x,y+1,fl,false,CS)})};if(!c)return;
  put('st_post',H.px,H.py,true);put('st_bucket',H.bx,H.by,false,(tm*5|0)%6);
  // co drugi posiłek sianko jest już napoczęte
- put(Math.floor((tm+16)/26)%2?'st_hay1':'st_hay0',H.sx,H.sy,false);
- list.push({y:o.y,s:()=>[c,o.x,o.y+5,false,CS],f:()=>{drawSpr(c,o.x,o.y+5,false,false,CS);
-  const[hx,hy]=HHD[a][i],x0=H.px-4.3,y0=H.py-9.8,x1=o.x+hx,y1=o.y+hy,d=Math.hypot(x1-x0,y1-y0),sg=Math.max(3,(34-d)*.55);
-  for(const[w,cl]of[[1.9,'#2a180c'],[1,'#c89a5a']]){ctx.strokeStyle=cl;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo((x0+x1)/2,Math.max(y0,y1)+sg,x1,y1);ctx.stroke()}}})}
+ put(Math.floor((tm-HRS.off+16)/26)&1?'st_hay1':'st_hay0',H.sx,H.sy,false);
+ list.push({y:o.y,s:()=>[c,o.x,o.y+4,false,CS],f:()=>{drawSpr(c,o.x,o.y+4,false,false,CS);
+  const[hx,hy]=HHD[a][i],x0=H.px-3.2,y0=H.py-7.4,x1=o.x+hx,y1=o.y+hy,d=Math.hypot(x1-x0,y1-y0),sg=Math.max(2,(26-d)*.55);
+  for(const[w,cl]of[[1.5,'#2a180c'],[.8,'#c89a5a']]){ctx.strokeStyle=cl;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo((x0+x1)/2,Math.max(y0,y1)+sg,x1,y1);ctx.stroke()}}})}
 // wpisy do listy rysowania
 function folkList(list,lights){for(const o of objs){
-  if(o.k==='stage'){const c=(AS.st_stage||[])[0];list.push({y:o.y-48,f:()=>drawSpr(c,o.x,o.y,false,false,CS)});
-   for(const s of[-1,1]){const fl=Math.sin(tm*9+s*2)*2+Math.sin(tm*21+s)*1.2;lights.push({x:o.x+s*39,y:o.y-55,r:58+fl,c:[255,170,80]})}lights.push({x:o.x,y:o.y-18,r:62,c:[255,190,110]})}
+  if(o.k==='stage'){const c=(AS.st_stage||[])[0];list.push({y:o.y-36,f:()=>drawSpr(c,o.x,o.y,false,false,CS)});
+   for(const s of[-1,1]){const fl=Math.sin(tm*9+s*2)*2+Math.sin(tm*21+s)*1.2;lights.push({x:o.x+s*29,y:o.y-41,r:48+fl,c:[255,170,80]})}lights.push({x:o.x,y:o.y-14,r:52,c:[255,190,110]})}
   if(o.k==='horse')horseList(o,list);
   if(o.k==='folk'){const c=folkFr(o),w=o.who,dn=w==='dancer',bd=w==='bard',fl=!dn&&!bd&&(o.say&&P?P.x<o.x:o.face<0);
-   const f=()=>{if(dn){ctx.globalAlpha=.6;ctx.drawImage(SHB,o.x-11,o.y-3.5,22,7);ctx.globalAlpha=1}drawSpr(c,o.x,o.y+1,fl,false,CS)};
+   const f=()=>{if(dn){ctx.globalAlpha=.6;ctx.drawImage(SHB,o.x-8.5,o.y-2.6,17,5.2);ctx.globalAlpha=1}drawSpr(c,o.x,o.y+1,fl,false,CS)};
    list.push(dn||bd?{y:o.y,f}:{y:o.y,s:()=>[c,o.x,o.y+1,fl,CS],f})}}}
 
 
 /* ---------- interaction & panels ---------- */
-const RANGE={npc:24,folk:24,gate:30,portal:20,stairs:18,chest:20,stash:26};
-const LABEL={npc:'Rozmawiaj',folk:'Zagadaj',gate:'Wybierz loch',portal:'Wróć do obozu',stairs:'Zejdź niżej',chest:'Otwórz',stash:'Skrzynia'};
+const RANGE={npc:24,folk:24,horse:30,gate:30,portal:20,stairs:18,chest:20,stash:26};
+const LABEL={npc:'Rozmawiaj',folk:'Zagadaj',horse:'Pogłaszcz',gate:'Wybierz loch',portal:'Wróć do obozu',stairs:'Zejdź niżej',chest:'Otwórz',stash:'Skrzynia'};
 function interact(){if(!target)return;const o=target;
  if(o.k==='npc')({smith:()=>{smithTab='up';openSmith()},shop:()=>{shopTab='buy';openShop()},guild:openGuild,fairy:()=>{fairyTab='buy';openFairy()}})[o.who]();
  else if(o.k==='folk')folkTalk(o);
+ else if(o.k==='horse')horsePet(o);
  else if(o.k==='gate')openGate();
  else if(o.k==='portal'&&o.ghost){const g=NET.peers[o.ghost];if(g&&g.pr){sfx('warp');joinRun(g.pr);showBanner('Portal gracza '+o.num,'Wchodzisz do lochu gracza '+g.nm,'#b48aff')}}
  else if(o.k==='portal'&&o.camp){sfx('warp');backToDungeon()}
@@ -2094,7 +2102,7 @@ function render(){
  for(const o of objs)if(o.k==='sign'&&P){const d=Math.hypot(P.x-o.x,P.y-o.y),al=clamp((100-d)/30,0,1);if(al>0){ctx.globalAlpha=al;const by=o.y+3;for(const[n,dx,dy,a]of[['BRAMA LOCHÓW',0,-73,'center'],['KOWAL',-23,-55,'right'],['HANDLARZ',24,-47,'left'],['MISTRZ GILDII',-23,-32,'right'],['WRÓŻKA',21,-21,'left']])txt(n,o.x+dx,by+dy,'#ffe2a0',a,5);ctx.globalAlpha=1}}
  const npcTop=o=>{const nf=AS['npc_'+o.who],f=nf?nf[0]:SPR[o.who][0];return o.y+1-sprH(f)*CS};
  for(const o of objs)if(o.label)txt(o.label,o.x,o.k==='gate'?o.y+3:o.k==='npc'?npcTop(o)-15:o.y-24,'#e8ebf2','center',5);
- if(target&&state==='play'&&!paused&&!target.say)txt((touchMode?'':'E: ')+(target.k==='npc'?'Rozmawiaj':(target.camp?'Wróć do lochu':LABEL[target.k])),target.x,target.k==='npc'?npcTop(target)-26:target.k==='folk'?folkTop(target)-16:target.y-(target.k==='gate'?-11:22),'#ffd257','center',5);
+ if(target&&state==='play'&&!paused&&!target.say&&!(target.k==='horse'&&HRS.e!=null))txt((touchMode?'':'E: ')+(target.k==='npc'?'Rozmawiaj':(target.camp?'Wróć do lochu':LABEL[target.k])),target.x,target.k==='npc'?npcTop(target)-26:target.k==='folk'?folkTop(target)-16:target.k==='horse'?target.y-45:target.y-(target.k==='gate'?-11:22),'#ffd257','center',5);
  if(map.kind==='camp')folkOver();
  for(const t of texts){ctx.globalAlpha=clamp(t.life*2,0,1);txt(t.t,t.x,t.y,t.c,'center',t.big?10:6)}ctx.globalAlpha=1;
  ctx.setTransform(1,0,0,1,0,0);
