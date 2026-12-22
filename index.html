@@ -263,7 +263,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.59.2',VL='Alpha 0.59.2',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.60.0',VL='Alpha 0.60.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -543,6 +543,102 @@ function genCamp(){
 
 /* ---------- static map art (32 px tiles from the tileset) ---------- */
 const A1=n=>AS[n]&&AS[n][0],PLOOP=[8,1,2,9,10,9,2,1];
+/* ---------- dungeon walls (0.60) ----------
+ Ściany lochu są liczone z mapy kafelków, bez zmiany kolizji: front (gzyms + mur z grafiki motywu + cokół), filary,
+ a z góry kamienna krawędź biegnąca po zaokrąglonym obrysie pomieszczeń i ciemna skała, która gaśnie w pustce. */
+const WSTY={spider:{cap:[.7,.75,.84],tint:[1.08,1.06,1.05],void:[7,8,14]},crypt:{glow:[176,74,255],gk:.62,void:[9,6,14]},fire:{glow:[255,112,24],gk:.56,void:[13,6,5]},
+ ice:{py:58,tint:[1.05,1.1,1.16],top:[176,212,240],tk:.52,rk:.1,void:[5,9,18]},ruins:{top:[104,134,38],tk:.55,void:[7,10,7]},sewer:{top:[92,112,34],tk:.6,void:[7,9,5]}};
+const WKIT={},FLC={};
+// arkusz podłogi ma na rogach płyt białe piksele tła; zamieniamy je na kolor fugi
+function floorClean(n){if(FLC[n])return FLC[n];const f=A1(n);if(!f)return null;const c=document.createElement('canvas');c.width=f.width;c.height=f.height;const q=c.getContext('2d');q.drawImage(f,0,0);const I=q.getImageData(0,0,c.width,c.height),d=I.data;
+ for(let i=0;i<d.length;i+=4){const x=(i>>2)%c.width%64,y=((i>>2)/c.width|0)%64,e=Math.min(x,63-x)+Math.min(y,63-y);if(d[i+3]<128||e<14&&Math.min(d[i],d[i+1],d[i+2])>170){d[i]=22;d[i+1]=24;d[i+2]=36;d[i+3]=255}}
+ q.putImageData(I,0,0);c.hr=f.hr;return FLC[n]=c}
+function wallKit(theme){if(WKIT[theme])return WKIT[theme];
+ const st=WSTY[theme]||WSTY.spider,src=AS['wl_'+theme]||[0,1,2,3,4].map(i=>A1('wall'+i)).filter(Boolean),N=256,rn=RNG(4177);if(!src.length)return null;
+ // front: równy pasek 3 kafli bez pustych marginesów z arkusza
+ const strips=src.map((w,i)=>{const c=document.createElement('canvas');c.width=192;c.height=100;const q=c.getContext('2d'),a=AS['wl_'+theme]?(i%2?7:1):2,b=AS['wl_'+theme]?(i%2?1:9):2;q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(w,a,0,w.width-a-b,100,0,0,192,100);
+  // białe resztki tła z arkusza na spoinach, a w motywie pająków jaśniejszy gzyms dopasowany do reszty kamienia
+  const I=q.getImageData(0,0,192,100),z=I.data;for(let k=0;k<z.length;k+=4){const x=(k>>2)%192,y=(k>>2)/192|0;if(st.cap&&z[k]>222&&z[k+1]>222&&z[k+2]>222&&(y>42||x%64<4||x%64>59)||z[k+3]<128){z[k]=24;z[k+1]=20;z[k+2]=28;z[k+3]=255}else if(st.cap&&y<46)for(let j=0;j<3;j++)z[k+j]*=st.cap[j]}q.putImageData(I,0,0);return c});
+ // paleta z kamieni gzymsu
+ const cd=strips[0].getContext('2d').getImageData(0,st.py||8,192,30).data,px=[];for(let i=0;i<cd.length;i+=4)if(cd[i+3]>200){const mx=Math.max(cd[i],cd[i+1],cd[i+2]),mn=Math.min(cd[i],cd[i+1],cd[i+2]);if(mx-mn<70)px.push([cd[i],cd[i+1],cd[i+2],cd[i]*.3+cd[i+1]*.59+cd[i+2]*.11])}
+ px.sort((a,b)=>a[3]-b[3]);const tn=st.tint||[1,1,1],pal=new Uint8Array(256*3);
+ for(let i=0;i<256;i++){const u=Math.round(i/255*11)/11,k=Math.min(px.length-1,Math.floor((.03+.95*u)*px.length)),p=px[k]||[90,90,90],e=.42+.62*u;for(let j=0;j<3;j++)pal[i*3+j]=Math.min(255,p[j]*e*tn[j])}
+ // powtarzalny szum i tekstury kamieni (N×N px, Voronoi na lekko zaburzonej siatce)
+ const noise=(cells,sd)=>{const r=RNG(sd),g=Array.from({length:cells*cells},()=>r()),o=new Float32Array(N*N),k=N/cells;for(let y=0;y<N;y++)for(let x=0;x<N;x++){let fx=x/k,fy=y/k;const x0=fx|0,y0=fy|0;fx-=x0;fy-=y0;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);const G=(i,j)=>g[(j%cells)*cells+i%cells];o[y*N+x]=(G(x0,y0)*(1-fx)+G(x0+1,y0)*fx)*(1-fy)+(G(x0,y0+1)*(1-fx)+G(x0+1,y0+1)*fx)*fy}return o};
+ const n1=noise(8,11),n2=noise(32,12),n3=noise(128,13);
+ const stones=(cw,ch,jit,sd,bev)=>{const r=RNG(sd),C=N/cw,Rw=N/ch,pt=[];for(let j=0;j<Rw;j++)for(let i=0;i<C;i++)pt.push([(i+.5+(j%2)*.5+(r()-.5)*jit)*cw,(j+.5+(r()-.5)*jit)*ch,r()]);
+  const L=new Uint8Array(N*N),gr=new Uint8Array(N*N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const ci=Math.floor(x/cw),cj=Math.floor(y/ch);let a=1e9,b=1e9,A=null,ax=0,ay=0,bx=0,by=0;
+   for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const gi=ci+i,gj=cj+j,q=pt[((gj+Rw)%Rw)*C+(gi+C)%C],qx=q[0]+Math.floor(gi/C)*N,qy=q[1]+Math.floor(gj/Rw)*N,dx=(x-qx)/cw,dy=(y-qy)/ch,d=Math.pow(Math.abs(dx),3)+Math.pow(Math.abs(dy),3);if(d<a){b=a;bx=ax;by=ay;a=d;A=q;ax=dx;ay=dy}else if(d<b){b=d;bx=dx;by=dy}}
+   const e=(Math.cbrt(b)-Math.cbrt(a))*cw*.5+(n2[y*N+x]-.5)*2,k=y*N+x;
+   if(e<1.6){L[k]=6;gr[k]=1;continue}
+   let l=.5+(A[2]-.5)*.26+(n2[k]-.5)*.2+(n3[k]-.5)*.14;
+   if(e<1.6+bev){const nx=ax-bx,ny=ay-by,m=Math.hypot(nx,ny)||1;l+=(1-(e-1.6)/bev)*(-.18*nx/m*1-.34*ny/m)*-1*-1}
+   if(n1[k]>.72&&n3[k]>.72)l-=.22;L[k]=Math.max(10,Math.min(255,l*255))}
+  return{L,gr}};
+ const rim=stones(32,32,.34,21,6),rock=stones(64,32,.8,22,5);
+ // filar: głowica, trzon z bloków, podstawa
+ const pw=48,ph=148,pc=document.createElement('canvas');pc.width=pw;pc.height=ph;const q=pc.getContext('2d'),im=q.createImageData(pw,ph),D=im.data;
+ const blk=[[0,0,48,20,.12],[3,20,42,8,-.12],[7,28,34,26,0],[7,54,34,24,.05],[7,78,34,26,-.03],[7,104,34,16,.03],[3,120,42,10,-.04],[0,130,48,18,.06]];
+ for(const[bx,by,bw,bh,t0]of blk)for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const X=bx+x,Y=by+y,k=Y*N+X,i=(Y*pw+X)*4;if((x<2||x>=bw-2)&&(y<2||y>=bh-2)&&(x+y<2||bw-1-x+y<2||x+bh-1-y<2||bw-1-x+bh-1-y<2))continue;
+  const ed=Math.min(x,y,bw-1-x,bh-1-y);let l=.56+t0+(n2[k]-.5)*.22+(n3[k]-.5)*.14-.3*Math.pow(x/bw,2);
+  if(ed<2)l=.02;else if(y<5)l+=.26;else if(x<5)l+=.14;else if(y>=bh-5)l-=.2;else if(x>=bw-6)l-=.2;
+  if(n1[(k*3)%(N*N)]>.7&&n3[k]>.6)l-=.16;
+  const v=Math.max(0,Math.min(255,l*255|0))*3;let c=[pal[v],pal[v+1],pal[v+2]];
+  if(st.top&&ed>=2&&(y<7||n1[k]>.6)&&n2[k]>(by<30?.42:.62)&&(by<30||by>110)){const w=.55+l*.6;c=st.top.map(z=>Math.min(255,z*w))}
+  D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}
+ if(st.glow)for(let y=38;y<104;y++){const X=24+Math.round(Math.sin(y*.21)*4+Math.sin(y*.6)*2);for(let x=-3;x<=3;x++){const i=(y*pw+X+x)*4,k=Math.max(0,1-Math.abs(x)/3.2)*(1-Math.abs(y-71)/34),e=Math.abs(x)<1?1:.6;for(let j=0;j<3;j++)D[i+j]=Math.min(255,D[i+j]*(1-k*e)+Math.min(255,st.glow[j]*(x?1:1.25))*k*e)}}
+ q.putImageData(im,0,0);
+ return WKIT[theme]={N,st,strips,pal,rim,rock,n1,n2,n3,pillar:pc}}
+// kwadrat odległości do najbliższej komórki z maski (Felzenszwalb), w komórkach
+function edt(mask,w,h){const INF=1e9,o=new Float32Array(w*h),n=Math.max(w,h),f=new Float32Array(n),v=new Int32Array(n),z=new Float32Array(n+1);
+ const run=(len,off,step)=>{let k=0;v[0]=0;z[0]=-INF;z[1]=INF;for(let q=1;q<len;q++){let s;do{const p=v[k];s=((f[q]+q*q)-(f[p]+p*p))/(2*q-2*p)}while(s<=z[k]&&--k>=0);k++;v[k]=q;z[k]=s;z[k+1]=INF}k=0;for(let q=0;q<len;q++){while(z[k+1]<q)k++;const p=v[k];o[off+q*step]=(q-p)*(q-p)+f[p]}};
+ for(let x=0;x<w;x++){for(let y=0;y<h;y++)f[y]=mask[y*w+x]?0:1e6;run(h,x,w)}
+ for(let y=0;y<h;y++){for(let x=0;x<w;x++)f[x]=o[y*w+x];run(w,y*w,1)}
+ for(let i=0;i<o.length;i++)o[i]=Math.sqrt(o[i]);return o}
+function dungeonWalls(g,m,at,face,hs){
+ const K=wallKit(m.theme);if(!K)return false;const S=32,C=16,w=m.w*C,h=m.h*C,R0=12,open=new Uint8Array(w*h),fh=(x,y)=>!face(x,y)||at(x,y)!==2?0:(at(x,y-1)!==2?22:at(x,y-2)!==2&&at(x,y-2)!==0?50:60);
+ const FL=v=>WALK(v)||v===6,fill=(x0,y0,x1,y1)=>{for(let y=Math.max(0,y0);y<y1;y++)open.fill(1,y*w+x0,y*w+x1)};
+ const faces=[];
+ for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){if(FL(at(x,y)))fill(x*C,y*C,(x+1)*C,(y+1)*C);const H=fh(x,y);if(H){faces.push([x,y,H]);fill(x*C,(y+1)*C-(H>>1),(x+1)*C,(y+1)*C)}}
+ // obrys: wnętrza zwężone o R0 i z powrotem poszerzone dają zaokrąglone narożniki
+ const solid=new Uint8Array(w*h);for(let i=0;i<solid.length;i++)solid[i]=open[i]?0:1;
+ const din=edt(solid,w,h),core=new Uint8Array(w*h);for(let i=0;i<core.length;i++)core[i]=din[i]*2>R0?1:0;const dout=edt(core,w,h);
+ // front muru
+ for(const[x,y,H]of faces){const X=x*S,Y=y*S,s=K.strips[hs(x/3|0,y)%K.strips.length],sx=(x%3)*64,bh=H===60?10:0;
+  if(H===22)g.drawImage(s,sx,56,64,44,X,Y+10,S,22);else g.drawImage(s,sx,0,64,100,X,Y+S-H,S,50);
+  if(bh){const im=g.createImageData(64,20),d=im.data,n=K.N;for(let j=0;j<20;j++)for(let i=0;i<64;i++){const wx=x*64+i,wy=y*64+j,k=(wy&255)*n+(wx&255),jn=(wx+13)%43;let l=.5+(K.n2[k]-.5)*.3+(K.n3[k]-.5)*.14+(((wx+13)/43|0)%3-1)*.05;if(j<2||j>17||jn<2)l=.03;else if(j<6)l+=.24;else if(jn<4)l+=.1;else if(j>13)l-=.2;
+    const v=Math.max(0,Math.min(255,l*225|0))*3,o=(j*64+i)*4;let c0=K.pal[v],c1=K.pal[v+1],c2=K.pal[v+2];const tp=K.st.top;if(tp&&K.n1[k]>.5&&K.n2[k]>.5&&j>1&&j<18){const q=.4+l*.6;c0=tp[0]*q;c1=tp[1]*q;c2=tp[2]*q}d[o]=c0;d[o+1]=c1;d[o+2]=c2;d[o+3]=255}
+   g.putImageData(im,X*2,(Y+22)*2)}
+  for(let i=0;i<7;i++){g.fillStyle='rgba(0,0,0,'+(.42-i*.058).toFixed(3)+')';g.fillRect(X,Y+S+i*2,S,2)}}
+ // widok z góry + cień przy ścianach, pasami po 8 kafli
+ const n=K.N,W2=m.w*64,SH=512,tc=document.createElement('canvas');tc.width=W2;tc.height=SH;const tg=tc.getContext('2d'),st=K.st,V=st.void,pal=K.pal,FADE=62;
+ for(let sy=0;sy<m.h*64;sy+=SH){const hh=Math.min(SH,m.h*64-sy),im=tg.createImageData(W2,hh),d=im.data;let any=false;
+  for(let y=0;y<hh;y++){const py=sy+y,fy=Math.min(h-1.001,Math.max(0,py/4-.375)),y0=fy|0,ty=fy-y0,r0=y0*w,ny=(py&255)*n;
+   for(let x=0;x<W2;x++){const fx=Math.min(w-1.001,Math.max(0,x/4-.375)),x0=fx|0,i0=r0+x0;if(dout[i0]===0&&dout[i0+w+1]===0)continue;if(dout[i0]>40)continue;
+    const tx=fx-x0,k=ny+(x&255),a=dout[i0]*(1-tx)+dout[i0+1]*tx,b=dout[i0+w]*(1-tx)+dout[i0+w+1]*tx,D=(a*(1-ty)+b*ty)*2-R0+(K.n1[k]-.5)*2.2+(K.n2[k]-.5)*1.4,o=(y*W2+x)*4;
+    any=true;
+    if(D<=0){const q=1+D/R0;d[o+3]=q>0?q*q*120:0;continue}
+    let r,gg,bb,l;const rw=13.5+(K.n2[k]-.5)*3;
+    if(D<1.3){r=V[0];gg=V[1];bb=V[2]}
+    else if(D<rw){l=K.rim.L[k]*.94;if(D<3.2)l+=K.rim.gr[k]?0:44;else if(D>rw-3)l*=.62;
+     l=l>255?255:l|0;const v=l*3;r=pal[v];gg=pal[v+1];bb=pal[v+2];
+     if(st.top&&K.n1[k]*.7+K.n2[k]*.3>st.tk&&!K.rim.gr[k]){const q=.42+l/255*.75;r=Math.min(255,st.top[0]*q);gg=Math.min(255,st.top[1]*q);bb=Math.min(255,st.top[2]*q)}
+     else if(st.glow&&K.rim.gr[k]&&K.n1[k]>st.gk){r=st.glow[0]*.8;gg=st.glow[1]*.8;bb=st.glow[2]*.8}}
+    else if(D<FADE){const u=(D-rw)/(FADE-rw),f=(1-u)*(1-u)*Math.min(1,.45+(D-rw)*.12);const v=(K.rock.L[k]*.62|0)*3;r=V[0]+pal[v]*f*.72;gg=V[1]+pal[v+1]*f*.72;bb=V[2]+pal[v+2]*f*.72;
+     if(st.glow&&K.rock.gr[k]&&K.n1[k]>st.gk-.08){const q=f*.8;r+=st.glow[0]*q;gg+=st.glow[1]*q;bb+=st.glow[2]*q}
+     else if(st.top&&K.n1[k]*.7+K.n2[k]*.3>st.tk+.04){const q=f*(st.rk||.35);r+=st.top[0]*q;gg+=st.top[1]*q;bb+=st.top[2]*q}}
+    else{r=V[0];gg=V[1];bb=V[2]}
+    d[o]=r;d[o+1]=gg;d[o+2]=bb;d[o+3]=D>FADE?Math.max(0,255-(D-FADE)*22):255}}
+  if(any){tg.clearRect(0,0,W2,SH);tg.putImageData(im,0,0);g.drawImage(tc,0,0,W2,hh,0,sy/2,W2/2,hh/2)}}
+ // filary: na końcach odcinków muru i co kilka kafli, z dala od pochodni
+ const tor=new Set(m.torches.map(t=>(t.x/T|0)+','+(t.y/T|0))),F=new Set(faces.filter(f=>f[2]===60).map(f=>f[0]+','+f[1])),put=(cx,y)=>{const X=Math.round(cx),B=y*S+36;for(let i=0;i<5;i++){g.fillStyle='rgba(0,0,0,.13)';g.fillRect(X+9,B-64+i*2,3+i*2,62-i*2);g.fillRect(X-13+i,B-1+i,28-i*2,2)}g.drawImage(K.pillar,X-12,B-74,24,74)};
+ for(let y=1;y<m.h;y++)for(let x=0;x<m.w;){if(!F.has(x+','+y)){x++;continue}let e=x;while(F.has(e+','+y))e++;const len=e-x,ok=b=>!tor.has((b-1)+','+y)&&!tor.has(b+','+y);
+  const L=FL(at(x-1,y)),Rr=FL(at(e,y));if(L)put(x*S+9,y);if(Rr&&(len>1||!L))put(e*S-9,y);
+  let last=x+(L?0:-1);for(let b=x+2;b<=e-2;b++)if(b-last>=4&&ok(b)&&e-b>=(Rr?3:2)&&(hs(b,y)%3<2||b-last>6)){put(b*S,y);last=b}
+  x=e}
+ return true}
+
 function renderMap(m){
  const S=T*MZ,Q=2,c=document.createElement('canvas');c.width=m.w*S*Q;c.height=m.h*S*Q;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.scale(Q,Q);
  const camp=m.theme==='camp',r=RNG((m.seed||99)*3+7),at=(x,y)=>x<0||y<0||x>=m.w||y>=m.h?0:m.t[y*m.w+x];
@@ -553,7 +649,7 @@ function renderMap(m){
 const TH0=th(m.theme);
  const GR=['g00','g01','g02','g03','g10','g11'];
  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const v=at(x,y),X=x*S,Y=y*S;
-  if(v===1||v===6){const tf=!camp&&AS['fl_'+m.theme];if(tf){const h=hs(x,y),pn=TH0.fp,f=tf[h%100<86?h%pn:pn+h%(tf.length-pn)];g.drawImage(f,X,Y,32,32)}else{const h=hs(x/3|0,y/2|0)%10,b=h<5?0:h<9?1:2,f=A1('floor'+b);if(f){const q=f.hr||1;g.drawImage(f,(x%3)*32*q,(y%2)*32*q,32*q,32*q,X,Y,32,32)}}}
+  if(v===1||v===6){const tf=!camp&&AS['fl_'+m.theme];if(tf){const h=hs(x,y),pn=TH0.fp,f=tf[h%100<86?h%pn:pn+h%(tf.length-pn)];g.drawImage(f,X,Y,32,32)}else{const h=hs(x/3|0,y/2|0)%10,b=h<5?0:h<9?1:2,f=floorClean('floor'+b);if(f){const q=f.hr||1;g.drawImage(f,(x%3)*32*q,(y%2)*32*q,32*q,32*q,X,Y,32,32)}}}
   else if(v===3||(v===5&&camp)){const f=A1(GR[hs(x,y)%GR.length]);if(f)g.drawImage(f,X,Y,32,32)}
   else if(v===4){if(camp){const f=A1(GR[hs(x,y)%GR.length]);if(f)g.drawImage(f,X,Y,32,32)}else{P(X,Y,32,32,'#a98455');for(let i=0;i<14;i++)P(X+(r()*30|0),Y+(r()*30|0),2,2,r()<.5?'#8e6a40':'#c19a68')}}}
  if(camp&&A1('roadv')&&A1('roadh')){const rv=A1('roadv'),rh=A1('roadh'),vw=rv.width/(rv.hr||1),vh=rv.height/(rv.hr||1),hw=rh.width/(rh.hr||1),hh=rh.height/(rh.hr||1);
@@ -582,12 +678,13 @@ const TH0=th(m.theme);
    if(cc)for(let qy=0;qy<Q;qy++)for(let qx=0;qx<Q;qx++){const oo=((y*Q+qy)*c.width+x*Q+qx)*4;d[oo]=cc[0];d[oo+1]=cc[1];d[oo+2]=cc[2];d[oo+3]=255}}
   g.putImageData(id,0,0)}
  g.lineWidth=1;
- for(const d of m.deco)if(d.k==='bigweb'){const wb=A1('web');if(wb){const R=d.s*MZ,hh=R*2*wb.height/wb.width;g.globalAlpha=.32;g.drawImage(wb,d.x*MZ-R,d.y*MZ-hh/2,R*2,hh);g.globalAlpha=1}else web(g,d.x*MZ,d.y*MZ,d.s*MZ,'rgba(210,216,230,.26)',1)}
  const face=(x,y)=>{const b=at(x,y+1);return WALK(b)||b===6};
+ if(camp||!dungeonWalls(g,m,at,face,hs)){
  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){if(at(x,y)!==2||face(x,y))continue;const X=x*S,Y=y*S;
   P(X,Y,32,32,'#2a2c31');for(let j=0;j<2;j++)for(let i=0;i<2;i++){const sx=X+i*16,sy=Y+j*16,tone=r()<.5?'#8f948c':'#9a9f96';P(sx+1,sy+1,14,14,tone);P(sx+1,sy+1,14,2,'#bfc4b8');P(sx+1,sy+1,2,13,'#b3b8ac');P(sx+2,sy+13,13,2,'#696e68');if(r()<.4)P(sx+4+(r()*8|0),sy+5+(r()*6|0),2,2,'#7d8279')}
   const dk='#0b0c11';if(!at(x,y-1))P(X,Y,32,2,dk);if(!at(x-1,y))P(X,Y,2,32,dk);if(!at(x+1,y))P(X+30,Y,2,32,dk);if(!at(x,y+1))P(X,Y+30,32,2,dk)}
- for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){if(at(x,y)!==2||!face(x,y))continue;const X=x*S,Y=y*S,wi=hs(x/3|0,y)%5,wt=!camp&&AS['wl_'+m.theme],w=wt?wt[wi%2]:A1('wall'+wi);if(w){const q=w.hr||1;g.drawImage(w,(x%3)*32*q,0,32*q,50*q,X,Y-18,32,50)}P(X,Y+32,32,8,'rgba(0,0,0,.32)');P(X,Y+32,32,3,'rgba(0,0,0,.25)')}
+ for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){if(at(x,y)!==2||!face(x,y))continue;const X=x*S,Y=y*S,wi=hs(x/3|0,y)%5,wt=!camp&&AS['wl_'+m.theme],w=wt?wt[wi%2]:A1('wall'+wi);if(w){const q=w.hr||1;g.drawImage(w,(x%3)*32*q,0,32*q,50*q,X,Y-18,32,50)}P(X,Y+32,32,8,'rgba(0,0,0,.32)');P(X,Y+32,32,3,'rgba(0,0,0,.25)')}}
+ for(const d of m.deco)if(d.k==='bigweb'){const wb=A1('web');if(wb){const R=d.s*MZ,hh=R*2*wb.height/wb.width;g.globalAlpha=.32;g.drawImage(wb,d.x*MZ-R,d.y*MZ-hh/2,R*2,hh);g.globalAlpha=1}else web(g,d.x*MZ,d.y*MZ,d.s*MZ,'rgba(210,216,230,.26)',1)}
  if(!camp&&m.theme!=='spider'&&!AS['fl_'+m.theme]){g.globalCompositeOperation='multiply';g.fillStyle=m.theme==='crypt'?'#a8d8bc':'#f2a888';g.fillRect(0,0,c.width/Q,c.height/Q);g.globalCompositeOperation='source-over'}
  for(const d of m.deco){const x=d.x*MZ,y=d.y*MZ;
   if(d.k==='web')web(g,x,y,40,'rgba(220,225,236,.45)',0,d.dx);
