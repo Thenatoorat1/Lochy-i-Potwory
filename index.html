@@ -263,7 +263,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.74.0',VL='Alpha 0.74.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.74.1',VL='Alpha 0.74.1',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -557,7 +557,7 @@ function genCamp(){
  for(let y=13;y<16;y++)for(let x=28;x<33;x++)t[I(x,y)]=5;for(let x=22;x<26;x++)t[I(x,12)]=5;
  const objs=stalls.filter(s=>s.who).map(s=>({k:'npc',who:s.who,label:s.label,x:s.nx*T,y:(s.y+s.h+.75)*T,face:1}));
  objs.push({k:'gate',x:17*T,y:3*T+4,label:'BRAMA LOCHÓW'},{k:'fire',x:17*T,y:15*T},{k:'forge',x:6.5*T-3.75,y:7*T+.8},{k:'sign',x:15.6*T,y:14*T-2},{k:'stash',x:13.2*T,y:13.85*T});
- objs.push({k:'stage',x:STG.x,y:STG.y},{k:'folk',who:'dancer',x:STG.dx,y:STG.dy},{k:'horse',x:HRS.x,y:HRS.y},{k:'folk',who:'bard',x:STG.x-22,y:STG.y-4},{k:'folk',who:'bogna',x:26.6*T,y:16.9*T},{k:'folk',who:'zbyszko',x:27*T,y:15*T},{k:'folk',who:'mirosz',x:30.7*T,y:17.6*T,face:-1});
+ objs.push({k:'stage',x:STG.x,y:STG.y},{k:'folk',who:'dancer',x:STG.dx,y:STG.dy},{k:'horse',x:HRS.x,y:HRS.y},{k:'folk',who:'bard',x:STG.x-22,y:STG.y-4},{k:'folk',who:'bogna',x:26.6*T,y:16.9*T},{k:'folk',who:'zbyszko',x:27*T,y:15*T},{k:'folk',who:'mirosz',x:30.9*T,y:18.1*T,face:-1});
  const torches=[3,7,11,23,27,31].map(x=>({x:x*T+8,y:2*T+7}));
  return{w:W,h:H,t,theme:'camp',objs,spawns:[],torches,deco:[],trees,stalls,start:{x:17*T,y:19*T},kind:'camp',lamps:stalls.filter(s=>s.who).map(s=>({x:s.nx*T,y:(s.y+s.h)*T}))};
 }
@@ -1465,11 +1465,11 @@ const STG={x:490,y:259,dx:491,dy:240};
 // koń przy słupku na zachód od sceny: hx/hy – kopyta, px/py – słupek, sx/sy – sianko, bx/by – wiaderko
 const HRS={x:370,y:205,px:401,py:199,sx:393,sy:208,bx:362,by:210,off:0,e:null};
 const FOLK={
- dancer:{n:'MIRELLA',c:'#ffd9a0',h:27,rg:36,quest:null,say:['Tańczę, żeby choć przez chwilę nikt nie myślał o lochach.','Taniec płomieni wymyśliłam po wizycie w Ognistej Otchłani. Uciekałam bardzo rytmicznie.','Wróć cało, a zatańczę coś tylko dla zwycięzców.','Lubisz szarfę? Jedwab z Pajęczego Gniazda. Nie pytaj, kto go zbierał.','Kroki są proste. Trudno tylko nie patrzeć pod nogi. W lochu chyba na odwrót?']},
- bard:{n:'DOBROGOST',c:'#a8e0b0',h:25,rg:28,quest:null,say:['Piszę o tobie balladę. Na razie ginę w niej w drugiej zwrotce. To znaczy: ty giniesz.','Do słowa „Szlamobrzuch” nie ma ładnego rymu. Sprawdziłem wszystkie brzydkie.','Moja lutnia przeżyła trzy karczmy i jedno wesele. Smok jej niestraszny.','Mirella tańczy, ja gram, a złoto jakoś omija nas oboje.','Przynieś mi z lochu dobrą historię. Byle z zakończeniem!']},
- bogna:{n:'BOGNA',c:'#ffe2a0',h:24,rg:24,quest:null,say:['Zostawiłam chleb w piecu, ale jeszcze jeden taniec i lecę!','Coś z Zatrutych Kanałów podjada mi mąkę. I nie są to myszy.','Chudo wyglądasz. Na smoka idzie się po śniadaniu!','Brawo, Mirella! Widzisz te obroty? Ja tak ciasto wyrabiam.','Kowal też tu przychodzi. Mówi, że sprawdzać gwoździe w scenie.']},
- zbyszko:{n:'ZBYSZKO',c:'#b8e08a',h:26,rg:24,quest:null,say:['Ciii! Zaraz będzie obrót! ...Widziałeś?!','Ona na mnie spojrzała. Na pewno na mnie. Albo na konia.','W Zarośniętych Ruinach rosną złote kwiaty. Gdybym tylko miał miecz... i odwagę.','Gwiżdżę najgłośniej w całym królestwie. Konie to potwierdzą.','Kiedyś też pójdę do lochów! Jutro. Albo na wiosnę.']},
- mirosz:{n:'DZIADEK MIROSZ',c:'#c8d0e8',h:24,rg:24,quest:null,say:['Czterdzieści lat służyłem w straży. Takiej warty jeszcze nie miałem.','W Krypcie Kości został mój medalion. Kolano też, ale za nim nie tęsknię.','Pradąb był kiedyś zwykłym dębem. Siadywałem pod nim z żoną.','Ja nie klaszczę, ja rozgrzewam dłonie. No dobrze, klaszczę.','Słuchaj starego: nie stój tam, gdzie boss patrzy.']}};
+ dancer:{n:'MIRELLA',c:'#ffd9a0',h:27,rg:50,quest:null,say:['Tańczę, żeby choć przez chwilę nikt nie myślał o lochach.','Taniec płomieni wymyśliłam po wizycie w Ognistej Otchłani. Uciekałam bardzo rytmicznie.','Wróć cało, a zatańczę coś tylko dla zwycięzców.','Lubisz szarfę? Jedwab z Pajęczego Gniazda. Nie pytaj, kto go zbierał.','Kroki są proste. Trudno tylko nie patrzeć pod nogi. W lochu chyba na odwrót?']},
+ bard:{n:'DOBROGOST',c:'#a8e0b0',h:25,rg:40,quest:null,say:['Piszę o tobie balladę. Na razie ginę w niej w drugiej zwrotce. To znaczy: ty giniesz.','Do słowa „Szlamobrzuch” nie ma ładnego rymu. Sprawdziłem wszystkie brzydkie.','Moja lutnia przeżyła trzy karczmy i jedno wesele. Smok jej niestraszny.','Mirella tańczy, ja gram, a złoto jakoś omija nas oboje.','Przynieś mi z lochu dobrą historię. Byle z zakończeniem!']},
+ bogna:{n:'BOGNA',c:'#ffe2a0',h:24,rg:40,quest:null,say:['Zostawiłam chleb w piecu, ale jeszcze jeden taniec i lecę!','Coś z Zatrutych Kanałów podjada mi mąkę. I nie są to myszy.','Chudo wyglądasz. Na smoka idzie się po śniadaniu!','Brawo, Mirella! Widzisz te obroty? Ja tak ciasto wyrabiam.','Kowal też tu przychodzi. Mówi, że sprawdzać gwoździe w scenie.']},
+ zbyszko:{n:'ZBYSZKO',c:'#b8e08a',h:26,rg:40,quest:null,say:['Ciii! Zaraz będzie obrót! ...Widziałeś?!','Ona na mnie spojrzała. Na pewno na mnie. Albo na konia.','W Zarośniętych Ruinach rosną złote kwiaty. Gdybym tylko miał miecz... i odwagę.','Gwiżdżę najgłośniej w całym królestwie. Konie to potwierdzą.','Kiedyś też pójdę do lochów! Jutro. Albo na wiosnę.']},
+ mirosz:{n:'DZIADEK MIROSZ',c:'#c8d0e8',h:24,rg:40,quest:null,say:['Czterdzieści lat służyłem w straży. Takiej warty jeszcze nie miałem.','W Krypcie Kości został mój medalion. Kolano też, ale za nim nie tęsknię.','Pradąb był kiedyś zwykłym dębem. Siadywałem pod nim z żoną.','Ja nie klaszczę, ja rozgrzewam dłonie. No dobrze, klaszczę.','Słuchaj starego: nie stój tam, gdzie boss patrzy.']}};
 const FBARK={bogna:['Brawo!','Ach, jak pięknie!'],zbyszko:['Fiu, fiuuu!','Jeszcze raz!'],mirosz:['Pięknie, pięknie!','Brawo, dziecko!']};
 // program: taniec 12 s, ukłon 2 s i następny taniec
 function showNow(){const L=14,p=(tm%L),d=Math.floor(tm/L)%3;return{d,t:p,bow:p>12,bt:(p-12)/2}}
