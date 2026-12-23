@@ -255,7 +255,7 @@ function run(src,est,from,span){
 }
 function plain(src){return new Promise(function(ok){var s=document.createElement('script');s.src=src;s.onload=s.onerror=ok;document.head.appendChild(s)})}
 function load(src,est,from,span){return run(src,est,from,span).catch(function(){return plain(src)})}
-load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913,.5,.07)}).then(function(){return load('assets3.js',2445639,.57,.05)}).then(function(){return load('assets4.js',473853,.62,.015)}).then(function(){return load('assets5.js',134761,.635,.005)}).then(function(){return load('assets6.js',2480511,.638,.002)}).then(function(){return load('assets7.js',1978847,.638,.002)}).then(function(){return load('assets8.js',220262,.64,.002)}).then(function(){return load('assets9.js',1938610,.642,.002)}).then(function(){return load('assets10.js',2123842,.644,.002)}).then(function(){return load('assets11.js',1845334,.646,.002)}).then(function(){return load('assets12.js',2078586,.648,.002)}).then(function(){return load('assets13.js',247309,.65,.002)}).then(function(){return load('assets14.js',649923,.649,.001)}).then(function(){return load('assets15.js',395078,.65,.001)}).then(function(){
+load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913,.5,.07)}).then(function(){return load('assets3.js',2445639,.57,.05)}).then(function(){return load('assets4.js',473853,.62,.015)}).then(function(){return load('assets5.js',134761,.635,.005)}).then(function(){return load('assets6.js',2480511,.638,.002)}).then(function(){return load('assets7.js',1978847,.638,.002)}).then(function(){return load('assets8.js',220262,.64,.002)}).then(function(){return load('assets9.js',1938610,.642,.002)}).then(function(){return load('assets10.js',2123842,.644,.002)}).then(function(){return load('assets11.js',1845334,.646,.002)}).then(function(){return load('assets12.js',2078586,.648,.002)}).then(function(){return load('assets13.js',247309,.65,.002)}).then(function(){return load('assets14.js',649923,.649,.001)}).then(function(){return load('assets15.js',395078,.65,.001)}).then(function(){return load('assets16.js',496420,.651,.001)}).then(function(){
   __ldr(.64,'Uruchamianie');
   var m=document.createElement('script');m.textContent=document.getElementById('main').textContent;document.body.appendChild(m);
 });
@@ -263,7 +263,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.75.0',VL='Alpha 0.75.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.76.0',VL='Alpha 0.76.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -563,7 +563,7 @@ function genCamp(){
 }
 
 /* ---------- static map art (32 px tiles from the tileset) ---------- */
-const A1=n=>AS[n]&&AS[n][0],PLOOP=[8,1,2,9,10,9,2,1];
+const A1=n=>AS[n]&&AS[n][0];
 /* ---------- dungeon walls (0.60) ----------
  Ściany lochu są liczone z mapy kafelków, bez zmiany kolizji: front (gzyms + mur z grafiki motywu + cokół), filary,
  a z góry kamienna krawędź biegnąca po zaokrąglonym obrysie pomieszczeń i ciemna skała, która gaśnie w pustce. */
@@ -989,7 +989,7 @@ function setMap(m){map=m;if(!m.cv)m.cv=renderMap(m);objs=m.objs;enemies=[];projs
  for(const s of m.spawns){const e=spawn(s.k,s.x,s.y,s.lvl,s.el);if(e.d.boss)boss=e}
  m.explored=new Uint8Array(m.w*m.h);mm=document.createElement('canvas');mm.width=m.w;mm.height=m.h;mmg=mm.getContext('2d');
  P.x=m.start.x;P.y=m.start.y;if(NET.on)placeSlot()}
-function enterCamp(mode){if(mode!=='scroll')recordScore();setTouchIcons();$('menu').hidden=true;hideTitle();invInit();$('ib').hidden=false;$('zb').hidden=false;$('sb').hidden=false;state='play';run=null;if(save&&!save.scr)save.scr={meteor:0,home:0};blessed=false;if(!P)P=newPlayer(0,0);setMap(campMap);if(mode==='portal'){P.x=17*T;P.y=5.4*T}else if(mode==='scroll'){P.x=17*T;P.y=17.3*T;campMap.objs=campMap.objs.filter(o=>!o.camp);objs=campMap.objs;objs.push({k:'portal',camp:1,x:(19.6+portalDX(NET.on?mySlot():0))*T,y:16.6*T,t0:tm})}if(NET.on&&(mode==='portal'||mode==='scroll'))placeSlot();if(mode!=='scroll'){ret=null;campMap.objs=campMap.objs.filter(o=>!o.camp);objs=campMap.objs}const s=stats();P.hp=s.mhp;P.mp=s.mmp;persist();showBanner('Obóz','Kowal, handlarz i brama do lochów','#ffd257')}
+function enterCamp(mode){if(mode!=='scroll')recordScore();setTouchIcons();$('menu').hidden=true;hideTitle();invInit();$('ib').hidden=false;$('zb').hidden=false;$('sb').hidden=false;state='play';run=null;if(save&&!save.scr)save.scr={meteor:0,home:0};blessed=false;if(!P)P=newPlayer(0,0);setMap(campMap);if(mode==='portal'){P.x=17*T;P.y=5.4*T}else if(mode==='scroll'){P.x=17*T;P.y=19.4*T;campMap.objs=campMap.objs.filter(o=>!o.camp);objs=campMap.objs;objs.push({k:'portal',camp:1,x:(19.6+portalDX(NET.on?mySlot():0))*T,y:17.7*T,t0:tm})}if(NET.on&&(mode==='portal'||mode==='scroll'))placeSlot();if(mode!=='scroll'){ret=null;campMap.objs=campMap.objs.filter(o=>!o.camp);objs=campMap.objs}const s=stats();P.hp=s.mhp;P.mp=s.mmp;persist();showBanner('Obóz','Kowal, handlarz i brama do lochów','#ffd257')}
 function startRun(kind,id,sd){closePanel();sfx('warp');if(kind==='f'){const d=DUN.find(x=>x.id===id);run={kind,d,floor:1,max:d.floors,lvl:d.lvl}}else run={kind:'r',floor:1,max:Infinity,lvl:Math.max(1,save.lvl-1),seed:sd||(rnd()*1e9)|0};loadFloor()}
 function loadFloor(){let theme,seed,bossF=false,bossKey;
  if(run.kind==='f'){theme=run.d.theme;seed=run.d.seed*31+run.floor;bossF=run.floor===run.max;bossKey=run.d.boss}
@@ -1496,33 +1496,10 @@ function ofTick(dt){const D=ofDef();if(!D)return;const s=ofS();
  const L=map.spawns.filter(q=>!EN[q.k].boss&&Math.hypot(q.x-P.x,q.y-P.y)>75).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,6);
  for(const q of L){const e=spawn(q.k,q.x,q.y,q.lvl);e.ag=los(q.x,q.y,P.x,P.y)?1:0;puff(q.x,q.y,D.c,12,50)}
  if(L.length){sfx('roar');showBanner('Nadciągają potwory!','Do otwarcia komnaty brakuje: '+(D.need-ofTotal()),D.c)}}
-/* ołtarze: rysunek w kodzie, dopóki nie ma arkusza al_<motyw> (4 klatki: pusty, 1/3, 2/3, pełny; hr 4) */
-const ALC={},ALP={spider:['#2c2638','#4a4260','#857aa6'],sewer:['#232a22','#46513e','#7c8a66'],crypt:['#262030','#4a4258','#8a80a0'],ruins:['#2c3022','#565c42','#929a72'],fire:['#2a1a16','#54342a','#a06a48'],ice:['#1c2c40','#3a5a7c','#8cc0e0']};
-function altCv(th,l){const key=th+l;if(ALC[key])return ALC[key];const[d,m,h]=ALP[th]||ALP.crypt,D=ofDef()||OFR.abyss,col=D.c;
- return ALC[key]=mk(32,56,p=>{
-  const col3=(x,y,w,H)=>{p(x,y,w,H,m);p(x,y,2,H,h);p(x+w-3,y,3,H,d)},slab=(x,y,w)=>{p(x,y,w,4,m);p(x,y,w,1,h);p(x,y+3,w,1,d)};
-  slab(4,51,24);slab(7,47,18);
-  if(th==='sewer'){// kadź na trzech nogach
-   p(7,44,4,6,d);p(21,44,4,6,d);p(14,46,4,5,d);for(let i=0;i<16;i++){const e=i>11?(i-11)*1.4|0:0;p(3+e,28+i,26-e*2,1,m);p(3+e,28+i,3,1,h);p(25-e,28+i,4,1,d)}p(2,26,28,3,h);p(4,26,24,2,'#0c100a');p(3,34,26,2,d);p(6,34,2,2,h);p(15,34,2,2,h);p(24,34,2,2,h);
-   if(l){p(5,26,22,2,col);p(8,26,5,1,'#e4ffb0')}if(l>1){p(6,24,20,2,col);p(21,28,3,5,col)}if(l>2){p(9,22,13,2,col);p(12,21,4,1,'#e4ffb0');p(7,28,3,9,col);p(18,17,3,3,col);p(12,14,2,2,col)}}
-  else if(th==='spider'){// wrzeciono z nicią
-   col3(12,38,8,9);slab(8,35,16);p(15,4,2,32,'#8a6a4a');p(16,4,1,32,'#4a3626');p(14,2,4,3,h);p(8,31,16,3,'#6a4c34');p(8,31,16,1,'#a88058');p(11,9,10,2,'#6a4c34');
-   const w=[0,4,7,10][l];for(let i=0;i<20;i++){const e=Math.round(w*Math.sin((i+1.5)/22*3.14));if(e>0){p(16-e,11+i,e*2,1,i%3?'#c8b4e4':'#8f78b8');p(16-e,11+i,Math.max(1,e>>1),1,'#f4ecff')}}}
-  else if(th==='ruins'){// donica z sadzonką dębu
-   for(let i=0;i<14;i++){const e=i/4|0;p(6+e,33+i,20-e*2,1,m);p(6+e,33+i,3,1,h);p(23-e,33+i,3,1,d)}p(4,30,24,4,h);p(4,33,24,1,d);p(7,30,18,2,'#3a2616');p(9,37,5,2,'#5f8a3a');p(19,41,4,2,'#5f8a3a');
-   if(l){p(15,24,2,7,'#7a5632');p(11,23,4,2,'#7cc04a');p(17,21,4,2,'#a4e060')}if(l>1){p(15,16,2,9,'#7a5632');p(8,16,7,4,'#5fa03a');p(17,14,8,4,'#7cc04a');p(18,14,3,1,'#c8f080')}if(l>2){p(6,8,20,8,'#5fa03a');p(9,4,14,6,'#7cc04a');p(11,4,5,2,'#c8f080');p(9,13,3,3,'#e0b040');p(20,11,3,3,'#e0b040');p(15,8,3,3,'#e0b040')}}
-  else{// kolumna: misa z monetami, kielich z krwią albo znicz z duszą
-   col3(11,30,10,17);slab(8,27,16);p(14,33,4,9,d);for(let i=0;i<3;i++)p(15,39-i*3,2,2,l>i?col:'#15121a');
-   const met=th==='fire'?['#7a4a12','#d8982c','#ffe08a']:th==='crypt'?['#4a4038','#8c8070','#d4c8b0']:[d,m,h];
-   if(th==='fire'){p(12,25,8,2,met[1]);p(12,25,8,1,met[2]);p(15,20,2,5,met[1]);p(14,22,4,1,met[2]);for(let i=0;i<10;i++){const e=Math.round(i*i/14);p(7+e,10+i,18-e*2,1,met[1]);p(7+e,10+i,2,1,met[2]);p(23-e,10+i,2,1,met[0])}p(6,8,20,3,met[2]);p(8,8,16,2,'#1a0808');p(14,13,4,4,'#a01020');p(14,13,2,2,'#ff7a7a');
-    if(l===1)p(11,9,10,1,'#a01020');if(l>1){p(8,8,16,2,'#c81828');p(10,8,5,1,'#ff7070')}if(l>2){p(9,6,14,2,'#e02030');p(11,6,5,1,'#ff9a9a');p(8,10,2,8,'#c81828');p(21,10,2,5,'#c81828')}}
-   else{for(let i=0;i<8;i++){const e=Math.round(i*i/9);p(5+e,19+i,22-e*2,1,met[1]);p(5+e,19+i,3,1,met[2]);p(24-e,19+i,3,1,met[0])}p(4,17,24,3,met[2]);p(6,17,20,2,'#0c0a12');
-    if(th==='crypt'){const G=['#a87414','#f0b830','#fff0a0'];if(l){p(9,16,14,3,G[1]);p(11,16,3,1,G[2]);p(18,17,3,1,G[0])}if(l>1){p(7,14,18,4,G[1]);p(9,14,3,1,G[2]);p(15,15,3,1,G[2]);p(20,16,3,1,G[0])}if(l>2){p(9,10,14,4,G[1]);p(12,7,8,3,G[1]);p(13,7,3,1,G[2]);p(10,11,3,1,G[2]);p(18,12,3,1,G[0]);p(6,19,3,3,G[1])}}
-    else if(l){const H=[0,6,11,16][l];for(let i=0;i<H;i++){const w=Math.max(1,Math.round((2+l*1.8)*Math.sin((i+2)/(H+3)*3.14)));p(16-w,18-i,w*2,1,'#3aa8e8');if(w>1)p(17-w,18-i,w*2-2,1,'#8ae4ff');if(w>3&&i<H*.6)p(19-w,18-i,w*2-6,1,'#f0fcff')}}}}
- })}
-function altarDraw(o){return{y:o.y,f:()=>{const D=ofDef();if(!D)return;const v=ofFill(o.i),l=v>=1?3:v>=.5?2:v>0?1:0,A=AS['al_'+map.theme],f=A?A[Math.min(l,A.length-1)]:altCv(map.theme,l),W=17,H=f.height*W/f.width;
- ctx.fillStyle='rgba(0,0,0,.34)';ctx.beginPath();ctx.ellipse(o.x+1,o.y,W*.55,4,0,0,6.283);ctx.fill();ctx.imageSmoothingEnabled=!!A;ctx.drawImage(f,o.x-W/2,o.y+1.5-H,W,H);
- const c=hexRGB(D.c),pl=o.pt!=null?Math.max(0,1-(tm-o.pt)/.8):0;LGT.push({x:o.x,y:o.y-20,r:26+v*18+pl*24+Math.sin(tm*3+o.i)*2,c:c.map(q=>q*255*(.25+.3*v+.35*pl))});
+/* ołtarze (assets16.js, portal_src/build.py): al_<motyw>, klatka 0 pusty, potem trzy pętle po 6 klatek: trochę, więcej, pełny */
+function altarDraw(o){return{y:o.y,f:()=>{const D=ofDef(),A=AS['al_'+map.theme];if(!D||!A)return;const v=ofFill(o.i),l=v>=1?3:v>=.5?2:v>0?1:0,f=A[l?1+(l-1)*6+(tm*7.1+o.i*3|0)%6:0],W=f.width/4,H=f.height/4;
+ ctx.fillStyle='rgba(0,0,0,.34)';ctx.beginPath();ctx.ellipse(o.x+1,o.y,W*.4,4,0,0,6.283);ctx.fill();ctx.save();if(P.y<o.y&&P.y>o.y-H+6&&Math.abs(P.x-o.x)<W/2)ctx.globalAlpha=.55;ctx.imageSmoothingEnabled=true;ctx.drawImage(f,o.x-W/2,o.y+2-H,W,H);ctx.restore();
+ const c=hexRGB(D.c),pl=o.pt!=null?Math.max(0,1-(tm-o.pt)/.8):0;LGT.push({x:o.x,y:o.y-20,r:26+v*18+pl*24+Math.sin(tm*3+o.i)*2,c:c.map(q=>q*255*(.25+(map.theme==='spider'?.02:.3)*v+.3*pl))});
  if(v>0&&GL.ok&&rnd()<.12*(1+v*2))GL.emit(o.x+rnd()*10-5,o.y-24,rnd()*6-3,-10-rnd()*12,.7+rnd()*.6,c[0],c[1],c[2],1,-6,.6)}}}
 // licznik u góry ekranu; w walce z bossem ustępuje miejsca jego paskowi zdrowia
 function ofHud(VW,narrow){const D=ofDef();if(!D||map.kind==='camp'||(boss&&boss.ag)||(map.gate&&map.gate.won))return;const s=ofS(),v=ofTotal(),w=narrow?104:132,x=Math.round((VW-w)/2),y=touchMode?(narrow?76:31):15,tc=D.tc||D.c,hint=!s.open&&v>=D.need&&D.t!=='kill',pop=Math.max(0,1-(tm-s.at)/.35);
@@ -1531,21 +1508,27 @@ function ofHud(VW,narrow){const D=ofDef();if(!D||map.kind==='camp'||(boss&&boss.
  txt(D.n+' '+v+'/'+D.need,VW/2,y-9,pop>0?'#ffffff':tc,'center',narrow?6:8);bar(x,y+3,w,4,v/D.need,D.c,'rgba(255,255,255,.55)','#1a1016');R(x+(w>>1),y+2,1,6,'#07080c');
  if(hint)txt(map.gate?'Złóż ofiarę na '+D.al:'Zanieś ją do bramy bossa',VW/2,y+11,'#ffe9b0','center',6)}
 
-/* ---------- portale klas (0.75) ----------
-   Arkusze: pt_<klasa>_d (portal w lochu, do miasta) i pt_<klasa>_c (portal w mieście), po 12 klatek: 0–5 otwieranie, 6–11 pętla.
-   Dopóki ich nie ma, wspólny portal dostaje kolor klasy. */
-const PTC={warrior:{hue:18,sat:1.15,c:[255,140,60]},mage:{hue:null,c:[150,110,255]},archer:{hue:118,sat:.95,c:[110,240,110]}},PTT={};
-function ptBase(cls){const A=AS.portal_all,q=PTC[cls];if(!A||!q||q.hue==null)return A;if(PTT[cls])return PTT[cls];
- return PTT[cls]=A.map(f=>{const o=document.createElement('canvas');o.width=f.width;o.height=f.height;o.hr=f.hr;const g=o.getContext('2d');g.drawImage(f,0,0);const I=g.getImageData(0,0,o.width,o.height),a=I.data;
-  for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const r=a[i],G=a[i+1],b=a[i+2],mx=Math.max(r,G,b),mn=Math.min(r,G,b),C=mx-mn;if(C<46||b<mx*.8)continue;
-   // jasność i nasycenie zostają, zmienia się tylko barwa (jasne smugi o 25 stopni dalej)
-   const l=(mx+mn)/510,s=Math.min(1,C/255/(1-Math.abs(2*l-1)+.001)*q.sat),h=(q.hue+(G>r?25:0))/60,cc=(1-Math.abs(2*l-1))*s,x=cc*(1-Math.abs(h%2-1)),m=l-cc/2,v=h<1?[cc,x,0]:h<2?[x,cc,0]:h<3?[0,cc,x]:[0,x,cc];a[i]=(v[0]+m)*255;a[i+1]=(v[1]+m)*255;a[i+2]=(v[2]+m)*255}
-  g.putImageData(I,0,0);return o})}
+/* ---------- portale klas ----------
+   assets16.js (portal_src/build.py): rama pt_<klasa>_d (w lochu, do miasta) i _c (w mieście), maska otworu z literą m na końcu, tekstura wiru vx_<klasa>.
+   Wir: dwie warstwy tej samej tekstury kręcące się z różną prędkością, ściśnięte do otworu i przycięte maską. */
+const PTC={warrior:{c:[255,140,60]},mage:{c:[110,130,255]},archer:{c:[110,240,110]}},PTV={};
 const ptCls=o=>CLS[o.cls]?o.cls:save&&save.cls||'mage';
-function portalDraw(o){const cls=ptCls(o),age=o.t0!=null?tm-o.t0:9,own=AS['pt_'+cls+(o.camp||o.ghost?'_c':'_d')],c=PTC[cls].c;
- if(own&&own.length>=12)drawSpr(own[age<.9?Math.max(0,Math.min(5,age/.15|0)):6+(tm*7|0)%6],o.x,o.y+10,false,false,1.9);
- else{const pf=ptBase(cls);let fr=null;if(pf)fr=pf.length===8?(age<1.2?pf[Math.max(0,Math.min(7,age*7|0))]:pf[(tm*6|0)%8]):age<1.2?pf[[6,7,3,4,5,5][Math.min(5,age*5|0)]]:pf[PLOOP[(tm*6|0)%PLOOP.length]];if(fr)drawSpr(fr,o.x,o.y+10,false,false,1.9);else drawSpr(A1('portal'),o.x,o.y+9)}
- if(o.lbl)txt(o.lbl,o.x,o.y-40,'#d8c8ff','center',5);LGT.push({x:o.x,y:o.y-6,r:56+Math.sin(tm*4)*4,c})}
+function ptVortex(key,cls,age,seed){const M=A1(key+'m'),V=A1('vx_'+cls);let q=PTV[key];
+ if(!q){const w=M.width,h=M.height,cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.hr=4;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(M,0,0);const a=g.getImageData(0,0,w,h).data;let x0=w,x1=0,y0=h,y1=0,k=1;
+  for(let p=0;p<2;p++)for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]>120){if(!p){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}else k=Math.max(k,Math.hypot((x-(x0+x1)/2)/(x1-x0)*2,(y-(y0+y1)/2)/(y1-y0)*2))}
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.hr=4;q=PTV[key]={c,g:c.getContext('2d'),cx:(x0+x1)/2,cy:(y0+y1)/2,rx:(x1-x0)/2*k*1.04,ry:(y1-y0)/2*k*1.04}}
+ const g=q.g,n=V.width,t=clamp(age/.9,0,1),s=1-Math.pow(1-t,3),T=tm+seed;g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,q.c.width,q.c.height);
+ const lay=(a,k,al)=>{g.save();g.globalAlpha=al;g.translate(q.cx,q.cy);g.scale(q.rx*2/n*k*s,q.ry*2/n*k*s);g.rotate(a);g.drawImage(V,-n/2,-n/2);g.restore()};
+ if(s>0){lay(T*.9-(1-s)*5,1,1);g.globalCompositeOperation='lighter';lay(T*1.9+2,.62,.22+.06*Math.sin(T*3));g.globalCompositeOperation='source-over'}
+ const fl=age>.55&&age<1.25?1-Math.abs(age-.85)/.4:0;if(fl>0){g.globalAlpha=fl*.45;g.fillStyle='#fff';g.fillRect(0,0,q.c.width,q.c.height);g.globalAlpha=1}
+ g.globalCompositeOperation='destination-in';g.drawImage(age<.85?ptClip(q,M,s):M,0,0);return q.c}
+// przy otwieraniu błysk nie wychodzi poza rosnący wir
+function ptClip(q,M,s){const c=q.m||(q.m=document.createElement('canvas'));c.width=M.width;c.height=M.height;const g=c.getContext('2d');g.beginPath();g.ellipse(q.cx,q.cy,Math.max(.1,q.rx*s),Math.max(.1,q.ry*s),0,0,6.283);g.fill();g.globalCompositeOperation='source-in';g.drawImage(M,0,0);return c}
+function portalDraw(o){const cls=ptCls(o),age=o.t0!=null?tm-o.t0:9,key='pt_'+cls+(o.camp||o.ghost?'_c':'_d'),F=A1(key),c=PTC[cls].c,y=o.y+10,H=F?F.height/4:32,op=clamp(age/.9,0,1);
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(o.x+1,y-2,F?F.width/8:14,4,0,0,6.283);ctx.fill();
+ if(F){ctx.save();ctx.imageSmoothingEnabled=true;drawSpr(ptVortex(key,cls,age,o.x%7),o.x,y,false,false,2);drawSpr(F,o.x,y,false,false,2);ctx.restore()}
+ if(o.lbl)txt(o.lbl,o.x,y-H-7,'#d8c8ff','center',5);LGT.push({x:o.x,y:y-H*.45,r:(58+Math.sin(tm*4)*4)*(.4+.6*op),c})}
+
 function bossAI(e,dt,a){if(!e.roared){e.roared=1;if(!monS(e,'roar'))sfx('roar')}e.t1-=dt;e.t2-=dt;const s=e.d.shot;
  if(e.t1<=0){e.t1=e.hp<e.mhp/2?1.5:2.3;e.atkA=.4;monS(e,'spc');if(s==='web')for(let i=-2;i<=2;i++)eshot(e,a+i*.22,'web',95);else if(s==='bone'){for(let i=0;i<12;i++)eshot(e,i/12*6.283+tm,'bone',80);eshot(e,a,'bone',125)}else{e.alt=!e.alt;if(e.alt)for(let i=0;i<14;i++)eshot(e,i/14*6.283,'fire',90);else for(let i=-1;i<=1;i++)eshot(e,a+i*.18,'fire',130)}}
  if(e.t2<=0){e.t2=7;monS(e,'roar');if(enemies.filter(o=>!o.d.boss&&!o.dead).length<8)for(let i=0;i<3;i++){const an=rnd()*6.283,x=e.x+Math.cos(an)*30,y=e.y+Math.sin(an)*30;if(!hitBox(x,y,5)){const m=spawn(e.d.summon,x,y,Math.max(1,e.lvl-2));m.ag=1;puff(x,y,'#a0a0c0',10)}}}}
@@ -2063,7 +2046,7 @@ function gpuEmit(vis){if(!GL.on()){gpT=tm;return}const dt=Math.min(.1,Math.max(0
  for(const L of vis){if(!L.fire||!L.c)continue;const c=L.c,w=L.fire>1?14:6;const big=L.fire>1;let n=dt*(big?26:4);while(n>0){if(n<1&&rnd()>n)break;n--;const k=.25+rnd()*.35;GL.emit(L.x+(rnd()-.5)*w,L.y-2+rnd()*4,rnd()*10-5,-14-rnd()*22,.8+rnd()*1.1,c[0]/255*(1-k)+k,c[1]/255*(1-k)+k*.8,c[2]/255*(1-k)+k*.4,big?(rnd()<.5?2:1.5):rnd()<.3?1.5:1,big?-14:-8,.6)}}
  for(const q of projs){if(q.k==='fireball'||q.k==='fire'){for(let i=0,n=Math.ceil(dt*45);i<n;i++)GL.emit(q.x+rnd()*4-2,q.y+rnd()*4-2,rnd()*16-8-(q.vx||0)*.08,rnd()*16-8-(q.vy||0)*.08,.25+rnd()*.35,1,.42+rnd()*.4,.1,rnd()<.4?1.5:1,-20,2)}
   else if(q.k==='acid'){for(let i=0,n=Math.ceil(dt*20);i<n;i++)GL.emit(q.x+rnd()*4-2,q.y,rnd()*10-5,-rnd()*6,.35+rnd()*.3,.55,1,.2,1,60,1)}}
- for(const o of objs)if(o.k==='portal'&&Math.abs(o.x-cam.x-HW/2)<HW&&Math.abs(o.y-cam.y-HH/2)<HH){const pc=PTC[ptCls(o)].c;for(let i=0,n=Math.ceil(dt*14);i<n;i++){const a=rnd()*6.283,rr=6+rnd()*8;GL.emit(o.x+Math.cos(a)*rr,o.y-10+Math.sin(a)*rr*.7,-Math.sin(a)*10,-8-rnd()*14,.7+rnd()*.7,pc[0]/255,pc[1]/255,pc[2]/255,1,-6,.8)}}}
+ for(const o of objs)if(o.k==='portal'&&Math.abs(o.x-cam.x-HW/2)<HW&&Math.abs(o.y-cam.y-HH/2)<HH){const pc=PTC[ptCls(o)].c,py=o.y-8;for(let i=0,n=Math.ceil(dt*14);i<n;i++){const a=rnd()*6.283,rr=6+rnd()*8;GL.emit(o.x+Math.cos(a)*rr,py+Math.sin(a)*rr*.9,-Math.sin(a)*10,-8-rnd()*14,.7+rnd()*.7,pc[0]/255,pc[1]/255,pc[2]/255,1,-6,.8)}}}
 
 /* ---------- render ---------- */
 function txt(s,x,y,c,al='left',sz=8){ctx.font=sz+'px "Press Start 2P",monospace';ctx.textAlign=al;ctx.textBaseline='top';x=Math.round(x);y=Math.round(y);ctx.fillStyle='#07080c';for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[1,1]])ctx.fillText(s,x+a,y+b);ctx.fillStyle=c;ctx.fillText(s,x,y)}
@@ -2256,12 +2239,12 @@ function netApply(id,d){if(!d||typeof d!=='object')return;if(d.t==='c'){chatAdd(
   const u=d.ob,uc=v=>Math.max(0,Math.min(9999,v|0));g.ob=u&&typeof u==='object'?{id:String(u.id||'').slice(0,20),g:uc(u.g),p:[uc(u.p&&u.p[0]),uc(u.p&&u.p[1])],o:u.o?1:0}:null;
   if(g0&&P&&state==='play'&&g.ctx===myCtx()&&Math.hypot(g.tx-P.x,g.ty-P.y)<12)placeSlot()}}
 function pSlot(id){const ids=[NET.self,...Object.keys(NET.peers)].sort();return Math.max(0,ids.indexOf(id))}
-const portalDX=k=>[0,-2.4,2.4][k%3];
+const portalDX=k=>[0,-2.9,2.9][k%3];
 function joinRun(r){if(!r||!P)return;closePanel();if(r.k==='f'){if(!DUN.find(x=>x.id===r.id))return;startRun('f',r.id)}else startRun('r',null,r.sd||1);if(r.fl>1){run.floor=r.fl;loadFloor()}}
 function syncPortals(){if(!campMap)return;const want={};if(NET.on)for(const[id,g]of Object.entries(NET.peers))if(g.pr&&g.ctx==='camp')want[id]=g;
  campMap.objs=campMap.objs.filter(o=>!o.ghost||want[o.ghost]);const n=pSlot(NET.self)+1;
  for(const o of campMap.objs)if(o.camp&&o.k==='portal')o.lbl=NET.on&&Object.keys(NET.peers).length?n+' · '+(save&&save.name||'Ty'):'';
- for(const id in want){const g=want[id],k=pSlot(id);let o=campMap.objs.find(x=>x.ghost===id);if(!o){o={k:'portal',ghost:id,t0:tm};campMap.objs.push(o)}o.cls=g.cls;o.x=(19.6+portalDX(k))*T;o.y=16.6*T;o.num=k+1;o.lbl=(k+1)+' · '+g.nm}
+ for(const id in want){const g=want[id],k=pSlot(id);let o=campMap.objs.find(x=>x.ghost===id);if(!o){o={k:'portal',ghost:id,t0:tm};campMap.objs.push(o)}o.cls=g.cls;o.x=(19.6+portalDX(k))*T;o.y=17.7*T;o.num=k+1;o.lbl=(k+1)+' · '+g.nm}
  if(map===campMap)objs=campMap.objs}
 function mySlot(){if(!NET.self)return 0;const ids=[NET.self,...Object.keys(NET.peers)].sort();return Math.max(0,ids.indexOf(NET.self))}
 function placeSlot(){if(!P||!map)return;const k=mySlot()%3;if(!k)return;const sx=k===1?-1:1;
