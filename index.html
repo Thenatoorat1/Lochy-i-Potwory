@@ -255,7 +255,7 @@ function run(src,est,from,span){
 }
 function plain(src){return new Promise(function(ok){var s=document.createElement('script');s.src=src;s.onload=s.onerror=ok;document.head.appendChild(s)})}
 function load(src,est,from,span){return run(src,est,from,span).catch(function(){return plain(src)})}
-load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913,.5,.07)}).then(function(){return load('assets3.js',2445639,.57,.05)}).then(function(){return load('assets4.js',473853,.62,.015)}).then(function(){return load('assets5.js',134761,.635,.005)}).then(function(){return load('assets6.js',2480511,.638,.002)}).then(function(){return load('assets7.js',1978847,.638,.002)}).then(function(){return load('assets8.js',220262,.64,.002)}).then(function(){return load('assets9.js',1938610,.642,.002)}).then(function(){return load('assets10.js',2123842,.644,.002)}).then(function(){return load('assets11.js',1845334,.646,.002)}).then(function(){return load('assets12.js',2078586,.648,.002)}).then(function(){return load('assets13.js',247309,.65,.002)}).then(function(){return load('assets14.js',649923,.649,.001)}).then(function(){
+load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913,.5,.07)}).then(function(){return load('assets3.js',2445639,.57,.05)}).then(function(){return load('assets4.js',473853,.62,.015)}).then(function(){return load('assets5.js',134761,.635,.005)}).then(function(){return load('assets6.js',2480511,.638,.002)}).then(function(){return load('assets7.js',1978847,.638,.002)}).then(function(){return load('assets8.js',220262,.64,.002)}).then(function(){return load('assets9.js',1938610,.642,.002)}).then(function(){return load('assets10.js',2123842,.644,.002)}).then(function(){return load('assets11.js',1845334,.646,.002)}).then(function(){return load('assets12.js',2078586,.648,.002)}).then(function(){return load('assets13.js',247309,.65,.002)}).then(function(){return load('assets14.js',649923,.649,.001)}).then(function(){return load('assets15.js',395078,.65,.001)}).then(function(){
   __ldr(.64,'Uruchamianie');
   var m=document.createElement('script');m.textContent=document.getElementById('main').textContent;document.body.appendChild(m);
 });
@@ -263,7 +263,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.74.1',VL='Alpha 0.74.1',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.74.2',VL='Alpha 0.74.2',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -2012,11 +2012,13 @@ function npcPose(o){const fl=!!P&&P.x<o.x,nf=AS['npc_'+o.who],na=AS['npcact_'+o.
  if(na&&nf){const ph=((tm+o.x*.37)%11)/11;c=ph>.72?na[Math.min(na.length-1,((ph-.72)/.28*na.length)|0)]:nf[(tm*3|0)%nf.length]}
  else if(o.who==='fairy'&&nf&&AS.fairy_fly){const ph=(tm%14)/14,fly=ph>.62&&ph<.86;if(fly)lift=Math.max(0,Math.sin((ph-.62)/.24*Math.PI)*9+Math.sin(tm*6)*1.2);c=fly?AS.fairy_fly[(tm*9|0)%AS.fairy_fly.length]:nf[(tm*5|0)%nf.length]}
  else c=nf?nf[((tm*1.3+o.x*.01)|0)%nf.length]:SPR[o.who][(tm*1.5|0)%2];return{c,fl,lift}}
+// klatki ataku w 6 kierunkach (assets15.js, hero_src/build_attack.py); klasa bez nich zostaje przy klatkach chodu
+const h8Atk=(c,fd,k)=>{const a=AS['h8a_'+c+'_'+fd];return a&&a[Math.max(0,Math.min(a.length-1,Math.floor((1-k)*a.length)))]};
 function heroPose(){const h8=hero8();let fi=0,bob=0;
- if(h8){if(P.atkA>0)P.fd=h8dir(aim());else if(P.moving&&P.dir)P.fd=h8dir(P.dir);const a=AS['h8_'+h8+'_'+(P.fd||'S')]||AS['h8_'+h8+'_S'];if(P.atkA>0)fi=1+(P.atkA/P.atkM>.5?1:0);else if(P.moving)fi=((P.walk*1.1)|0)%6;else bob=Math.sin(tm*2.5)>.6?-.5:0;return{c:a[fi]||a[0],bob,fl:false}}
+ if(h8){if(P.atkA>0)P.fd=h8dir(aim());else if(P.moving&&P.dir)P.fd=h8dir(P.dir);const ak=P.atkA>0&&h8Atk(h8,P.fd||'S',P.atkA/P.atkM);if(ak)return{c:ak,bob:0,fl:false};const a=AS['h8_'+h8+'_'+(P.fd||'S')]||AS['h8_'+h8+'_S'];if(P.atkA>0)fi=1+(P.atkA/P.atkM>.5?1:0);else if(P.moving)fi=((P.walk*1.1)|0)%6;else bob=Math.sin(tm*2.5)>.6?-.5:0;return{c:a[fi]||a[0],bob,fl:false}}
  const fs=heroFr(),na=fs.length>4;if(na&&P.atkA>0)fi=4+Math.min(3,Math.floor((1-P.atkA/P.atkM)*4));else if(P.moving)fi=na?(P.walk|0)%4:(P.walk|0)%2;else bob=Math.sin(tm*2.5)>.6?-.5:0;return{c:fs[fi]||fs[0],bob,fl:P.face<0}}
 function ghostPose(g){const t=g.tr,h8=hero8Of(g.cls,t);let fi=0,bob=0;
- if(h8){const a=AS['h8_'+h8+'_'+(g.fd||'S')]||AS['h8_'+h8+'_S'];if(g.aA>0)fi=1+(g.aA/g.aM>.5?1:0);else if(g.mv)fi=((g.walk*1.1)|0)%6;else bob=Math.sin(tm*2.5)>.6?-.5:0;return{c:a[fi]||a[0],bob,fl:false,top:sprH(a[0])}}
+ if(h8){const a=AS['h8_'+h8+'_'+(g.fd||'S')]||AS['h8_'+h8+'_S'];const ak=g.aA>0&&h8Atk(h8,g.fd||'S',g.aA/g.aM);if(ak)return{c:ak,bob:0,fl:false,top:sprH(a[0])};if(g.aA>0)fi=1+(g.aA/g.aM>.5?1:0);else if(g.mv)fi=((g.walk*1.1)|0)%6;else bob=Math.sin(tm*2.5)>.6?-.5:0;return{c:a[fi]||a[0],bob,fl:false,top:sprH(a[0])}}
  const fs=heroFrOf(g.cls,t),na=fs.length>4;if(na&&g.aA>0)fi=4+Math.min(3,Math.floor((1-g.aA/g.aM)*4));else if(g.mv)fi=na?(g.walk|0)%4:(g.walk|0)%2;else bob=Math.sin(tm*2.5)>.6?-.5:0;return{c:fs[fi]||fs[0],bob,fl:g.face<0,top:sprH(fs[0])}}
 const bigEn=e=>e.d.dem===3&&AS.sp_hit||e.d.dem&&e.d.dem<3&&AS.dm_hit||e.d.dem===2&&AS.bk_hit;
 function enPose(e){if(e.d.dem===5)return phFr(e);if(e.d.dem===4)return mbFr(e);if(bigEn(e))return(e.d.dem===3?spdFr:e.d.dem===2?kngFr:demFr)(e);
