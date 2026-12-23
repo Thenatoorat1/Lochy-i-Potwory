@@ -9,6 +9,7 @@ Zagraj: https://thenatoorat1.github.io/Lochy-i-Potwory/
 - WASD / strzałki: ruch
 - LPM lub spacja: atak
 - PPM lub F: umiejętność klasy
+- X / C: nowe umiejętności odblokowywane na poziomie 5 i 9
 - E: interakcja (NPC, brama, schody, skrzynie, portal)
 - Q / R: mikstura życia / many
 - + / - lub kółko myszy: zoom (3 poziomy); M: dźwięk (wszystko / bez muzyki / cisza); I: ekwipunek; 1 / 2: zwój ognistego deszczu / zwój powrotu
@@ -18,7 +19,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 ## Zawartość
 
-- Klasy: Wojownik (Wir ostrzy), Mag (Lodowa nowa), Łucznik (Salwa)
+- Klasy: Wojownik (Wir ostrzy, Uderzenie w ziemię od 5 poz., Cios tarczą od 9), Mag (Lodowa nowa, Piorun od 5), Łucznik (Salwa, Zatruta strzała od 5, Deszcz strzał od 9)
 - Obóz: Kowal (ulepszenia broni i pancerza), Handlarz (mikstury), Mistrz Gildii (zmiana klasy)
 - Stałe lochy: Pajęcze Gniazdo, Krypta Kości, Ognista Otchłań, każdy z bossem
 - Losowe Lochy: nowy układ przy każdym wejściu, rosnąca trudność, elitarne potwory
@@ -28,6 +29,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.79.0** – nowe umiejętności odblokowywane z poziomem, z grafikami z arkuszy użytkownika. Wojownik: Uderzenie w ziemię (poziom 5, krąg z pękającą ziemią) i Cios tarczą (poziom 9, ogłusza na 2 s). Mag: Piorun (poziom 5, do trzech wrogów, krótki paraliż). Łucznik: Zatruta strzała (poziom 5, trująca chmura na 4 s) i Deszcz strzał (poziom 9). Klawisze X i C, na telefonie nowe okrągłe przyciski. Bossowie są odporni na ogłuszenie, mini bossy trzyma o połowę krócej (assets18.js, `attack_src/build.py`).
 - **0.78.0** – grafiki ataków z arkuszy użytkownika zamiast kształtów rysowanych kodem. Pociski maga z wybuchami, strzały łucznika i cięcia wojownika wyglądają inaczej dla każdej z czterech broni klasy i świecą w jej kolorze. Nowe animacje Lodowej nowej, Wiru ostrzy i Salwy, efekty trafień mieczem, strzałą i lodem, kryształki lodu pod nogami spowolnionych potworów. Zwój ognistego deszczu zrzuca meteory: obrażenia (bez zmian) zadaje teraz spadający meteor, a po nim zostaje dogasający krater (assets17.js, budowane przez `attack_src/build.py`).
 - **0.77.0** – ofiary mają własne ikony i animacje z arkuszy użytkownika: wypadają z potworów, błyskają przy podniesieniu, a złożone spadają na ołtarz i rozbłyskują. Gdy komnata się otworzy, z obu ołtarzy bije słup światła. W trzech lochach doszła druga ofiara z własnym ołtarzem: Zatrute Kanały 25 królewskiego i 25 toksycznego szlamu, Zarośnięte Ruiny 20 żołędzi i 20 bursztynu, Lodowe Krypty 40 dusz (znicz rozpala się sam) i 40 kryształów lodu. Licznik pokazuje ikonę i liczbę każdej ofiary.
 - **0.76.0** – grafiki użytkownika w portalach i ołtarzach. Każda klasa ma dwa własne portale: w lochu (kamienna brama z lwem, łuk maga z księgą, leśna brama z jeleniem) i w mieście (obozowa brama z mieczem, astrolabium, dwa łuki), z kręcącym się wirem w kolorze klasy i animacją otwierania; każdy gracz w drużynie widzi portale innych w ich wyglądzie. Ołtarze przy bramie bossa napełniają się w trzech stopniach i są animowane: krew ścieka, monety spadają, dąb rośnie, płomień dusz faluje (assets16.js, budowane przez `portal_src/build.py`).
