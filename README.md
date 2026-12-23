@@ -28,6 +28,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.74.2** – Wojownik w podstawowym wyglądzie znów macha mieczem przy ataku, w każdym kierunku: zamach, cięcie ze smugą i powrót (wcześniej w ataku pokazywały się klatki chodu). Widać to też u innych graczy w drużynie (assets15.js, budowane przez `hero_src/build_attack.py`).
 - **0.74.1** – z Mirellą, Dobrogostem i mieszkańcami przy scenie da się znów wygodnie porozmawiać: wystarczy stanąć obok, wcześniej trzeba było na nich niemal wejść. Każde ma pięć różnych odpowiedzi.
 - **0.74.0** – scena w obozie, Mirella, Dobrogost, mieszkańcy, koń, słupek, sianko i wiaderko zmniejszone o jedną czwartą, żeby pasowały do gracza i reszty postaci. Konia można pogłaskać (E): podnosi głowę, parska i kopie kopytem.
 - **0.73.0** – dźwięki sceny w obozie: Dobrogost gra na lutni trzy melodie zgrane z tańcami Mirelli (w trzeciej słychać tamburyn), widownia klaszcze i gwiżdże, a po każdym tańcu bije brawo, słychać szum płomieni i szelest szarfy. Koń Bursztyn parska, cicho rży, żuje siano i grzebie kopytem w rytm animacji. Wszystko słychać tylko w pobliżu i cichnie z odległością; przy scenie muzyka obozu ścisza się. Lutnią steruje suwak muzyki, resztą suwak efektów (`audio/st_*.mp3`, `audio/hr_*.mp3`)
