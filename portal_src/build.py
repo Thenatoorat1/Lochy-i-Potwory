@@ -120,45 +120,65 @@ for ci, (cls, ramp) in enumerate(RAMP.items()):
 ALT = dict(
     fire=('altars_empty_1', 0, 'altars_loop_1', 0, 21), crypt=('altars_empty_1', 1, 'altars_loop_1', 1, 21),
     spider=('altars_empty_1', 2, 'altars_loop_1', 2, 14), sewer=('altars_empty_2', 0, 'altars_loop_2', 0, 20),
-    ruins=('altars_empty_2', 1, 'altars_loop_2', 1, 18), ice=('altars_empty_2', 2, 'altars_loop_2', 2, 18))
+    ruins=('altars_empty_2', 1, 'altars_loop_2', 1, 18), ice=('altars_empty_2', 2, 'altars_loop_2', 2, 18),
+    # drugi ołtarz w lochach, które żądają dwóch różnych ofiar
+    sewer2=('altars_empty_3', 0, 'altars_loop_3', 0, 19), ruins2=('altars_empty_3', 1, 'altars_loop_3', 1, 20),
+    ice2=('altars_empty_3', 2, 'altars_loop_3', 2, 20))
 STEP = dict(fire=((.62, .6), (.84, .84)), sewer=((.62, .6), (.84, .84)), crypt=((.6, .42), (.84, .72)),
-            spider=((.42, 1), (.7, 1)), ruins=((.38, .38), (.68, .68)), ice=((.42, .4), (.72, .7)))
+            spider=((.42, 1), (.7, 1)), ruins=((.38, .38), (.68, .68)), ice=((.42, .4), (.72, .7)),
+            sewer2=((.62, .6), (.84, .84)), ruins2=((.6, .55), (.84, .8)), ice2=((.6, .55), (.84, .8)))
+ROWS = ['fire', 'crypt', 'spider', 'sewer2', 'ruins2', 'ice2', 'sewer', 'ruins', 'ice']   # kolejność w arkuszach ofiar i promieni
+LIQ, HEAP = ('fire', 'sewer', 'sewer2'), ('crypt', 'ruins2', 'ice2')
 C = 256
-for th_, (es, ec, ls, lr, ww) in ALT.items():
-    E, _ = key(Image.open(SRC + es + '.webp')); cw = E.shape[1] // 3; E = E[:, ec * cw:(ec + 1) * cw]
-    b = bbox(E[..., 3]); E = E[b[1]:b[3], b[0]:b[2]]
-    L, _ = key(Image.open(SRC + ls + '.webp'), 1); F = [L[lr * C:(lr + 1) * C, i * C:(i + 1) * C] for i in range(6)]
-    if th_ == 'spider':   # jasna nić przepalała się w świetle gry
-        for f in F: f[..., :3] *= np.where((f[..., 2] > .5) & (f[..., 2] > f[..., 1]), .8, 1)[..., None]
-    # dopasowanie pustego ołtarza do pełnego: wspólny dół, szukamy skali i przesunięcia po dolnej połowie
-    med = np.median(np.stack(F), 0); pmed = pm(med); best = None
+
+
+def sheet(name):
+    return key(Image.open(SRC + name + '.webp'), 1)[0]
+
+
+def cell(S, r_, c):
+    return S[r_ * C:(r_ + 1) * C, c * C:(c + 1) * C]
+
+
+def fit(E, F, scales):
+    """Dopasowuje pusty ołtarz do klatek: wspólny dół, skala i przesunięcie szukane po dolnej części."""
+    med = np.median(np.stack(F), 0); pmed = pm(med); best = None; by0 = bbox(med[..., 3])[3]
 
     def place(s, ox, by):
         w, h = round(E.shape[1] * s), round(E.shape[0] * s); o = np.zeros((C, C, 4), np.float32); r_ = resize(E, w, h)
         x, y = round(ox - w / 2), by - h
         ya, xa = max(0, y), max(0, x); o[ya:min(C, y + h), xa:min(C, x + w)] = r_[ya - y:C - y, xa - x:C - x]
         return o
-    by0 = bbox(med[..., 3])[3]
-    tries = [(s, 128, by0) for s in np.arange(.16, .40, .008)]
+    tries = [(s, 128, by0) for s in scales]; st = (scales[1] - scales[0]) / 2
     for step in (0, 1):
-        if step: tries = [(best[1] + d, ox, by) for d in (-.004, 0, .004) for ox in (126, 127, 128, 129, 130) for by in (by0 - 1, by0, by0 + 1)]
+        if step: tries = [(best[1] + d, ox, by) for d in (-st, 0, st) for ox in (126, 127, 128, 129, 130) for by in (by0 - 1, by0, by0 + 1)]
         for s, ox, by in tries:
             o = place(s, ox, by); y0 = by0 - int(E.shape[0] * s * .45)
             d = np.abs(pm(o)[y0:by0] - pmed[y0:by0]).mean() / (o[y0:by0, :, 3].mean() + pmed[y0:by0, :, 3].mean())
             if best is None or d < best[0]: best = (d, s, ox, by, o)
-    d, s, ox, by, base = best
+    return best
+
+
+ACT = sheet('altars_active')
+for th_, (es, ec, ls, lr, ww) in ALT.items():
+    E, _ = key(Image.open(SRC + es + '.webp')); cw = E.shape[1] // 3; E = E[:, ec * cw:(ec + 1) * cw]
+    b = bbox(E[..., 3]); E = E[b[1]:b[3], b[0]:b[2]]
+    L, _ = key(Image.open(SRC + ls + '.webp'), 1); F = [L[lr * C:(lr + 1) * C, i * C:(i + 1) * C] for i in range(6)]
+    if th_ == 'spider':   # jasna nić przepalała się w świetle gry
+        for f in F: f[..., :3] *= np.where((f[..., 2] > .5) & (f[..., 2] > f[..., 1]), .8, 1)[..., None]
+    d, s, ox, by, base = fit(E, F, np.arange(.16, .40, .008))
     bb = bbox(base[..., 3]); bw, bh = bb[2] - bb[0], bb[3] - bb[1]
     print(th_, 'skala %.3f x %d y %d błąd %.3f' % (s, ox, by, d), bb)
     # ofiara = różnica pełny - pusty, bez zacieków i spadających drobin
-    rim = {'fire': .30, 'sewer': .30, 'crypt': .29, 'ruins': .16, 'ice': .22, 'spider': .72}[th_]
-    anc = {'fire': .19, 'sewer': .17, 'crypt': .24, 'ruins': .155, 'ice': .2, 'spider': .5}[th_]
+    rim = {'fire': .30, 'sewer': .30, 'crypt': .29, 'ruins': .16, 'ice': .22, 'spider': .72, 'sewer2': .30, 'ruins2': .24, 'ice2': .24}[th_]
+    anc = {'fire': .19, 'sewer': .17, 'crypt': .24, 'ruins': .155, 'ice': .2, 'spider': .5, 'sewer2': .19, 'ruins2': .17, 'ice2': .17}[th_]
     ycut, ya = int(bb[1] + bh * rim), bb[1] + bh * anc; cx = (bb[0] + bb[2]) / 2
     mids = [[], []]
     for f in F:
         df = np.abs(pm(f) - pm(base)).max(-1) > .16; df[ycut:] = False
-        if th_ in ('fire', 'sewer', 'crypt'):   # tylko wnętrze misy (i kopczyk nad nią)
-            ry = bh * (.155 if th_ != 'crypt' else .16); e = ((np.mgrid[:C, :C][1] - cx) / (bw * .43)) ** 2 + ((np.mgrid[:C, :C][0] - (bb[1] + bh * .165)) / ry) ** 2 < 1
-            if th_ == 'crypt': e |= np.mgrid[:C, :C][0] < bb[1] + bh * .16
+        if th_ in LIQ + HEAP:   # tylko wnętrze misy (i kopczyk nad nią)
+            ry = bh * (.155 if th_ in LIQ else .16); e = ((np.mgrid[:C, :C][1] - cx) / (bw * .43)) ** 2 + ((np.mgrid[:C, :C][0] - (bb[1] + bh * .165)) / ry) ** 2 < 1
+            if th_ in HEAP: e |= np.mgrid[:C, :C][0] < bb[1] + bh * .16
             df &= e
         else:   # drzewko i płomień: w obrębie misy tylko środek, bez obrzeża
             wn = {'ruins': .1, 'ice': .27, 'spider': .5}[th_]; Y_, X_ = np.mgrid[:C, :C]
@@ -178,6 +198,22 @@ for th_, (es, ec, ls, lr, ww) in ALT.items():
     half = int(max(cx - x0, x1 - cx)) + 3; X0, X1, Y0, Y1 = int(cx - half), int(cx + half), max(0, y0 - 2), bb[3]
     k = ww * HR / bw; w, h = round((X1 - X0) * k), round((Y1 - Y0) * k)
     put('al_' + th_, [img(resize(np.pad(q, ((0, 0), (40, 40), (0, 0)))[Y0:Y1, X0 + 40:X1 + 40], w, h)) for q in ALL], 255)
+    # otwarta komnata: słup światła z arkusza altars_active; pod spód idzie pusty ołtarz, żeby zakryć dziury po magencie
+    G = [cell(ACT, ROWS.index(th_), i) for i in range(6)]; d, s, ox, by, base = fit(E, G, np.arange(.10, .30, .008))
+    bb = bbox(base[..., 3]); bw, cx = bb[2] - bb[0], (bb[0] + bb[2]) / 2; print('   promień: skala %.3f błąd %.3f' % (s, d))
+    lit = [over(base, g) for g in G]; half = int(max(max(cx - bbox(q[..., 3])[0], bbox(q[..., 3])[2] - cx) for q in lit)) + 2
+    X0, X1 = int(cx - half), int(cx + half); k = ww * HR / bw; w, h = round((X1 - X0) * k), round(bb[3] * k)
+    put('ax_' + th_, [img(resize(np.pad(q, ((0, 0), (40, 40), (0, 0)))[:bb[3], X0 + 40:X1 + 40], w, h)) for q in lit], 255)
+
+# ---------- ofiary: ikona (pętla 6 klatek), błysk podniesienia (4 klatki) i gwiazda składania (2 klatki) ----------
+LOOP, PICK, DEP = sheet('offerings_loop'), sheet('offerings_pickup'), sheet('offerings_deposit')
+for i, th_ in enumerate(ROWS):
+    put('of_' + th_, [img(resize(cell(LOOP, i, c), 56, 56)) for c in range(6)], 255)
+    put('op_' + th_, [img(resize(cell(PICK, i, c), 88, 88)) for c in range(2, 6)], 128)
+    f0 = cell(DEP, i, 0); st = []
+    for c in (3, 4):
+        g = cell(DEP, i, c).copy(); g[..., 3] *= nd.binary_dilation(np.abs(pm(g) - pm(f0)).max(-1) > .2) & (g[..., 3] > .2); st.append(img(resize(g[50:210], 112, 70)))
+    put('od_' + th_, st, 128)
 
 open(HERE + '/../assets16.js', 'w').write('Object.assign(window.ASSETS,' + json.dumps(OUT, separators=(',', ':')) + ');\n')
 print('assets16.js', os.path.getsize(HERE + '/../assets16.js') // 1024, 'KB')
