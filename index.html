@@ -265,7 +265,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.79.0',VL='Alpha 0.79.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.80.0',VL='Alpha 0.80.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -1083,13 +1083,13 @@ function kill(e){e.dead=1;if(run){run.kills=(run.kills|0)+1;run.pts=(run.pts|0)+
  if(rnd()<(e.el?.6:.07))picks.push({k:'orb',x:e.x,y:e.y,v:0,vy:-40,z:0});
  if(e.d.boss)bossDown(e)}
 function bossDown(e){for(const o of enemies)if(o!==e&&!o.dead){o.dead=1;o.hp=0;puff(o.x,o.y,'#a0a0c0',10)}boss=null;shake=8;hz=[];if(map.gate){map.gate.lock=0;map.gate.won=1}
- const id=run&&run.d?run.d.id:null;if(id&&!save.done[id]){save.done[id]=1;showBanner('Zwycięstwo!',e.d.n+' pokonany · nowy loch odblokowany','#ffd257')}else showBanner('Zwycięstwo!',e.d.n+' pokonany','#ffd257');
+ const id=run&&run.d?run.d.id:null;if(run&&save.cp)delete save.cp[cpKey()];if(id&&!save.done[id]){save.done[id]=1;showBanner('Zwycięstwo!',e.d.n+' pokonany · nowy loch odblokowany','#ffd257')}else showBanner('Zwycięstwo!',e.d.n+' pokonany','#ffd257');
  {const cs=freeSpot(e.x-(e.d.dem?34:14),e.y+(e.d.dem?26:18),10,null,e),ps=freeSpot(e.x+(e.d.dem?40:18),e.y+(e.d.dem?26:18),9,{x:cs.x,y:cs.y,d:30},e);objs.push({k:'chest',x:cs.x,y:cs.y,gold:Math.round(220+e.lvl*40),big:1},{k:'portal',x:ps.x,y:ps.y,t0:tm})}persist()}
 function gainXP(x){x=Math.round(x*(blessed?1.2:1)*stats().xpm);save.xp+=x;let up=false,ups=0;while(save.xp>=xpNeed(save.lvl)){save.xp-=xpNeed(save.lvl);save.lvl++;ups++;up=true}if(up){sfx('lvl');const s=stats();P.hp=s.mhp;P.mp=s.mmp;showBanner('Awans!','Poziom '+save.lvl+' · pełne zdrowie i mana','#7ec8ff');fx.push({k:'ring',x:P.x,y:P.y-4,t:.6,m:.6,c:'#7ec8ff'});sparks(P.x,P.y-10,'#9fd4ff',90,90,1.2,-20);persist();const nw=sk2().filter(q=>q.lv>save.lvl-ups&&q.lv<=save.lvl);if(nw.length)showBanner('Nowa umiejętność!',nw.map(q=>q.n).join(' i ')+(touchMode?' – nowy przycisk':' – klawisz '+(sk2().indexOf(nw[0])?'C':'X')),'#8cdcff')}}
 let COV=null;
 function hurtP(d){if(P.inv>0||state!=='play')return;if(COV&&!los(COV.x,COV.y,P.x,P.y)){P.inv=.35;ftext(P.x,P.y-32,'Osłona!','#cfe8ff');return}d=Math.max(1,Math.round(d*(1-stats().def)));P.hp-=d;wearArmor();P.inv=.35;flash=.35;sfx('hurt');shake=Math.max(shake,3);ftext(P.x,P.y-32,'-'+d,'#ff4a3a');puff(P.x,P.y,'#b02020',5);if(P.hp<=0)die()}
-function die(){recordScore();state='dead';sfx('death');const lost=Math.round(save.gold*.25);save.gold-=lost;persist();
- panel('Poległeś',`<p class="sub">${map.name?map.name+'. ':''}Ciemność cię pochłonęła. Tracisz <b class="g">${lost} zł</b>, ale doświadczenie zostaje.</p><button class="btn" data-a="camp">Wróć do obozu</button>`)}
+function die(){recordScore();state='dead';sfx('death');const lost=Math.round(save.gold*.25);save.gold-=lost;const key=run&&cpKey(),fl=run?cpSave():0;persist();
+ panel('Poległeś',`<p class="sub">${map.name?map.name+'. ':''}Ciemność cię pochłonęła. Tracisz <b class="g">${lost} zł</b>, ale doświadczenie zostaje.${fl?' Zebrane ofiary też.':''}</p>${fl?`<button class="btn" data-a="retry:${key}">Wróć do walki (piętro ${fl})</button> `:''}<button class="btn${fl?' alt':''}" data-a="camp">Wróć do obozu</button>`)}
 function usePot(k){if(state!=='play')return;const s=stats();if(save.pots[k]<=0){ftext(P.x,P.y-32,'Brak mikstur','#a3abbd');sfx('deny');return}
  if(k==='hp'){if(P.hp>=s.mhp)return;P.hp=Math.min(s.mhp,P.hp+s.mhp*.5);puff(P.x,P.y-6,'#ff5a5a',12,40)}else{if(P.mp>=s.mmp)return;P.mp=Math.min(s.mmp,P.mp+s.mmp*.6);puff(P.x,P.y-6,'#5aa0ff',12,40)}save.pots[k]--;sfx('pot');persist()}
 function eshot(e,a,k,sp){sfx('eshot');projs.push({x:e.x,y:e.y-4,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,dmg:e.dmg*.6,from:0,life:3,r:3})}
@@ -1520,6 +1520,13 @@ const OFR={
 const ofDef=()=>run&&run.kind==='f'&&run.d?OFR[run.d.id]:null;
 const ofS=()=>run.ob||(run.ob={g:[0,0],put:[0,0],open:0,full:0,pe:{},wt:0,wn:0,at:[0,0]});
 const ofHere=id=>{const g=NET.peers[id];return!!(g&&g.ob&&run.d&&g.ob.id===run.d.id)};
+// punkt powrotu po śmierci: piętro i ofiary zostają w zapisie (save.cp), aż padnie boss
+const cpKey=()=>run.kind==='f'?run.d.id:'r';
+function cpSave(lost){const o=run.ob,has=o&&(o.g[0]+o.g[1]+o.put[0]+o.put[1]>0||o.open);if(run.floor<2&&!has)return 0;
+ if(o&&ofGoldRun())o.g[0]=o.put[0]+Math.min(ofCarry(0),save.gold);
+ (save.cp||(save.cp={}))[cpKey()]={fl:run.floor,seed:run.seed,lvl:run.lvl,ob:o?{g:[...o.g],put:[...o.put],open:o.open,full:o.full}:null};return run.floor}
+function startCp(id){const c=save.cp&&save.cp[id];if(!c)return;startRun(id==='r'?'r':'f',id==='r'?null:id,c.seed);if(id==='r')run.lvl=c.lvl;
+ if(c.ob)run.ob={g:[...c.ob.g],put:[...c.ob.put],open:c.ob.open,full:c.ob.full,pe:{},wt:0,wn:0,at:[0,0]};run.floor=c.fl;loadFloor()}
 const ofR=i=>ofDef().it.length>1?i:0,ofKey=r=>map.theme+(r?'2':'');
 // ile z ofiary r zostało do złożenia graczowi, który zebrał g i złożył put
 const ofLeft=(q,r)=>Math.max(0,q.g[r]-q.put.reduce((a,v,i)=>a+(ofR(i)===r?v:0),0)),ofCarry=r=>ofLeft(ofS(),r);
@@ -1741,8 +1748,8 @@ function useScroll(k){if(state!=='play'||!save.scr)return;if(map.kind==='camp'){
  for(let i=0;i<9;i++){const a=i/9*6.283+rnd()*.5,d=24+rnd()*62,x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d*.8;if(!solidAt(x,y))meteor(null,x,y,rnd()*.4,0)}}
 function backToDungeon(){if(!ret)return;const r=ret;ret=null;campMap.objs=campMap.objs.filter(o=>!o.camp);map=r.map;objs=map.objs;run=r.run;enemies=r.enemies;boss=r.boss;mm=r.mm;mmg=r.mmg;picks=r.picks;projs=[];parts=[];texts=[];fx=[];hz=[];P.x=r.x;P.y=r.y;sfx('warp');setTouchIcons();showBanner(map.name||'Loch','Wracasz do lochu','#b48aff')}
 function openGate(){let h='<p class="sub">Stałe lochy mają zawsze ten sam układ i bossa na ostatnim piętrze. Losowe lochy tworzą się od nowa przy każdym wejściu i nie mają końca.</p><div class="rows">';
- DUN.forEach((d,i)=>{const unl=i===0||save.done[DUN[i-1].id],done=save.done[d.id];h+=row(d.name+(done?' <span class="done">✓</span>':''),`Poziom ${d.lvl}–${d.lvl+d.floors} · ${d.floors} piętra · boss: ${EN[d.boss].n}<br>${OFR[d.id].txt} Zbierz ${ofText(OFR[d.id])}.`,unl?(done?'ukończony':'otwarty'):'zablokowany',unl?'Wejdź':'Zamknięte','run:f:'+d.id,!unl,!unl)});
- const L=Math.max(1,save.lvl-1);h+=row('Losowe Lochy',`Wrogowie od poziomu ${L}, z każdym piętrem silniejsi. Elitarne potwory dają więcej łupów.`,'rekord: '+save.best,'Wejdź','run:r',false)+'</div>';panel('Brama Lochów',h,openGate)}
+ DUN.forEach((d,i)=>{const unl=i===0||save.done[DUN[i-1].id],done=save.done[d.id],c=unl&&save.cp&&save.cp[d.id];h+=row(d.name+(done?' <span class="done">✓</span>':''),`Poziom ${d.lvl}–${d.lvl+d.floors} · ${d.floors} piętra · boss: ${EN[d.boss].n}<br>${OFR[d.id].txt} Zbierz ${ofText(OFR[d.id])}.${c?` <br><button class="btn alt" data-a="run:f:${d.id}">Od początku</button>`:''}`,unl?(done?'ukończony':'otwarty'):'zablokowany',c?'Piętro '+c.fl:unl?'Wejdź':'Zamknięte',c?'cp:'+d.id:'run:f:'+d.id,!unl,!unl)});
+ const L=Math.max(1,save.lvl-1);const cr=save.cp&&save.cp.r;h+=row('Losowe Lochy',`Wrogowie od poziomu ${L}, z każdym piętrem silniejsi. Elitarne potwory dają więcej łupów.${cr?' <br><button class="btn alt" data-a="run:r">Od początku</button>':''}`,'rekord: '+save.best,cr?'Piętro '+cr.fl:'Wejdź',cr?'cp:r':'run:r',false)+'</div>';panel('Brama Lochów',h,openGate)}
 $('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const[k,v,w]=b.dataset.a.split(':');
  const wasAll=sAll;if(k!=='sall')sAll=null;
  if(k==='tab'){if(v==='shop')shopTab=w;else if(v==='smith')smithTab=w;else fairyTab=w;shopPg=smithPg=repPg=0;sfx('ui')}
@@ -1774,6 +1781,8 @@ $('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');i
  else if(k==='stall'){let n=0;while(save.inv.length&&stLoad().length<STCAP&&n<99){stPut(0,1);n++}if(n)sfx('equip')}
  else if(k==='stsort'){const a=stLoad();a.sort((x,y)=>IT[y.k].tier-IT[x.k].tier||String(IT[x.k].slot).localeCompare(IT[y.k].slot)||IT[x.k].n.localeCompare(IT[y.k].n));stSave(a);sfx('ui')}
  else if(k==='run'){startRun(v,w);return}
+ else if(k==='cp'){startCp(v);return}
+ else if(k==='retry'){closePanel();startCp(v);return}
  else if(k==='camp'){closePanel();return}
  else if(k==='name'){startNamed();return}
  else if(k==='home'){recordScore();persist();closePanel();run=null;state='menu';showTitle('menu');return}
