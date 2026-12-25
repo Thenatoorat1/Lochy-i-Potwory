@@ -29,6 +29,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.83.0** – ciekawsze łupy: sprzęt i biżuteria mogą wypaść z 1–3 losowymi bonusami (np. „Żelazny topór niedźwiedzia +2”), a każdy z sześciu bossów ma własny unikat (fioletowy). Za pierwszym razem unikat wypada na pewno, potem z szansą 25%.
 - **0.82.0** – zielona strzałka przy lepszym sprzęcie: nad przedmiotem leżącym na ziemi, w plecaku i na ikonie plecaka, a przy podniesieniu napis „Lepszy!”.
 - **0.81.0** – mocniejsze uderzenia: cios krytyczny i zabicie potwora na ułamek sekundy zatrzymują obraz i trzęsą ekranem, kryt ma większą liczbę i więcej iskier, a śmierć bossa i mini bossa pokazuje się w zwolnionym tempie.
 - **0.80.0** – śmierć mniej boli: zebrane ofiary dla bossa i piętro zostają zapisane. Po śmierci przycisk „Wróć do walki” wraca na to samo piętro, a w Bramie Lochów można wybrać zapisane piętro albo zacząć od początku. Nadal tracisz 25% złota; po pokonaniu bossa punkt powrotu znika.
