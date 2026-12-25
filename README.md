@@ -29,6 +29,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.82.0** – zielona strzałka przy lepszym sprzęcie: nad przedmiotem leżącym na ziemi, w plecaku i na ikonie plecaka, a przy podniesieniu napis „Lepszy!”.
 - **0.81.0** – mocniejsze uderzenia: cios krytyczny i zabicie potwora na ułamek sekundy zatrzymują obraz i trzęsą ekranem, kryt ma większą liczbę i więcej iskier, a śmierć bossa i mini bossa pokazuje się w zwolnionym tempie.
 - **0.80.0** – śmierć mniej boli: zebrane ofiary dla bossa i piętro zostają zapisane. Po śmierci przycisk „Wróć do walki” wraca na to samo piętro, a w Bramie Lochów można wybrać zapisane piętro albo zacząć od początku. Nadal tracisz 25% złota; po pokonaniu bossa punkt powrotu znika.
 - **0.79.0** – nowe umiejętności odblokowywane z poziomem, z grafikami z arkuszy użytkownika. Wojownik: Uderzenie w ziemię (poziom 5, krąg z pękającą ziemią) i Cios tarczą (poziom 9, ogłusza na 2 s). Mag: Piorun (poziom 5, do trzech wrogów, krótki paraliż). Łucznik: Zatruta strzała (poziom 5, trująca chmura na 4 s) i Deszcz strzał (poziom 9). Klawisze X i C, na telefonie nowe okrągłe przyciski. Bossowie są odporni na ogłuszenie, mini bossy trzyma o połowę krócej (assets18.js, `attack_src/build.py`).
