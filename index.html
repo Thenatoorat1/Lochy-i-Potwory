@@ -265,7 +265,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.84.0',VL='Alpha 0.84.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.85.0',VL='Alpha 0.85.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -990,8 +990,8 @@ function flushHSQ(){let q;try{q=JSON.parse(localStorage.getItem(HSQ)||'[]')}catc
  (function nx(){const r=q[0];if(!r){flushHSQ.b=0;try{localStorage.setItem(HSQ,'[]')}catch(e){}hsGt=0;return}fbSend(r).then(()=>{q.shift();nx()}).catch(()=>{flushHSQ.b=0;try{localStorage.setItem(HSQ,JSON.stringify(q.slice(0,20)))}catch(e){}})})()}
 function fbSubmit(r){let q;try{q=JSON.parse(localStorage.getItem(HSQ)||'[]')}catch(e){q=[]}q.push(r);try{localStorage.setItem(HSQ,JSON.stringify(q.slice(-20)))}catch(e){}flushHSQ.b=0;flushHSQ()}
 function fbTop(){return fetch(FBU+':runQuery?key='+FB.k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:100}})}).then(x=>{if(!x.ok)throw 0;return x.json()}).then(a=>a.filter(o=>o.document).map(o=>{const f=o.document.fields||{},g=k=>f[k]?(f[k].stringValue!==undefined?f[k].stringValue:+f[k].integerValue):'';return{name:g('name'),score:g('score'),version:g('version'),floor:g('floor'),cls:g('cls')}}))}
-function recordScore(){if(!run||run.rec)return;run.rec=1;const p=run.pts|0;if(p<=0)return;const a=loadHS(),w=run.kind==='f'?(run.d.n||run.d.name||'Loch'):'Losowe lochy';a.push({p,nm:save.name||'',cls:save.cls,lv:save.lvl,fl:run.floor,k:run.kills|0,w,v:VERSION,t:Date.now()});a.sort((x,y)=>y.p-x.p);try{localStorage.setItem(HSK,JSON.stringify(a.slice(0,10)))}catch(e){}
- fbSubmit({name:save.name||(CLS[save.cls]||{name:'Bohater'}).name,score:p,version:VERSION,floor:run.floor|0,cls:save.cls,t:Math.floor(Date.now()/1000)});hsGt=0}
+function recordScore(){if(!run||run.rec)return;run.rec=1;const p=run.pts|0;if(p<=0)return;const a=loadHS(),w=run.kind==='f'?(run.d.n||run.d.name||'Loch'):run.wk?'Wyzwanie tygodnia':'Losowe lochy';a.push({p,nm:save.name||'',cls:save.cls,lv:save.lvl,fl:run.floor,k:run.kills|0,w,v:VERSION,t:Date.now()});a.sort((x,y)=>y.p-x.p);try{localStorage.setItem(HSK,JSON.stringify(a.slice(0,10)))}catch(e){}
+ fbSubmit({name:save.name||(CLS[save.cls]||{name:'Bohater'}).name,score:p,version:run.wk||VERSION,floor:run.floor|0,cls:save.cls,t:Math.floor(Date.now()/1000)});hsGt=0}
 const hsEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function renderHS(){const el=$('hslist');document.querySelectorAll('.hsb[data-hs]').forEach(b=>{const k=b.dataset.hs;b.classList.toggle('on',k===hsTab||(k==='v'&&hsVer));if(k==='v'){b.disabled=hsTab!=='g';b.textContent=hsVer?'Tylko '+VL:'Wszystkie wersje'}});
  if(hsTab==='l'){const a=loadHS();if(!a.length){el.innerHTML='<p class="hsn">Brak wyników. Zejdź do lochów i pokonaj potwory!</p>';return}
@@ -1001,7 +1001,7 @@ function renderHS(){const el=$('hslist');document.querySelectorAll('.hsb[data-hs
  if(!hsG){if(hsErr)el.innerHTML='<p class="hsn">Nie udało się połączyć z listą globalną. <small class="err">Sprawdź internet; zakładka Lokalne działa bez sieci.</small></p>';return}
  let a=hsG;if(hsVer)a=a.filter(r=>r.version===VERSION);a=a.slice(0,50);
  if(!a.length){el.innerHTML='<p class="hsn">'+(hsVer?'Brak wyników z tej wersji gry. Kliknij „Tylko '+VL+'", aby pokazać wszystkie.':'Brak wyników. Bądź pierwszy!')+'</p>';return}
- el.innerHTML='<div class="hsw"><table class="hst"><tr><th>#</th><th>Gracz</th><th>Wersja</th><th style="text-align:right">Punkty</th></tr>'+a.map((r,i)=>`<tr><td>${i+1}</td><td>${hsEsc(r.name)}<small>${hsEsc((CLS[r.cls]||{name:r.cls}).name)} · piętro ${r.floor|0}</small></td><td>Alpha ${hsEsc(r.version)}</td><td class="p">${r.score}</td></tr>`).join('')+'</table></div>'}
+ el.innerHTML='<div class="hsw"><table class="hst"><tr><th>#</th><th>Gracz</th><th>Wersja</th><th style="text-align:right">Punkty</th></tr>'+a.map((r,i)=>`<tr><td>${i+1}</td><td>${hsEsc(r.name)}<small>${hsEsc((CLS[r.cls]||{name:r.cls}).name)} · piętro ${r.floor|0}</small></td><td>${String(r.version)[0]==='T'?'Tydzień '+hsEsc(String(r.version).slice(6)):'Alpha '+hsEsc(r.version)}</td><td class="p">${r.score}</td></tr>`).join('')+'</table></div>'}
 document.querySelectorAll('.hsb[data-hs]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.hs;if(k==='v')hsVer=!hsVer;else hsTab=k;renderHS();b.blur()}));
 function persist(){try{localStorage.setItem('lochy_save',JSON.stringify(save))}catch(e){}}
 let BUF={str:0,spd:0,def:0},blessed=false;
@@ -1019,8 +1019,8 @@ function loadFloor(){let theme,seed,bossF=false,bossKey;
  else{seed=run.seed+run.floor*977;theme=['spider','crypt','fire','ice','ruins','sewer'][(RNG(seed)()*6)|0]}
  const lvl=run.lvl+run.floor-1;let mini=null;if(!bossF){if(run.kind==='f')mini=(run.d.mb&&run.d.mb[run.floor])||null;else if(run.floor>=2){const rr=RNG(seed+5);if(rr()<.55)mini=['mbA','mbB','mbC','mbD'][(rr()*4)|0]}}
  setMap(genDungeon(seed,theme,{boss:bossF,arena:bossF&&run.d.arena,bossKey,lvl,elite:run.kind==='r',mini}));
- map.name=run.kind==='f'?`${run.d.name} ${run.floor}/${run.max}`:`Losowe Lochy, piętro ${run.floor}`;
- showBanner(run.kind==='f'?run.d.name:'Losowe Lochy',bossF?(ofSealed()?'Leże bossa. Brama komnaty jest zapieczętowana':'Leże bossa. Komnata Otwarta'):run.floor===1&&ofDef()?'Komnata bossa: zbierz '+ofText(ofDef()):'Piętro '+run.floor+' · poziom wrogów '+lvl+(mini?' · Mini boss: '+EN[mini].n:''),bossF?'#ff4536':'#e8ebf2')}
+ map.name=run.kind==='f'?`${run.d.name} ${run.floor}/${run.max}`:`${run.wk?'Wyzwanie tygodnia':'Losowe Lochy'}, piętro ${run.floor}`;
+ showBanner(run.kind==='f'?run.d.name:run.wk?'Wyzwanie tygodnia':'Losowe Lochy',bossF?(ofSealed()?'Leże bossa. Brama komnaty jest zapieczętowana':'Leże bossa. Komnata Otwarta'):run.floor===1&&ofDef()?'Komnata bossa: zbierz '+ofText(ofDef()):'Piętro '+run.floor+' · poziom wrogów '+lvl+(mini?' · Mini boss: '+EN[mini].n:''),bossF?'#ff4536':'#e8ebf2')}
 function showBanner(t,s,c){banner={t,s,c,life:2.8}}
 
 function spawn(k,x,y,lvl,el){const d=EN[k],m=1+.3*(lvl-1),dm=1+.18*(lvl-1);const e={k,d,x,y,lvl,el:!!el,hp:Math.round(d.hp*m*(el?2.2:1)),dmg:d.dmg*dm*(el?1.4:1),cd:rnd(),hit:0,kx:0,ky:0,slow:0,ag:0,t1:2,t2:5,ph:rnd()*6,sc:(d.sc||1)*(el?1.25:1),face:1,wx:0,wy:0};e.mhp=e.hp;e.r=d.r*(el?1.2:1);enemies.push(e);return e}
@@ -1107,7 +1107,7 @@ function kill(e){e.dead=1;dqAdd('kill');dqAdd(e.k);if(e.d.mb)dqAdd('mb');if(e.d.
  if(rnd()<(e.el?.6:.07))picks.push({k:'orb',x:e.x,y:e.y,v:0,vy:-40,z:0});
  if(e.d.boss)bossDown(e)}
 function bossDown(e){for(const o of enemies)if(o!==e&&!o.dead){o.dead=1;o.hp=0;puff(o.x,o.y,'#a0a0c0',10)}boss=null;shake=8;hz=[];if(map.gate){map.gate.lock=0;map.gate.won=1}
- const id=run&&run.d?run.d.id:null;if(run&&save.cp)delete save.cp[cpKey()];if(id&&!save.done[id]){save.done[id]=1;showBanner('Zwycięstwo!',e.d.n+' pokonany · nowy loch odblokowany','#ffd257')}else showBanner('Zwycięstwo!',e.d.n+' pokonany','#ffd257');
+ const id=run&&run.d?run.d.id:null;if(run&&save.cp&&!run.wk)delete save.cp[cpKey()];if(id&&!save.done[id]){save.done[id]=1;showBanner('Zwycięstwo!',e.d.n+' pokonany · nowy loch odblokowany','#ffd257')}else showBanner('Zwycięstwo!',e.d.n+' pokonany','#ffd257');
  {const cs=freeSpot(e.x-(e.d.dem?34:14),e.y+(e.d.dem?26:18),10,null,e),ps=freeSpot(e.x+(e.d.dem?40:18),e.y+(e.d.dem?26:18),9,{x:cs.x,y:cs.y,d:30},e);objs.push({k:'chest',x:cs.x,y:cs.y,gold:Math.round(220+e.lvl*40),big:1},{k:'portal',x:ps.x,y:ps.y,t0:tm})}persist()}
 function gainXP(x){x=Math.round(x*(blessed?1.2:1)*stats().xpm);save.xp+=x;let up=false,ups=0;while(save.xp>=xpNeed(save.lvl)){save.xp-=xpNeed(save.lvl);save.lvl++;ups++;up=true}if(up){sfx('lvl');const s=stats();P.hp=s.mhp;P.mp=s.mmp;showBanner('Awans!','Poziom '+save.lvl+' · pełne zdrowie i mana','#7ec8ff');fx.push({k:'ring',x:P.x,y:P.y-4,t:.6,m:.6,c:'#7ec8ff'});sparks(P.x,P.y-10,'#9fd4ff',90,90,1.2,-20);persist();const nw=sk2().filter(q=>q.lv>save.lvl-ups&&q.lv<=save.lvl);if(nw.length)showBanner('Nowa umiejętność!',nw.map(q=>q.n).join(' i ')+(touchMode?' – nowy przycisk':' – klawisz '+(sk2().indexOf(nw[0])?'C':'X')),'#8cdcff')}}
 let COV=null;
@@ -1546,7 +1546,7 @@ const ofS=()=>run.ob||(run.ob={g:[0,0],put:[0,0],open:0,full:0,pe:{},wt:0,wn:0,a
 const ofHere=id=>{const g=NET.peers[id];return!!(g&&g.ob&&run.d&&g.ob.id===run.d.id)};
 // punkt powrotu po śmierci: piętro i ofiary zostają w zapisie (save.cp), aż padnie boss
 const cpKey=()=>run.kind==='f'?run.d.id:'r';
-function cpSave(lost){const o=run.ob,has=o&&(o.g[0]+o.g[1]+o.put[0]+o.put[1]>0||o.open);if(run.floor<2&&!has)return 0;
+function cpSave(lost){if(run.wk)return 0;const o=run.ob,has=o&&(o.g[0]+o.g[1]+o.put[0]+o.put[1]>0||o.open);if(run.floor<2&&!has)return 0;
  if(o&&ofGoldRun())o.g[0]=o.put[0]+Math.min(ofCarry(0),save.gold);
  (save.cp||(save.cp={}))[cpKey()]={fl:run.floor,seed:run.seed,lvl:run.lvl,ob:o?{g:[...o.g],put:[...o.put],open:o.open,full:o.full}:null};return run.floor}
 function startCp(id){const c=save.cp&&save.cp[id];if(!c)return;startRun(id==='r'?'r':'f',id==='r'?null:id,c.seed);if(id==='r')run.lvl=c.lvl;
@@ -1747,7 +1747,7 @@ function interact(){if(!target)return;const o=target;
  else if(o.k==='portal'&&o.camp){sfx('warp');backToDungeon()}
  else if(o.k==='portal'){sfx('warp');enterCamp('portal')}
  else if(o.k==='altar')ofOffer(o);
- else if(o.k==='stairs'){sfx('stairs');dqAdd('stairs');run.pts=(run.pts|0)+30*run.floor;run.floor++;if(run.kind==='r'&&run.floor>save.best){save.best=run.floor;persist()}loadFloor()}
+ else if(o.k==='stairs'){sfx('stairs');dqAdd('stairs');run.pts=(run.pts|0)+30*run.floor;run.floor++;if(run.kind==='r'&&!run.wk&&run.floor>save.best){save.best=run.floor;persist()}if(run.wk&&(!save.wkb||save.wkb.id!==run.wk||run.floor>save.wkb.fl)){save.wkb={id:run.wk,fl:run.floor};persist()}loadFloor();mileFloor()}
  else if(o.k==='chest')openChest(o)
  else if(o.k==='stash')openStash()}
 let refresh=null;
@@ -1787,9 +1787,22 @@ function useScroll(k){if(state!=='play'||!save.scr)return;if(map.kind==='camp'){
  const st=stats();shake=8;let mi=0;for(const e of enemies)if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<95)meteor(e,e.x,e.y,Math.min(.35,mi++*.05),st.dmg*3);
  for(let i=0;i<9;i++){const a=i/9*6.283+rnd()*.5,d=24+rnd()*62,x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d*.8;if(!solidAt(x,y))meteor(null,x,y,rnd()*.4,0)}}
 function backToDungeon(){if(!ret)return;const r=ret;ret=null;campMap.objs=campMap.objs.filter(o=>!o.camp);map=r.map;objs=map.objs;run=r.run;enemies=r.enemies;boss=r.boss;mm=r.mm;mmg=r.mmg;picks=r.picks;projs=[];parts=[];texts=[];fx=[];hz=[];P.x=r.x;P.y=r.y;sfx('warp');setTouchIcons();showBanner(map.name||'Loch','Wracasz do lochu','#b48aff')}
+/* ---------- cele w Losowych Lochach: skrzynia i start co 5 pięter, wyzwanie tygodnia ---------- */
+function isoWeek(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=t.getUTCFullYear();return{y,w:Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)}}
+const weekId=()=>{const q=isoWeek();return'T'+q.y+'-'+String(q.w).padStart(2,'0')},WLVL=4;
+function startWeekly(){const id=weekId(),q=isoWeek();startRun('r',null,q.y*100+q.w);run.lvl=WLVL;run.wk=id;loadFloor()}
+function startMile(){const m=save.rcp;if(!m)return;startRun('r');run.lvl=Math.max(run.lvl,m.lvl);run.floor=m.fl;loadFloor()}
+function mileFloor(){if(run.kind!=='r')return;const f=run.floor;if(f%5)return;
+ if(!run.wk&&f>((save.rcp||{}).fl||0)){save.rcp={fl:f,lvl:run.lvl};persist()}
+ const day=dayStr();if(!save.rch||save.rch.day!==day)save.rch={day,f:{}};const key=(run.wk||'r')+f;if(save.rch.f[key])return;
+ const p=freeSpot(map.start.x+30,map.start.y+6,10);objs.push({k:'chest',x:p.x,y:p.y,gold:Math.round(60+f*20+run.lvl*10),big:1,ms:key});showBanner('Piętro '+f+'!','Czeka na ciebie skrzynia za wytrwałość','#ffd257')}
+let wkTop=null,wkErr=false;
+function fbWeek(id){return fetch(FBU+':runQuery?key='+FB.k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],where:{fieldFilter:{field:{fieldPath:'version'},op:'EQUAL',value:{stringValue:id}}},limit:300}})}).then(x=>{if(!x.ok)throw 0;return x.json()}).then(a=>a.filter(o=>o.document).map(o=>{const f=o.document.fields||{},g=k=>f[k]?(f[k].stringValue!==undefined?f[k].stringValue:+f[k].integerValue):'';return{name:g('name'),score:g('score'),floor:g('floor'),cls:g('cls')}}))}
+function openWeekTop(){const id=weekId();if(!wkTop||wkTop.id!==id){wkTop={id,a:null};wkErr=false;flushHSQ();fbWeek(id).then(a=>{const best={};for(const r of a)if(!best[r.name]||r.score>best[r.name].score)best[r.name]=r;wkTop.a=Object.values(best).sort((x,y)=>y.score-x.score).slice(0,20)}).catch(()=>{wkErr=true}).then(()=>{if(!$('panel').hidden&&$('ptitle').textContent==='Ranking tygodnia')openWeekTop()})}
+ const a=wkTop.a;panel('Ranking tygodnia',`<p class="sub">Ten sam loch dla wszystkich graczy, do końca niedzieli.</p>${wkErr?'<p class="sub">Nie udało się połączyć z listą. Sprawdź internet.</p>':!a?'<p class="sub">Wczytywanie…</p>':!a.length?'<p class="sub">Jeszcze nikt nie ma wyniku w tym tygodniu. Bądź pierwszy!</p>':'<div class="rows">'+a.map((r,i)=>row((i+1)+'. '+escH(r.name),escH((CLS[r.cls]||{name:r.cls}).name)+' · piętro '+(r.floor|0),r.score+' pkt','Wejdź','weekly',false)).join('').replace(/<button[^>]*>Wejdź<\/button>/g,'<span></span>')+'</div>'}<button class="btn" data-a="weekly">Wejdź do wyzwania</button>`,null)}
 function openGate(){let h='<p class="sub">Stałe lochy mają zawsze ten sam układ i bossa na ostatnim piętrze. Losowe lochy tworzą się od nowa przy każdym wejściu i nie mają końca.</p><div class="rows">';
  DUN.forEach((d,i)=>{const unl=i===0||save.done[DUN[i-1].id],done=save.done[d.id],c=unl&&save.cp&&save.cp[d.id];h+=row(d.name+(done?' <span class="done">✓</span>':''),`Poziom ${d.lvl}–${d.lvl+d.floors} · ${d.floors} piętra · boss: ${EN[d.boss].n}<br>${OFR[d.id].txt} Zbierz ${ofText(OFR[d.id])}.${c?` <br><button class="btn alt" data-a="run:f:${d.id}">Od początku</button>`:''}`,unl?(done?'ukończony':'otwarty'):'zablokowany',c?'Piętro '+c.fl:unl?'Wejdź':'Zamknięte',c?'cp:'+d.id:'run:f:'+d.id,!unl,!unl)});
- const L=Math.max(1,save.lvl-1);const cr=save.cp&&save.cp.r;h+=row('Losowe Lochy',`Wrogowie od poziomu ${L}, z każdym piętrem silniejsi. Elitarne potwory dają więcej łupów.${cr?' <br><button class="btn alt" data-a="run:r">Od początku</button>':''}`,'rekord: '+save.best,cr?'Piętro '+cr.fl:'Wejdź',cr?'cp:r':'run:r',false)+'</div>';panel('Brama Lochów',h,openGate)}
+ const L=Math.max(1,save.lvl-1);const cr=save.cp&&save.cp.r,ms=save.rcp,wb=save.wkb&&save.wkb.id===weekId()?save.wkb.fl:0;h+=row('Wyzwanie tygodnia',`Ten sam loch dla wszystkich graczy, nowy co poniedziałek. Wrogowie od poziomu ${WLVL}. <br><button class="btn alt" data-a="wtop">Ranking</button>`,wb?'twoje piętro: '+wb:'','Wejdź','weekly',false);h+=row('Losowe Lochy',`Wrogowie od poziomu ${L}, z każdym piętrem silniejsi. Elitarne potwory dają więcej łupów.Co 5 pięter skrzynia i punkt startu.${cr||ms?' <br>':''}${cr?'<button class="btn alt" data-a="run:r">Od początku</button> ':''}${ms?`<button class="btn alt" data-a="mile">Od piętra ${ms.fl}</button>`:''}`,'rekord: '+save.best,cr?'Piętro '+cr.fl:'Wejdź',cr?'cp:r':'run:r',false)+'</div>';panel('Brama Lochów',h,openGate)}
 $('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const[k,v,w]=b.dataset.a.split(':');
  const wasAll=sAll;if(k!=='sall')sAll=null;
  if(k==='tab'){if(v==='shop')shopTab=w;else if(v==='smith')smithTab=w;else fairyTab=w;shopPg=smithPg=repPg=0;sfx('ui')}
@@ -1823,6 +1836,9 @@ $('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');i
  else if(k==='run'){startRun(v,w);return}
  else if(k==='cp'){startCp(v);return}
  else if(k==='dq')dqClaim(+v);
+ else if(k==='weekly'){closePanel();startWeekly();return}
+ else if(k==='wtop'){wkTop=null;openWeekTop();return}
+ else if(k==='mile'){startMile();return}
  else if(k==='quests'){openQuests();return}
  else if(k==='retry'){closePanel();startCp(v);return}
  else if(k==='camp'){closePanel();return}
@@ -1993,7 +2009,7 @@ function update(dt){tm+=dt;if(NET.on)netTick(dt);SND.music(state==='menu'||!map|
 }
 const spikeUp=o=>((tm+o.ph)%2.6)<1;
 // ---- rozwalane beczki, skrzynie i skrzynki ----
-function openChest(o){o.open=1;sfx('chest');dqAdd('chest');{const lv=run?run.lvl+run.floor-1:save.lvl;if(o.big||rnd()<.5)dropItem(o.x,o.y+8,lv,o.big);if(o.big)dropItem(o.x,o.y+8,lv,1)}save.gold+=o.gold;if(ofGoldRun())ofAdd(o.gold);ftext(o.x,o.y-20,'x'+o.gold,'#f5c542',1);puff(o.x,o.y-6,'#ffd84a',24,80);if(o.big){save.pots.hp=Math.min(9,save.pots.hp+2);save.pots.mp=Math.min(9,save.pots.mp+1);ftext(o.x,o.y-34,'+2 mikstury życia','#ff7a6a',1)}persist()}
+function openChest(o){o.open=1;sfx('chest');if(o.ms&&save.rch)save.rch.f[o.ms]=1;dqAdd('chest');{const lv=run?run.lvl+run.floor-1:save.lvl;if(o.big||rnd()<.5)dropItem(o.x,o.y+8,lv,o.big);if(o.big)dropItem(o.x,o.y+8,lv,1)}save.gold+=o.gold;if(ofGoldRun())ofAdd(o.gold);ftext(o.x,o.y-20,'x'+o.gold,'#f5c542',1);puff(o.x,o.y-6,'#ffd84a',24,80);if(o.big){save.pots.hp=Math.min(9,save.pots.hp+2);save.pots.mp=Math.min(9,save.pots.mp+1);ftext(o.x,o.y-34,'+2 mikstury życia','#ff7a6a',1)}persist()}
 const PSTR={barrel:'d_bar',crate:'d_crate',chest:'d_chest'};
 function propCtr(o){return o.k==='chest'?{x:o.x,y:o.y-4}:{x:o.tx*T+8,y:o.ty*T+8}}
 function canBreak(o){return(o.k==='prop'&&o.br==null)||(o.k==='chest'&&!o.big&&!o.open&&o.br==null)}
