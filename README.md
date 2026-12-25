@@ -29,6 +29,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.86.0** – Kroniki w Menu (Esc): 17 osiągnięć z nagrodami w złocie oraz bestiariusz wszystkich 16 potworów i bossów. Po pokonaniu 100 potworów jednego gatunku (bossów: 3) zadajesz im 5% więcej obrażeń.
 - **0.85.0** – cele w Losowych Lochach: co 5 pięter skrzynia za wytrwałość (raz dziennie na piętro) i punkt startu („Od piętra 5” w Bramie Lochów). Nowe „Wyzwanie tygodnia”: ten sam loch dla wszystkich graczy, nowy w każdy poniedziałek, z osobnym rankingiem.
 - **0.84.0** – zadania dnia: bard Dobrogost przy scenie (nad głową „!”) daje codziennie trzy zadania za złoto i doświadczenie, a za komplet dodatkowy przedmiot z bonusem. Seria kolejnych dni podnosi złoto do +100%. Podgląd postępu także w Menu (Esc).
 - **0.83.0** – ciekawsze łupy: sprzęt i biżuteria mogą wypaść z 1–3 losowymi bonusami (np. „Żelazny topór niedźwiedzia +2”), a każdy z sześciu bossów ma własny unikat (fioletowy). Za pierwszym razem unikat wypada na pewno, potem z szansą 25%.
