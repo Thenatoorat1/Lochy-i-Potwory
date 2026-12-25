@@ -29,6 +29,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.90.0** – co-op: w tym samym lochu i na tym samym piętrze gracze walczą z tymi samymi potworami i bossami (wspólne życie, +60% za każdego kolejnego gracza). Przedmioty z potworów są wspólne, kto pierwszy, ten bierze, a wyrzucony przedmiot może podnieść znajomy. Złoto i doświadczenie dostaje każdy, ofiary dla bossa liczą się razem, unikaty i skrzynie każdy ma swoje.
 - **0.89.0** – kopia zapisu: w Menu (Esc) i na ekranie wyboru bohatera można zapisać postęp (postać, skrzynię i wyniki) do pliku albo tekstu i wczytać go na innym urządzeniu.
 - **0.88.0** – talenty: od 10. poziomu co dwa poziomy wybierasz 1 z 3 ulepszeń (12 talentów, każdy do 3 razy), np. mocniejsze umiejętności, leczenie za zabicia czy lepsze mikstury. Klawisz T albo Menu; postacie z wyższym poziomem dostają zaległe wybory od razu.
 - **0.87.0** – pierwsze minuty i czytelność: nowy gracz widzi strzałkę do Bramy Lochów i krótkie podpowiedzi (atak, umiejętność, mikstura, plecak, kowal). Duże napisy są mniejsze i nie zasłaniają postaci, a na telefonie licznik ofiar nie nachodzi już na poziom bohatera.
