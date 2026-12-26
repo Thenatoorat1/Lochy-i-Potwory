@@ -162,6 +162,80 @@ body.touch #ib{display:none!important}#bMP{right:0}
 #ldr .bar i{display:block;height:100%;width:0%;background:repeating-linear-gradient(90deg,#f5c542 0 8px,#d99f1e 8px 10px)}
 #ldr p{margin:0;font-size:10px;color:#b9b2a0;letter-spacing:.06em}
 .hstabs{display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap}.hsb{font:700 11px 'Press Start 2P',monospace;padding:8px 10px;background:rgba(14,10,20,.75);border:2px solid #6b5a3a;color:#d9c9a0;cursor:pointer;border-radius:6px}.hsb.on{background:#6b5a3a;color:#fff}.hsb:disabled{opacity:.4;cursor:default}.hsn small.err{color:#e08a7a}
+/* ---------- okna zawsze na jednym ekranie (bez przewijania) ---------- */
+.ov{padding-block:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-bottom,0px))}
+.box{position:relative}
+.fh{display:none!important}
+.box.paged,.tpanel.paged{display:flex;flex-direction:column}
+#tui .tpanel.paged{display:flex}
+.box.cols{width:min(1160px,100%)}
+.box.cols .rows{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:stretch}
+.box [data-a^="sall:"],.box [data-a=repall]{white-space:normal;line-height:1.35}
+.phead .fpager{margin:0 0 0 auto;padding:0;gap:8px}.phead .fpager button{width:44px;height:32px}
+.box.cols .rows>:not(.row){grid-column:1/-1}
+.rows[data-tab]+.rows[data-tab]{margin-top:8px}
+.box.compact{padding:10px}
+.box.compact .phead{margin-bottom:8px}
+.box.compact h2{font-size:12px}
+.box.compact #pclose{width:34px;height:34px;font-size:12px}
+.box.compact .sub{margin-bottom:8px;font-size:12px;line-height:1.35}
+.box.compact .rows{gap:5px}
+.box.compact .row{padding:6px 8px;gap:8px}
+.box.compact .row b{font-size:13px}
+.box.compact .row small{font-size:11px;line-height:1.3}
+.box.compact .btn{min-height:34px;padding:8px 10px;font-size:9px}
+.box.compact .row small .btn{min-height:28px;padding:5px 8px;margin-top:3px}
+.box.compact .tabs{margin-bottom:8px}.box.compact .tab{font-size:10px;padding:8px 6px}
+.box.compact .keys{margin:8px 0 0;font-size:11px}
+.box.compact h3.ih{margin:0 0 6px;font-size:11px}
+.box.compact .igrid{margin-bottom:6px;grid-template-columns:repeat(auto-fill,minmax(38px,1fr))}
+.box.compact .islot img{width:32px;height:32px}
+.box.compact .invw{gap:10px}
+.box.compact .fig{max-width:min(280px,44vh)}
+.box.compact .eslot{width:38px;height:38px}.box.compact .eslot img{width:32px;height:32px}
+.box.compact .istats{font-size:11px;line-height:1.35}
+.box.compact #pbody>img{display:none}
+.box.compact textarea{height:64px}
+@media(min-width:560px){.box.compact .invw{grid-template-columns:minmax(0,260px) minmax(0,1fr)}.box.compact .invw:has(>.fh){grid-template-columns:1fr}}
+.invw:has(>.fh){grid-template-columns:1fr}
+.invw>.fh+div .fig{max-width:min(320px,50vh)}
+.idet .iclose{display:none}
+.box.compact .ihint{display:none}
+.box.compact .idet{position:absolute;left:6px;right:6px;bottom:6px;z-index:4;background:#1b202b;border:2px solid var(--edge);box-shadow:0 0 18px #000;padding:8px}
+.box.compact .idet.top{bottom:auto;top:6px}
+.box.compact .idet .iinfo{border:0;padding:0;font-size:12px;padding-right:30px}
+.box.compact .idet .iclose{display:block;position:absolute;right:4px;top:4px;width:30px;height:30px;background:none;border:2px solid #3d4459;color:var(--dim);font:10px "Press Start 2P",monospace;cursor:pointer}
+.ftabs{display:flex;gap:6px;margin:0 0 8px}
+.ftabs .tab{padding:9px 6px;font-size:10px}
+.fpager{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:auto;padding-top:8px;font:11px "Press Start 2P",monospace;color:var(--dim)}
+.fpager button{width:56px;height:36px;font:12px "Press Start 2P",monospace;color:#ffd257;background:#262d3f;border:2px solid #5a6486;cursor:pointer;touch-action:manipulation}
+.fpager button:disabled{opacity:.35;cursor:default}
+#tui .tpanel{max-height:none;overflow:visible}
+.tpanel .tbtn{min-width:0;max-width:100%}
+.tpanel.compact{border-width:22px;border-image-width:22px;font-size:13px}
+.tpanel.compact h3{font-size:16px;margin-bottom:6px}
+.tpanel.compact .sl{margin:4px 0}
+.tpanel.compact .tbtn{padding:4px 14px;margin-top:4px!important;border-width:14px;border-image-width:14px}
+.tpanel.compact .hstabs{margin-bottom:4px;justify-content:center}.tpanel.compact .hsb{font-size:9px;padding:6px}
+.tpanel.compact .hst td{padding:2px 4px;font-size:12px}
+.tpanel.compact .cred dt{margin-top:4px}
+.tpanel.compact{width:min(640px,calc(100vw - 16px))}
+#tmenu.compact{gap:0}#tmenu.compact .tbtn{font-size:14px;padding:2px 12px;border-width:14px;border-image-width:14px}
+#menu .box.compact{border-width:16px;border-image-width:16px;padding:0 4px}
+#menu .box.compact h1{font-size:20px;margin:0 0 6px}
+#menu .box.compact .tag{margin:0 0 6px;font-size:12px}
+#menu .box.compact .dbl,#menu .box.compact #ver,#menu .box.compact .keys{display:none}
+#menu .box.compact #cont{margin:0 0 6px;gap:6px}
+#menu .box.compact .ctab{flex-direction:row;gap:6px;padding:4px;font-size:12px}
+#menu .box.compact .ctab img{width:22px;height:26px}
+#menu .box.compact .cpanel{grid-template-columns:minmax(0,28%) minmax(0,1fr);padding:8px;gap:8px}
+#menu .box.compact .cstage{min-height:0}#menu .box.compact .cstage canvas{max-height:130px}
+#menu .box.compact .cinfo h2{font-size:18px;margin-bottom:4px}
+#menu .box.compact .bars{gap:2px;margin-bottom:4px}#menu .box.compact .bar{font-size:11px;grid-template-columns:70px minmax(0,1fr) 28px}
+#menu .box.compact .cinfo p{margin:0 0 4px;font-size:12px;line-height:1.3}
+#menu .box.compact #cpick{margin-top:0;padding:2px 8px}
+#menu .box.compact #mback{margin:4px 0 0!important;padding:2px 14px}
+@media(max-width:520px){#menu .box.compact .cpanel{grid-template-columns:1fr}#menu .box.compact .cstage canvas{max-height:100px}}
 </style>
 
 <canvas id="game" aria-label="Plansza gry Lochy i Potwory"></canvas>
@@ -205,7 +279,7 @@ body.touch #ib{display:none!important}#bMP{right:0}
     <h1>Lochy i Potwory</h1>
     <p class="tag">Wybierz bohatera, zbierz zapasy w obozie i zejdź w ciemność.</p>
     <div id="cont"></div>
-    <p class="tag" style="margin:0 0 8px;font-size:13px">Kliknij dwukrotnie zakładkę, aby od razu wybrać postać.</p>
+    <p class="tag dbl" style="margin:0 0 8px;font-size:13px">Kliknij dwukrotnie zakładkę, aby od razu wybrać postać.</p>
     <div class="ctabs" id="classes" role="tablist" aria-label="Klasa bohatera"></div>
     <div class="cpanel" id="cpanel" role="tabpanel"></div>
     <p class="keys" id="ver" style="margin:0 0 12px"></p>
@@ -265,7 +339,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.90.0',VL='Alpha 0.90.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.91.0',VL='Alpha 0.91.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -924,12 +998,12 @@ function openInv(){if(!save)return;invInit();const cap=invCap(),c=CLS[save.cls],
  const _t=heroTier('torso'),tp=window.ASSETS&&(ASSETS['tp_'+save.cls+'_'+_t]||ASSETS['tp_'+save.cls]),fig=tp?`<img class="tpose" src="${tp.u}" alt="">`:'';
  let slots='';for(const sl of EQS){const p=FIGPOS[sl],k=save.eq[sl],it=IT[k],bad=it&&!itemOK(it);slots+=`<button class="eslot${invSel&&invSel.eq===sl?' sel':''}${bad?' bad':''}" data-iv="eq:${sl}" style="left:${p[0]}%;top:${p[1]}%;${it?'border-color:'+icol(it):''}" title="${it?it.n:SLOTN[slotOf(sl)]}">${it?`<img src="${iconURL(k)}" alt="">`:`<span>${SLOTN[slotOf(sl)]}</span>`}</button>`}
  let grid='';for(let i=0;i<cap;i++){const k=save.inv[i],it=IT[k];grid+=`<button class="islot${invSel&&invSel.i===i?' sel':''}${it&&isUp(k)?' up':''}" data-iv="${it?'bp:'+i:'x'}" ${it?`style="border-color:${icol(it)}" title="${it.n}"`:''}>${it?`<img src="${iconURL(k)}" alt="">`:''}</button>`}
- let info='<p class="sub" style="margin:0">Kliknij przedmiot, aby zobaczyć szczegóły. Dwuklik zakłada lub zdejmuje.</p>';
+ let info='<p class="sub ihint" style="margin:0">Kliknij przedmiot, aby zobaczyć szczegóły. Dwuklik zakłada lub zdejmuje.</p>';
  const sk=invSel?(invSel.eq?save.eq[invSel.eq]:save.inv[invSel.i]):null,si=IT[sk];
  if(si){const cmpk=invSel.eq?null:save.eq[slotTarget(si)],cmp=cmpk&&cmpk!==sk?IT[cmpk]:null,ok=itemOK(si),lvok=save.lvl>=si.lv;
-  info=`<div class="iinfo"><img src="${iconURL(sk)}" alt=""><div><b style="color:${icol(si)}">${si.n}</b><small>${irar(si)} · ${SLOTN[si.slot]}${si.cls?' · '+CLS[si.cls].name:''} · poziom ${si.lv}</small>${statLines(si,cmp)}${isGear(si)?(()=>{const c=durOf(sk),m=durMax(sk),r=c/m;return`<div style="color:${c<=0?'#ff5a4a':r<.25?'#ffb04a':'#a3abbd'}">Wytrzymałość ${Math.ceil(c)} / ${m}${c<=0?' – zniszczone, nie daje bonusów':''}</div>`})():''}${!ok?'<div style="color:#ff6a5a">Nie dla twojej klasy</div>':''}${!lvok?'<div style="color:#ff6a5a">Wymaga poziomu '+si.lv+'</div>':''}${cmp?`<small>porównanie z: ${cmp.n}</small>`:''}</div></div><div class="ibtns">${invSel.eq?`<button class="btn alt" data-iv="unequip">Zdejmij</button>`:`<button class="btn" data-iv="equip"${ok&&lvok?'':' disabled'}>Załóż</button><button class="btn alt" data-iv="drop">Wyrzuć</button>`}</div>`}
+  info=`<div class="idet"><button class="iclose" data-iv="x" aria-label="Zamknij opis">X</button><div class="iinfo"><img src="${iconURL(sk)}" alt=""><div><b style="color:${icol(si)}">${si.n}</b><small>${irar(si)} · ${SLOTN[si.slot]}${si.cls?' · '+CLS[si.cls].name:''} · poziom ${si.lv}</small>${statLines(si,cmp)}${isGear(si)?(()=>{const c=durOf(sk),m=durMax(sk),r=c/m;return`<div style="color:${c<=0?'#ff5a4a':r<.25?'#ffb04a':'#a3abbd'}">Wytrzymałość ${Math.ceil(c)} / ${m}${c<=0?' – zniszczone, nie daje bonusów':''}</div>`})():''}${!ok?'<div style="color:#ff6a5a">Nie dla twojej klasy</div>':''}${!lvok?'<div style="color:#ff6a5a">Wymaga poziomu '+si.lv+'</div>':''}${cmp?`<small>porównanie z: ${cmp.n}</small>`:''}</div></div><div class="ibtns">${invSel.eq?`<button class="btn alt" data-iv="unequip">Zdejmij</button>`:`<button class="btn" data-iv="equip"${ok&&lvok?'':' disabled'}>Załóż</button><button class="btn alt" data-iv="drop">Wyrzuć</button>`}</div></div>`}
  const ib=IB();
- panel('Ekwipunek',`<div class="invw"><div><div class="fig">${fig}${slots}</div><div class="istats">${c.name} · poz. ${save.lvl}<br>Obrażenia ${Math.round(s.dmg)} · Pancerz ${Math.round(s.def*100)}% · Kryt. ${Math.round(s.crit*100)}%<br>Zdrowie ${s.mhp} · Mana ${s.mmp}</div></div><div><h3 class="ih">Plecak <span>${save.inv.length} / ${cap}</span></h3><div class="igrid">${grid}</div>${info}</div></div>`,openInv)}
+ panel('Ekwipunek',`<div class="invw"><div data-tab="Postać"><div class="fig">${fig}${slots}</div><div class="istats">${c.name} · poz. ${save.lvl}<br>Obrażenia ${Math.round(s.dmg)} · Pancerz ${Math.round(s.def*100)}% · Kryt. ${Math.round(s.crit*100)}%<br>Zdrowie ${s.mhp} · Mana ${s.mmp}</div></div><div data-tab="Plecak"><h3 class="ih">Plecak <span>${save.inv.length} / ${cap}</span></h3><div class="igrid">${grid}</div>${info}</div></div>`,openInv)}
 function invAct(a){const sel=invSel;if(a.startsWith('eq:')){const sl=a.slice(3);if(!save.eq[sl]){invSel=null;openInv();return}if(sel&&sel.eq===sl&&performance.now()-(sel.t||0)<450){invSel=sel;invAct('unequip');return}invSel={eq:sl,t:performance.now()};sfx('ui');openInv();return}
  if(a.startsWith('bp:')){const i=+a.slice(3);if(sel&&sel.i===i&&performance.now()-(sel.t||0)<450){invAct('equip');return}invSel={i,t:performance.now()};sfx('ui');openInv();return}
  if(a==='x'){invSel=null;openInv();return}
@@ -951,7 +1025,7 @@ function stTake(i){const a=stLoad(),e=a[i];if(!e)return;if(save.inv.length>=invC
 function openStash(){if(!save)return;invInit();const a=stLoad(),cap=invCap(),cell=(k,i,act,d)=>{const it=IT[k];if(!it)return'<button class="islot" disabled></button>';const nd=d!=null&&isGear(it)?' · wytrzymałość '+Math.ceil(d)+'/'+durMax(k):'',dim=it.cls&&it.cls!==save.cls?'opacity:.55;':'';return`<button class="islot" data-a="${act}:${i}" style="border-color:${icol(it)}" title="${it.n} (${irar(it)}${it.cls?', '+CLS[it.cls].name:''}${nd})"><img src="${iconURL(k)}" alt="${it.n}" style="${dim}"></button>`};
  let sg='';for(let i=0;i<STCAP;i++){const e=a[i];sg+=e?cell(e.a?(mkInst(e.k+'#st~'+e.a),e.k+'#st~'+e.a):e.k,i,'stt',e.d):'<button class="islot" disabled></button>'}
  let bg='';for(let i=0;i<cap;i++){const k=save.inv[i];bg+=k?cell(k,i,'stp',k.includes('#')?durOf(k):null):'<button class="islot" disabled></button>'}
- panel('Skrzynia obozowa',`<p class="sub">Wspólna dla wszystkich twoich postaci – zostaje po zmianie klasy u Mistrza Gildii. Dotknij przedmiot w plecaku, żeby go schować, albo w skrzyni, żeby go wyjąć.</p><h3 class="ih">Plecak <span>${save.inv.length} / ${cap}</span></h3><div class="igrid">${bg}</div><h3 class="ih">Skrzynia <span>${a.length} / ${STCAP}</span></h3><div class="igrid">${sg}</div><div style="display:flex;gap:6px;margin:-4px 0 4px"><button class="btn alt" style="flex:1" data-a="stall"${save.inv.length&&a.length<STCAP?'':' disabled'}>Włóż wszystko</button><button class="btn alt" style="flex:1" data-a="stsort"${a.length>1?'':' disabled'}>Sortuj</button></div>`,openStash)}
+ panel('Skrzynia obozowa',`<p class="sub">Wspólna dla wszystkich twoich postaci – zostaje po zmianie klasy u Mistrza Gildii. Dotknij przedmiot w plecaku, żeby go schować, albo w skrzyni, żeby go wyjąć.</p><div data-tab="Plecak"><h3 class="ih">Plecak <span>${save.inv.length} / ${cap}</span></h3><div class="igrid">${bg}</div></div><div data-tab="Skrzynia"><h3 class="ih">Skrzynia <span>${a.length} / ${STCAP}</span></h3><div class="igrid">${sg}</div></div><div class="always" style="display:flex;gap:6px;margin:-4px 0 4px"><button class="btn alt" style="flex:1" data-a="stall"${save.inv.length&&a.length<STCAP?'':' disabled'}>Włóż wszystko</button><button class="btn alt" style="flex:1" data-a="stsort"${a.length>1?'':' disabled'}>Sortuj</button></div>`,openStash)}
 // zapasowa grafika skrzyni rysowana kodem (gra używa AS.stash z assets5.js, gdy jest wczytany)
 let STSPR=null;
 function stashSpr(open){const key=open?1:0;if(STSPR&&STSPR[key])return STSPR[key];STSPR=STSPR||[];
@@ -993,7 +1067,8 @@ function fbTop(){return fetch(FBU+':runQuery?key='+FB.k,{method:'POST',headers:{
 function recordScore(){if(!run||run.rec)return;run.rec=1;const p=run.pts|0;if(p<=0)return;const a=loadHS(),w=run.kind==='f'?(run.d.n||run.d.name||'Loch'):run.wk?'Wyzwanie tygodnia':'Losowe lochy';a.push({p,nm:save.name||'',cls:save.cls,lv:save.lvl,fl:run.floor,k:run.kills|0,w,v:VERSION,t:Date.now()});a.sort((x,y)=>y.p-x.p);try{localStorage.setItem(HSK,JSON.stringify(a.slice(0,10)))}catch(e){}
  fbSubmit({name:save.name||(CLS[save.cls]||{name:'Bohater'}).name,score:p,version:run.wk||VERSION,floor:run.floor|0,cls:save.cls,t:Math.floor(Date.now()/1000)});hsGt=0}
 const hsEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function renderHS(){const el=$('hslist');document.querySelectorAll('.hsb[data-hs]').forEach(b=>{const k=b.dataset.hs;b.classList.toggle('on',k===hsTab||(k==='v'&&hsVer));if(k==='v'){b.disabled=hsTab!=='g';b.textContent=hsVer?'Tylko '+VL:'Wszystkie wersje'}});
+function renderHS(){renderHSIn();fitTitle()}
+function renderHSIn(){const el=$('hslist');document.querySelectorAll('.hsb[data-hs]').forEach(b=>{const k=b.dataset.hs;b.classList.toggle('on',k===hsTab||(k==='v'&&hsVer));if(k==='v'){b.disabled=hsTab!=='g';b.textContent=hsVer?'Tylko '+VL:'Wszystkie wersje'}});
  if(hsTab==='l'){const a=loadHS();if(!a.length){el.innerHTML='<p class="hsn">Brak wyników. Zejdź do lochów i pokonaj potwory!</p>';return}
   el.innerHTML='<div class="hsw"><table class="hst"><tr><th>#</th><th>Bohater</th><th>Miejsce</th><th style="text-align:right">Punkty</th></tr>'+a.map((r,i)=>{const d=new Date(r.t),ds=d.toLocaleDateString('pl-PL');return`<tr><td>${i+1}</td><td>${hsEsc(r.nm||(CLS[r.cls]||{name:r.cls}).name)}<small>${r.nm?hsEsc((CLS[r.cls]||{name:r.cls}).name)+' · ':''}poz. ${r.lv|0}</small></td><td>${hsEsc(r.w)}<small>piętro ${r.fl|0} · ${r.k|0} zabitych · ${ds}${r.v?' · Alpha '+hsEsc(r.v):''}</small></td><td class="p">${r.p}</td></tr>`}).join('')+'</table></div>';return}
  const stale=Date.now()-hsGt>60000;
@@ -1728,7 +1803,7 @@ function backupText(){if(save)persist();const o={game:'lochy',v:VERSION,t:Date.n
 const bkClean=v=>typeof v==='string'?v.replace(/[<>&"']/g,''):Array.isArray(v)?v.map(bkClean):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[bkClean(k),bkClean(x)])):v;
 function backupParse(t){try{const o=JSON.parse(t);if(o&&o.game==='lochy'&&o.save&&CLS[o.save.cls]&&o.save.lvl>=1)return bkClean(o)}catch(e){}return null}
 let bkArm=null;
-function openBackup(){bkArm=null;const has=!!load();panel('Kopia zapisu',`<p class="sub">Postęp siedzi w tej przeglądarce. Zapisz kopię, żeby go nie stracić albo przenieść na inne urządzenie.</p><div class="rows">${has?row('Zapisz kopię do pliku','Postać, skrzynia i wyniki lokalne.','','Pobierz','bk:file',false)+row('Skopiuj kopię jako tekst','Można wkleić w wiadomości lub notatce.','','Kopiuj','bk:copy',false):''}</div><h3 class="ih">Wczytaj kopię</h3><input type="file" id="bkfile" accept=".json,.txt,application/json" style="margin:0 0 8px;max-width:100%"><textarea id="bktext" rows="4" placeholder="…albo wklej tutaj tekst kopii" style="width:100%;box-sizing:border-box;background:#0d1017;color:#fff;border:2px solid #5a6486;font:12px monospace"></textarea><button class="btn" data-a="bk:load" style="margin-top:8px">Wczytaj</button><p class="sub" id="bkmsg"></p>`,null);
+function openBackup(){bkArm=null;const has=!!load();panel('Kopia zapisu',`<p class="sub">Postęp siedzi w tej przeglądarce. Zapisz kopię, żeby go nie stracić albo przenieść na inne urządzenie.</p><div class="rows" data-tab="Zapisz">${has?row('Zapisz kopię do pliku','Postać, skrzynia i wyniki lokalne.','','Pobierz','bk:file',false)+row('Skopiuj kopię jako tekst','Można wkleić w wiadomości lub notatce.','','Kopiuj','bk:copy',false):''}</div><div data-tab="Wczytaj"><h3 class="ih">Wczytaj kopię</h3><input type="file" id="bkfile" accept=".json,.txt,application/json" style="margin:0 0 8px;max-width:100%"><textarea id="bktext" rows="4" placeholder="…albo wklej tutaj tekst kopii" style="width:100%;box-sizing:border-box;background:#0d1017;color:#fff;border:2px solid #5a6486;font:12px monospace"></textarea><button class="btn" data-a="bk:load" style="margin-top:8px">Wczytaj</button><p class="sub" id="bkmsg"></p></div>`,null);
  $('bkfile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$('bktext').value=t;bkArm=null})}}
 function backupAct(a){const msg=t=>{$('bkmsg').textContent=t};
  if(a==='file'){const u=URL.createObjectURL(new Blob([backupText()],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='lochy-zapis-'+dayStr()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);msg('Plik z kopią zapisany w pobranych.')}
@@ -1843,23 +1918,74 @@ function interact(){if(!target)return;const o=target;
  else if(o.k==='stairs'){sfx('stairs');dqAdd('stairs');run.pts=(run.pts|0)+30*run.floor;run.floor++;if(run.kind==='r'&&!run.wk&&run.floor>save.best){save.best=run.floor;persist()}if(run.wk&&(!save.wkb||save.wkb.id!==run.wk||run.floor>save.wkb.fl)){save.wkb={id:run.wk,fl:run.floor};persist()}loadFloor();mileFloor()}
  else if(o.k==='chest')openChest(o)
  else if(o.k==='stash')openStash()}
+/* ---------- dopasowanie okien do ekranu: kolumny → ciaśniej → zakładki → strony → pomniejszenie ---------- */
+const FIT={mem:{}};
+function fitBox(box,body,avail,key,cols){if(!box)return;
+ box.classList.remove('cols','compact','paged');box.style.zoom='';box.style.minHeight='';
+ box.querySelectorAll('.fh').forEach(e=>e.classList.remove('fh'));box.querySelectorAll('.ftabs,.fpager').forEach(e=>e.remove());
+ const h=()=>box.getBoundingClientRect().height,ok=()=>h()<=avail+1,done=()=>{fitSheet(box)};
+ if(ok())return done();
+ if(cols&&innerWidth>=700){box.classList.add('cols');if(ok())return done()}
+ box.classList.add('compact');if(ok())return done();
+ const shrink=()=>{for(let z=.95;z>.4&&!ok();z-=.05){box.style.zoom=z.toFixed(2);if(box.style.minHeight)box.style.minHeight=Math.floor(avail/z)+'px'}done()};
+ if(!body)return shrink();
+ const mem=FIT.mem[key]||(FIT.mem[key]={tab:0,page:0}),again=()=>{fitBox(box,body,avail,key,cols)};
+ const secs=[...body.querySelectorAll('[data-tab]')];let cur=null;
+ if(secs.length>1){mem.tab=Math.min(mem.tab,secs.length-1);cur=secs[mem.tab];for(const q of secs)q.classList.toggle('fh',q!==cur);
+  const bar=document.createElement('div');bar.className='tabs ftabs';secs.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.className='tab'+(i===mem.tab?' on':'');b.textContent=q.dataset.tab;b.onclick=e=>{e.stopPropagation();mem.tab=i;mem.page=0;sfx('ui');again()};bar.appendChild(b)});
+  const at=body===box?box.querySelector('[data-tab]'):body;at.parentNode.insertBefore(bar,at)}
+ // klocki, które można rozłożyć na strony (reszta, np. zakładki i złoto, jest na każdej)
+ const units=[],conts=[];
+ (function walk(el,inSec){for(const c of el.children){
+  if(c.matches('.tabs,.ftabs,.fpager,.always,.phead,h3:not(.ih),[data-t=back]')||c.matches('.sub')&&c.querySelector('.g')||c.matches('tr')&&c.querySelector('th'))continue;
+  if(c.matches('[data-tab]')){if(c===cur||!cur){conts.push(c);walk(c,true)}continue}
+  if(c.matches('.rows,.split,.invw,#hslist,.hsw,table,tbody')){conts.push(c);walk(c,inSec);continue}
+  if(cur&&!inSec&&mem.tab>0){c.classList.add('fh');continue}
+  units.push(c)}})(body,false);
+ if(ok()||units.length<2)return shrink();
+ const show=list=>{const on=new Set(list);for(const u of units)u.classList.toggle('fh',!on.has(u));for(let i=conts.length-1;i>=0;i--){const c=conts[i];c.classList.toggle('fh',!!c.children.length&&[...c.children].every(x=>x.classList.contains('fh')))}};
+ const pg=document.createElement('div');pg.className='fpager';
+ pg.innerHTML='<button type="button" aria-label="Poprzednia strona">◀</button><span>1 / 9</span><button type="button" aria-label="Następna strona">▶</button>';
+ box.classList.add('paged');const back=box.querySelector(':scope>[data-t=back]'),head=box.querySelector(':scope>.phead');
+ // na niskim ekranie (telefon poziomo) przyciski stron siedzą w nagłówku i nie zabierają wysokości
+ if(head&&innerHeight<520)head.insertBefore(pg,head.lastElementChild);else box.insertBefore(pg,back);
+ const pages=[];let page=[];
+ for(const u of units){show([...page,u]);if(!ok()&&page.length){const last=page[page.length-1],carry=page.length>1&&last.matches('h3')?[page.pop()]:[];pages.push(page);page=[...carry,u]}else page.push(u)}
+ pages.push(page);
+ if(pages.length<2){pg.remove();box.classList.remove('paged');show(units);return shrink()}
+ let max=0;for(const p of pages){show(p);max=Math.max(max,h())}
+ const act=document.activeElement,hit=pages.findIndex(p=>p.some(u=>act&&act!==document.body&&u.contains(act)));
+ const[prev,label,next]=pg.children;
+ const go=n=>{mem.page=Math.max(0,Math.min(pages.length-1,n));show(pages[mem.page]);label.textContent=(mem.page+1)+' / '+pages.length;prev.disabled=!mem.page;next.disabled=mem.page===pages.length-1;fitSheet(box)};
+ prev.onclick=e=>{e.stopPropagation();sfx('ui');go(mem.page-1)};next.onclick=e=>{e.stopPropagation();sfx('ui');go(mem.page+1)};
+ go(hit>=0?hit:mem.page);
+ box.style.minHeight=Math.floor(Math.min(max,avail))+'px';if(!ok())shrink()}
+// karta przedmiotu na małym ekranie: na dole, a jeśli zasłoniłaby wybrany przedmiot — na górze
+function fitSheet(box){const d=box.querySelector('.idet');if(!d)return;d.classList.remove('top');const sel=box.querySelector('.islot.sel,.eslot.sel');
+ if(sel&&box.classList.contains('compact')&&sel.getClientRects().length&&sel.getBoundingClientRect().bottom>d.getBoundingClientRect().top)d.classList.add('top')}
+function ovH(el){const c=getComputedStyle(el);return el.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)}
+function fitPanel(){const o=$('panel');if(o.hidden)return;const t=$('pbody').querySelector('.tab.on');
+ fitBox(o.firstElementChild,$('pbody'),ovH(o),$('ptitle').textContent+'|'+(t?t.dataset.a:''),!$('pbody').querySelector('.invw,.igrid'))}
+function fitMenu(){const o=$('menu');if(!o.hidden)fitBox(o.firstElementChild,null,ovH(o))}
+function fitTitle(){if($('title').hidden)return;for(const id of['tmenu','topt','thsc','tcred']){const e=$(id);if(e.hidden)continue;const a=$('tui').getBoundingClientRect().bottom-8-(id==='tmenu'?0:4);fitBox(e,id==='tmenu'?null:e,a,id)}}
+function fitAll(){fitMenu();fitTitle();fitPanel()}
+addEventListener('resize',()=>requestAnimationFrame(fitAll));
+if(document.fonts){document.fonts.ready.then(fitAll);document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',fitAll)}
 let refresh=null;
-function panel(title,html,rf){sfx('ui');$('ptitle').textContent=title;$('pbody').innerHTML=html;$('panel').hidden=false;paused=true;refresh=rf||null}
-function closePanel(){invSel=null;if(state==='dead'){enterCamp()}$('panel').hidden=true;paused=false;refresh=null;resetArmed=false}
+function panel(title,html,rf){sfx('ui');$('ptitle').textContent=title;$('pbody').innerHTML=html;$('panel').hidden=false;paused=true;refresh=rf||null;fitPanel()}
+function closePanel(){FIT.mem={};invSel=null;if(state==='dead'){enterCamp()}$('panel').hidden=true;paused=false;refresh=null;resetArmed=false}
 function row(n,d,have,btn,a,dis,lock){return`<div class="row${lock?' lock':''}"><div><b>${n}</b><small>${d}</small></div><span class="have">${have}</span><button class="btn" data-a="${a}"${dis?' disabled':''}>${btn}</button></div>`}
 let shopTab='buy',smithTab='up',fairyTab='buy';
 const tabsH=(w,cur,l)=>`<div class="tabs" style="clear:both">${l.map(([id,n])=>`<button class="tab${cur===id?' on':''}" data-a="tab:${w}:${id}">${n}</button>`).join('')}</div>`;
 const SMS=['weapon','head','torso','hands','legs','feet'];
-const PGN=4;let shopPg=0,smithPg=0,repPg=0,sAll=null;
-function pager(w,n,cur){const t=Math.ceil(n/PGN);if(t<2)return'';let h='<div class="tabs" style="margin:10px 0 0;justify-content:center">';for(let i=0;i<t;i++)h+=`<button class="tab${i===cur?' on':''}" style="flex:0 0 auto;min-width:44px" data-a="pg:${w}:${i}">${i+1}</button>`;return h+'</div>'}
-const pgOf=(w,n)=>{const t=Math.max(1,Math.ceil(n/PGN));let c=w==='shop'?shopPg:w==='smith'?smithPg:repPg;c=Math.min(c,t-1);if(w==='shop')shopPg=c;else if(w==='smith')smithPg=c;else repPg=c;return c};
+let sAll=null;
 const sallBtn=(w,n,g)=>`<button class="btn alt" style="margin-top:10px;width:100%"${n?'':' disabled'} data-a="sall:${w}">${sAll===w?'Na pewno? Kliknij ponownie ('+g+' zł)':'Sprzedaj wszystko ('+n+') za '+g+' zł'}</button>`;
-const sellRows=(flt,emp,w)=>{const L0=save.inv.map((k,i)=>[k,i]).filter(([k])=>flt(IT[k])),pg=pgOf(w,L0.length),L=L0.slice(pg*PGN,pg*PGN+PGN),LS=L0.filter(([k])=>!IT[k].uniq),tot=LS.reduce((a,[k])=>a+sellPrice(k),0);return sallBtn(w,LS.length,tot).replace('margin-top:10px','margin:0 0 10px')+(L.length?L.map(([k,i])=>{const it=IT[k];return row(`<img src="${iconURL(k)}" alt="" style="width:24px;height:24px;image-rendering:auto;vertical-align:middle;margin-right:6px"><span style="color:${icol(it)}">${it.n}</span>`,`${irar(it)} · ${SLOTN[it.slot]}${it.cls?' · '+CLS[it.cls].name:''}`,'',`Sprzedaj ${sellPrice(k)} zł`,'sell:'+i,false)}).join(''):`<p class="sub">${emp}</p>`)+pager(w,L0.length,pg)};
+const sellRows=(flt,emp,w)=>{const L=save.inv.map((k,i)=>[k,i]).filter(([k])=>flt(IT[k])),L0=L,LS=L0.filter(([k])=>!IT[k].uniq),tot=LS.reduce((a,[k])=>a+sellPrice(k),0);return sallBtn(w,LS.length,tot).replace('margin-top:10px','margin:0 0 10px')+(L.length?L.map(([k,i])=>{const it=IT[k];return row(`<img src="${iconURL(k)}" alt="" style="width:24px;height:24px;image-rendering:auto;vertical-align:middle;margin-right:6px"><span style="color:${icol(it)}">${it.n}</span>`,`${irar(it)} · ${SLOTN[it.slot]}${it.cls?' · '+CLS[it.cls].name:''}`,'',`Sprzedaj ${sellPrice(k)} zł`,'sell:'+i,false)}).join(''):`<p class="sub">${emp}</p>`)};
 function openShop(){panel('Handlarz',`<p class="sub">„Mikstury, świeże jak poranna rosa!” Masz <b class="g">${save.gold} zł</b>.</p>${tabsH('shop',shopTab,[['buy','Kup'],['sell','Sprzedaj ('+save.inv.length+')']])}${shopTab==='buy'?`<div class="rows">${row('Mikstura życia','Leczy połowę zdrowia. Klawisz Q.',save.pots.hp+' / 9',save.pots.hp>=9?'Pełno':'25 zł','buy:hp',save.pots.hp>=9||save.gold<25)}${row('Mikstura many','Odnawia 60% many. Klawisz R.',save.pots.mp+' / 9',save.pots.mp>=9?'Pełno':'20 zł','buy:mp',save.pots.mp>=9||save.gold<20)}${['c_b0','c_b1','c_b2'].map(k=>{const it=IT[k];return row(`<img src="${iconURL(k)}" alt="" style="width:24px;height:24px;image-rendering:auto;vertical-align:middle;margin-right:6px">${it.n}`,`Pojemnik: +${it.st.cap} miejsc w plecaku. Załóż go w ekwipunku (3 miejsca na pojemniki).`,'',it.price+' zł','bag:'+k,save.gold<it.price||save.inv.length>=invCap())}).join('')}</div>`:`<h3 class="ih">Skup przedmiotów <span>${save.inv.length} / ${invCap()}</span></h3><div class="rows">${sellRows(()=>true,'Plecak jest pusty. Przedmioty znajdziesz na potworach i w skrzyniach.','shop')}</div>`}`,openShop)}
 function repList(){const seen=new Set(),L=[];for(const k of [...GEAR.map(sl=>save.eq[sl]),...save.inv]){if(!k||!IT[k]||!isGear(IT[k])||seen.has(k))continue;seen.add(k);if(repCost(k)>0)L.push(k)}return L}
-function repHTML(){const L0=repList(),pg=pgOf('rep',L0.length),L=L0.slice(pg*PGN,pg*PGN+PGN),tot=L0.reduce((a,k)=>a+repCost(k),0);
+function repHTML(){const L=repList(),L0=L,tot=L0.reduce((a,k)=>a+repCost(k),0);
  const rows=L.length?L.map(k=>{const it=IT[k],c=durOf(k),m=durMax(k),w=Object.values(save.eq).includes(k),cs=repCost(k);return row(`<img src="${iconURL(k)}" alt="" style="width:24px;height:24px;image-rendering:auto;vertical-align:middle;margin-right:6px"><span style="color:${icol(it)}">${it.n}</span>`,`${w?'Założone · ':''}Wytrzymałość <span style="color:${c<=0?'#ff5a4a':c<m*.25?'#ffb04a':'#a3abbd'}">${Math.ceil(c)} / ${m}</span>${c<=0?' · zniszczone':''}`,'',cs+' zł','rep:'+k,save.gold<cs)}).join(''):'<p class="sub">Wszystko jest w dobrym stanie. Broń i zbroja zużywają się podczas walki.</p>';
- return`<h3 class="ih">Naprawa sprzętu <span>koszt = połowa ceny</span></h3><div class="rows"><button class="btn alt" style="margin:0 0 10px;width:100%" data-a="repall"${L0.length&&save.gold>=tot?'':' disabled'}>Napraw wszystko (${tot} zł)</button>${rows}${pager('rep',L0.length,pg)}</div>`}
+ return`<h3 class="ih">Naprawa sprzętu <span>koszt = połowa ceny</span></h3><div class="rows"><button class="btn alt" style="margin:0 0 10px;width:100%" data-a="repall"${L0.length&&save.gold>=tot?'':' disabled'}>Napraw wszystko (${tot} zł)</button>${rows}</div>`}
 function openSmith(){tut('smith');const c=CLS[save.cls],s=stats(true),wc=Math.round(60*Math.pow(1.55,save.wpn)),ac=Math.round(50*Math.pow(1.55,save.arm)),nd=(c.dmg+(save.lvl-1)*c.dmgL+IB().dmg)*(1+(save.wpn+1)*.18);
  panel('Kowal',`<p class="sub">„Dobra stal nie pyta o cenę.” Masz <b class="g">${save.gold} zł</b>.</p>${tabsH('smith',smithTab,[['up','Ulepszenia'],['rep','Naprawa ('+repList().length+')'],['sell','Skup ('+save.inv.filter(k=>SMS.includes(IT[k].slot)).length+')']])}${smithTab==='rep'?repHTML():smithTab==='up'?`<div class="rows">${row(c.wpn+' +'+save.wpn,`Obrażenia ${Math.round(s.dmg)} → ${Math.round(nd)}`,'poz. '+save.wpn+'/10',save.wpn>=10?'Maks.':wc+' zł','up:wpn',save.wpn>=10||save.gold<wc)}${row('Pancerz +'+save.arm,`Zdrowie ${s.mhp} → ${s.mhp+16} · redukcja obrażeń ${Math.round(s.def*100)}% → ${Math.round(Math.min(.5,(save.arm+1)*.04)*100)}%`,'poz. '+save.arm+'/10',save.arm>=10?'Maks.':ac+' zł','up:arm',save.arm>=10||save.gold<ac)}</div>`:`<h3 class="ih">Skup broni i zbroi <span>${save.inv.length} / ${invCap()}</span></h3><div class="rows">${sellRows(it=>SMS.includes(it.slot),'Nie masz broni ani zbroi na sprzedaż.','smith')}</div>`}`,openSmith)}
 function openPause(){panel('Menu',`<p class="sub">Gra jest wstrzymana.</p><div class="rows">${row('Wróć do gry','Zamknij menu i graj dalej.','','Wróć','camp',false)}${row('Zadania dnia',save.dq&&save.dq.all?'Komplet na dziś zrobiony.':'Trzy zadania z nagrodami. Odbierasz je w obozie, u barda przy scenie.',dq().q.filter(q=>q.p>=q.n).length+' / 3','Pokaż','quests',false)}${save.lvl>=10||talUsed()?row('Talenty',talPts()?'Masz talent do wybrania!':'Twoje wybrane talenty.',talPts()?'+'+talPts():'','Otwórz','talents',false):''}${row('Kroniki','Osiągnięcia z nagrodami i bestiariusz pokonanych potworów.',Object.keys(save.ach||{}).length+' / '+ACH.length,'Otwórz','chron',false)}${row('Kopia zapisu','Zapisz postęp do pliku lub wczytaj na innym urządzeniu.','','Otwórz','backup',false)}${row('Gra wieloosobowa',NET.on?'Pokój „'+escH(NET.code)+'”, graczy w pokoju: '+(1+Object.keys(NET.peers).length)+'.':'Zagraj z 2–3 znajomymi przez internet (wersja alfa).','','Otwórz','mp',false)}${row('Grafika',GL.ok?'Wysoka: światło WebGL2 z cieniami od ścian, poświata, mgła i cząsteczki. Średnia: bez cieni i poświaty. Prosta: stary tryb Canvas 2D.':'Ta przeglądarka nie obsługuje WebGL2, działa grafika prosta.',GL.ok?GQN[GQ]:'Prosta','Zmień','gfx',!GL.ok)}${row('Wróć do ekranu głównego','Wynik z tej wyprawy zostanie zapisany. Postęp bohatera zapisuje się sam.','','Wyjdź','home',false)}</div>`,null)}
@@ -1893,13 +2019,13 @@ let wkTop=null,wkErr=false;
 function fbWeek(id){return fetch(FBU+':runQuery?key='+FB.k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],where:{fieldFilter:{field:{fieldPath:'version'},op:'EQUAL',value:{stringValue:id}}},limit:300}})}).then(x=>{if(!x.ok)throw 0;return x.json()}).then(a=>a.filter(o=>o.document).map(o=>{const f=o.document.fields||{},g=k=>f[k]?(f[k].stringValue!==undefined?f[k].stringValue:+f[k].integerValue):'';return{name:g('name'),score:g('score'),floor:g('floor'),cls:g('cls')}}))}
 function openWeekTop(){const id=weekId();if(!wkTop||wkTop.id!==id){wkTop={id,a:null};wkErr=false;flushHSQ();fbWeek(id).then(a=>{const best={};for(const r of a)if(!best[r.name]||r.score>best[r.name].score)best[r.name]=r;wkTop.a=Object.values(best).sort((x,y)=>y.score-x.score).slice(0,20)}).catch(()=>{wkErr=true}).then(()=>{if(!$('panel').hidden&&$('ptitle').textContent==='Ranking tygodnia')openWeekTop()})}
  const a=wkTop.a;panel('Ranking tygodnia',`<p class="sub">Ten sam loch dla wszystkich graczy, do końca niedzieli.</p>${wkErr?'<p class="sub">Nie udało się połączyć z listą. Sprawdź internet.</p>':!a?'<p class="sub">Wczytywanie…</p>':!a.length?'<p class="sub">Jeszcze nikt nie ma wyniku w tym tygodniu. Bądź pierwszy!</p>':'<div class="rows">'+a.map((r,i)=>row((i+1)+'. '+escH(r.name),escH((CLS[r.cls]||{name:r.cls}).name)+' · piętro '+(r.floor|0),r.score+' pkt','Wejdź','weekly',false)).join('').replace(/<button[^>]*>Wejdź<\/button>/g,'<span></span>')+'</div>'}<button class="btn" data-a="weekly">Wejdź do wyzwania</button>`,null)}
-function openGate(){let h='<p class="sub">Stałe lochy mają zawsze ten sam układ i bossa na ostatnim piętrze. Losowe lochy tworzą się od nowa przy każdym wejściu i nie mają końca.</p><div class="rows">';
+function openGate(){let h='<p class="sub">Stałe lochy mają zawsze ten sam układ i bossa na ostatnim piętrze. Losowe lochy tworzą się od nowa przy każdym wejściu i nie mają końca.</p><div class="rows" data-tab="Lochy stałe">';
  DUN.forEach((d,i)=>{const unl=i===0||save.done[DUN[i-1].id],done=save.done[d.id],c=unl&&save.cp&&save.cp[d.id];h+=row(d.name+(done?' <span class="done">✓</span>':''),`Poziom ${d.lvl}–${d.lvl+d.floors} · ${d.floors} piętra · boss: ${EN[d.boss].n}<br>${OFR[d.id].txt} Zbierz ${ofText(OFR[d.id])}.${c?` <br><button class="btn alt" data-a="run:f:${d.id}">Od początku</button>`:''}`,unl?(done?'ukończony':'otwarty'):'zablokowany',c?'Piętro '+c.fl:unl?'Wejdź':'Zamknięte',c?'cp:'+d.id:'run:f:'+d.id,!unl,!unl)});
+ h+='</div><div class="rows" data-tab="Losowe i tydzień">';
  const L=Math.max(1,save.lvl-1);const cr=save.cp&&save.cp.r,ms=save.rcp,wb=save.wkb&&save.wkb.id===weekId()?save.wkb.fl:0;h+=row('Wyzwanie tygodnia',`Ten sam loch dla wszystkich graczy, nowy co poniedziałek. Wrogowie od poziomu ${WLVL}. <br><button class="btn alt" data-a="wtop">Ranking</button>`,wb?'twoje piętro: '+wb:'','Wejdź','weekly',false);h+=row('Losowe Lochy',`Wrogowie od poziomu ${L}, z każdym piętrem silniejsi. Elitarne potwory dają więcej łupów.Co 5 pięter skrzynia i punkt startu.${cr||ms?' <br>':''}${cr?'<button class="btn alt" data-a="run:r">Od początku</button> ':''}${ms?`<button class="btn alt" data-a="mile">Od piętra ${ms.fl}</button>`:''}`,'rekord: '+save.best,cr?'Piętro '+cr.fl:'Wejdź',cr?'cp:r':'run:r',false)+'</div>';panel('Brama Lochów',h,openGate)}
 $('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const[k,v,w]=b.dataset.a.split(':');
  const wasAll=sAll;if(k!=='sall')sAll=null;
- if(k==='tab'){if(v==='chron')chTab=w;else if(v==='shop')shopTab=w;else if(v==='smith')smithTab=w;else fairyTab=w;shopPg=smithPg=repPg=0;sfx('ui')}
- else if(k==='pg'){if(v==='shop')shopPg=+w;else if(v==='smith')smithPg=+w;else repPg=+w;sfx('ui')}
+ if(k==='tab'){if(v==='chron')chTab=w;else if(v==='shop')shopTab=w;else if(v==='smith')smithTab=w;else fairyTab=w;sfx('ui')}
  else if(k==='gfx'){setGfx(GQ>0?GQ-1:2);sfx('ui');openPause();return}
  else if(k==='mp'){openMP();return}
  else if(k==='mpjoin'){netJoin(($('mpcode')||{}).value);return}
@@ -1964,7 +2090,7 @@ function titleInit(){const A=window.ASSETS||{};document.documentElement.style.se
  const go=e=>{if(!TS.on||TS.stage!=='press'||!$('menu').hidden)return;if(e&&e.type==='keydown'&&['Tab','Shift','Alt','Control','Meta'].includes(e.key))return;if(e&&e.preventDefault&&e.type!=='keydown')e.preventDefault();titleStage('menu');sfx('gate')};
  addEventListener('keydown',go);$('title').addEventListener('pointerup',go)}
 function titleStage(st){TS.stage=st;$('press').hidden=st!=='press';$('tmenu').hidden=st!=='menu';$('topt').hidden=st!=='opt';$('tcred').hidden=st!=='cred';$('thsc').hidden=st!=='hs';
- const f=st==='menu'?document.querySelector('#tmenu .tbtn'):st!=='press'?document.querySelector('#t'+(st==='opt'?'opt':st==='hs'?'hsc':'cred')+' .tbtn'):null;if(f&&!touchMode)setTimeout(()=>f.focus({preventScroll:true}),30)}
+ const f=st==='menu'?document.querySelector('#tmenu .tbtn'):st!=='press'?document.querySelector('#t'+(st==='opt'?'opt':st==='hs'?'hsc':'cred')+' .tbtn'):null;fitTitle();if(f&&!touchMode)setTimeout(()=>f.focus({preventScroll:true}),30)}
 let mpAfter=false;
 function titleAct(k){sfx('ui');if(k==='mp'){mpAfter=true;$('tmenu').hidden=true;showMenu()}else if(k==='play'){mpAfter=false;$('tmenu').hidden=true;showMenu()}else if(k==='opt')titleStage('opt');else if(k==='cred')titleStage('cred');else if(k==='hs'){renderHS();titleStage('hs')}else if(k==='back')titleStage('menu')}
 function showTitle(st){SND.init();$('title').hidden=false;$('zb').hidden=true;$('sb').hidden=true;$('ib').hidden=true;$('menu').hidden=true;state='menu';if(!TS.on){TS.on=true;TS.t0=performance.now()}titleStage(st||'press')}
@@ -2010,7 +2136,7 @@ function selClass(k,focus){TS.sel=k;const c=CLS[k],MX={hp:150,mp:120,dmg:17,spd:
  document.querySelectorAll('.ctab').forEach(b=>{const on=b.dataset.c===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;if(on&&focus)b.focus({preventScroll:true})});
  const bar=(n,v,m,col)=>`<div class="bar"><span>${n}</span><i><b style="width:${Math.round(v/m*100)}%;background:${col}"></b></i><span>${v}</span></div>`;
  $('cpanel').innerHTML=`<div class="cstage"><canvas id="cprev" width="48" height="36"></canvas></div><div class="cinfo"><h2>${c.name}</h2><div class="bars">${bar('Zdrowie',c.hp,MX.hp,'linear-gradient(90deg,#a3241f,#ff5a4a)')}${bar('Mana',c.mp,MX.mp,'linear-gradient(90deg,#1f4ea3,#5aa9ff)')}${bar('Atak',c.dmg,MX.dmg,'linear-gradient(90deg,#a37a1f,#f5c542)')}${bar('Szybkość',c.spd,MX.spd,'linear-gradient(90deg,#2a8a4a,#7be08a)')}</div><p>${c.desc}</p><p class="sk">Broń: <b>${c.wpn}</b> · Umiejętność: <b>${c.sk}</b> (${c.skc} many)</p><button class="tbtn nine" id="cpick">Wybierz: ${c.name}</button></div>`;
- $('cpick').onclick=()=>pickClass(k);if(focus)sfx('ui')}
+ $('cpick').onclick=()=>pickClass(k);if(focus)sfx('ui');fitMenu()}
 let pendCls=null;
 function pickClass(k){pendCls=k;sfx('ui');panel('Imię bohatera',`<p class="sub">Jak masz na imię, ${CLS[k].name==='Wojownik'?'wojowniku':CLS[k].name==='Mag'?'magu':'łuczniku'}? Imię pojawi się w grze i w tabeli High Score.</p><div class="rows"><div class="row"><input id="pname" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Wpisz imię" style="grid-column:1/-1;width:100%;box-sizing:border-box;background:#0d1017;color:#fff;border:2px solid #5a6486;padding:12px;font:16px monospace"></div><div class="row"><div><b>Gotowe?</b><small>Maks. 14 znaków.</small></div><span class="have"></span><button class="btn" data-a="name">Zaczynamy</button></div></div>`,null);const el=$('pname');if(el){el.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();startNamed()}};setTimeout(()=>el.focus(),30)}}
 function startNamed(){const k=pendCls;if(!k)return;const el=$('pname'),n=(el?el.value:'').replace(/[<>&"]/g,'').trim().slice(0,14);sfx('lvl');save=DEF(k);save.name=n||CLS[k].name;P=newPlayer(0,0);persist();pendCls=null;closePanel();enterCamp();if(mpAfter){mpAfter=false;openMP()}}
@@ -2598,12 +2724,12 @@ function openMP(){const rc=()=>{try{return localStorage.getItem('lochy_mp')||''}
  if(NET.err)h+=`<p class="sub" style="color:#ff6a5a">${escH(NET.err)}</p>`;
  if(!NET.on){if(!LB.busy&&Date.now()-LB.t>10000)lbFetch();
   const inp='width:100%;box-sizing:border-box;padding:8px;background:#1b202b;color:#fff;border:2px solid #2f3546;font:inherit';
-  h+=`<div class="rows"><div class="row"><div><b>Dostępne pokoje</b><small>${LB.busy&&!LB.list.length?'Szukam pokoi…':LB.err?escH(LB.err):LB.list.length?'Wybierz pokój. Zamknięte (🔒) wymagają hasła – wpisz je poniżej.':'Brak otwartych pokoi. Załóż swój poniżej.'}</small></div><span class="have"></span><button class="btn alt" data-a="mprefresh">Odśwież</button></div>`;
+  h+=`<div class="rows" data-tab="Dołącz do gry"><div class="row"><div><b>Dostępne pokoje</b><small>${LB.busy&&!LB.list.length?'Szukam pokoi…':LB.err?escH(LB.err):LB.list.length?'Wybierz pokój. Zamknięte (🔒) wymagają hasła – wpisz je poniżej.':'Brak otwartych pokoi. Załóż swój poniżej.'}</small></div><span class="have"></span><button class="btn alt" data-a="mprefresh">Odśwież</button></div>`;
   h+=LB.list.map(r=>{const full=r.n>=3,old=r.v!==VERSION;return row((r.lock?'🔒 ':'')+escH(r.name||'Pokój'),'Założył: '+escH(r.host)+' · graczy '+r.n+'/3'+(old?' · inna wersja gry ('+escH(r.v)+')':''),'',full?'Pełny':old?'Inna wersja':'Dołącz','mpjl:'+r.id,full||old||NET.busy)}).join('');
   h+=`<div class="row"><div><b>Hasło do pokoju</b><small>Tylko do dołączenia do zamkniętego pokoju z listy.</small></div><span class="have"></span><input id="mpjpass" type="password" maxlength="32" autocomplete="new-password" value="${escH(NET.jPass||'')}" oninput="NET.jPass=this.value" style="width:130px;padding:8px;background:#1b202b;color:#fff;border:2px solid #2f3546;font:inherit"></div>`;
-  h+=`<div class="row"><div><b>Załóż pokój</b><small>${NET.busy?'Łączenie… może potrwać do kilkunastu sekund.':'Nazwa widoczna na liście. Hasło (opcjonalne) zamyka pokój przed obcymi. Do 3 graczy.'}</small></div><span class="have"></span><button class="btn" data-a="mpcreate"${NET.busy?' disabled':''}>Załóż</button></div>`;
-  h+=`<div style="display:flex;gap:8px;margin:0 0 8px"><input id="mpname" maxlength="24" placeholder="Nazwa pokoju" value="${escH(NET.fName||'')}" oninput="NET.fName=this.value" style="${inp}"><input id="mppass" type="password" maxlength="32" autocomplete="new-password" placeholder="Hasło (opcjonalnie)" value="${escH(NET.fPass||'')}" oninput="NET.fPass=this.value" style="${inp}"></div>`;
-  h+=`<div class="row"><div><b>Dołącz kodem</b><small>Dla znajomych bez listy: wspólny kod (bez hasła).</small></div><span class="have"></span><input id="mpcode" maxlength="16" value="${escH(NET.code||rc()||new URLSearchParams(location.search).get('room')||rnd4())}" style="width:110px;padding:8px;background:#1b202b;color:#fff;border:2px solid #2f3546;font:inherit"><button class="btn alt" data-a="mpjoin"${NET.busy?' disabled':''}>Dołącz</button></div></div>`}
+  h+=`<div class="row"><div><b>Dołącz kodem</b><small>Dla znajomych bez listy: wspólny kod (bez hasła).</small></div><span class="have"></span><input id="mpcode" maxlength="16" value="${escH(NET.code||rc()||new URLSearchParams(location.search).get('room')||rnd4())}" style="width:110px;padding:8px;background:#1b202b;color:#fff;border:2px solid #2f3546;font:inherit"><button class="btn alt" data-a="mpjoin"${NET.busy?' disabled':''}>Dołącz</button></div></div>`;
+  h+=`<div class="rows" data-tab="Załóż pokój"><div class="row"><div><b>Załóż pokój</b><small>${NET.busy?'Łączenie… może potrwać do kilkunastu sekund.':'Nazwa widoczna na liście. Hasło (opcjonalne) zamyka pokój przed obcymi. Do 3 graczy.'}</small></div><span class="have"></span><button class="btn" data-a="mpcreate"${NET.busy?' disabled':''}>Załóż</button></div>`;
+  h+=`<div style="display:flex;gap:8px;margin:0 0 8px"><input id="mpname" maxlength="24" placeholder="Nazwa pokoju" value="${escH(NET.fName||'')}" oninput="NET.fName=this.value" style="${inp}"><input id="mppass" type="password" maxlength="32" autocomplete="new-password" placeholder="Hasło (opcjonalnie)" value="${escH(NET.fPass||'')}" oninput="NET.fPass=this.value" style="${inp}"></div></div>`}
  else{const L=Object.entries(NET.peers);h+=`<div class="rows"><div class="row"><div><b>Pokój: ${escH(NET.title||NET.code)}</b><small>${NET.mine?'Widoczny na liście pokoi'+(NET.mine.lock?' (z hasłem)':'')+'. ':''}Kod: ${escH(NET.code)}${NET.mine&&NET.mine.lock?' (wejście tylko z hasłem)':''}</small></div><span class="have"></span><button class="btn alt" data-a="mpleave">Wyjdź z pokoju</button></div>`;
   h+=L.length?L.map(([id,g])=>{const same=g.ctx===myCtx(),can=g.ctx&&g.ctx!=='menu'&&!same&&P;return row(escH(g.nm)+' · '+(CLS[g.cls]?CLS[g.cls].name:'')+' · poz. '+g.lv,(g.ctx==='menu'?'W menu':ctxName(g))+(same?' · z tobą':'')+(g.via?' · '+g.via:'')+(g.ping!=null?' · '+g.ping+' ms':''),'',can?'Idź do niego':same?'Razem':'—','mpgo:'+id,!can)}).join(''):'<p class="sub">Nikogo jeszcze nie ma. Czekam na znajomych…</p>';h+='</div>'}
  if(NET.relay)h+='<p class="sub" style="color:#ffd257;font:11px monospace">'+escH(NET.relay)+'</p>';if(NET.log.length)h+='<div style="margin-top:10px;padding:8px;background:#0c0e13;font:11px monospace;color:#9aa3b8;white-space:pre-wrap">'+NET.log.map(escH).join('\n')+'</div>';
