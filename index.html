@@ -632,7 +632,7 @@ function genCamp(){
  for(let i=trees.length;i--;){const q=trees[i];if(q.x>26&&q.y>10&&q.y<18){t[I(q.x,q.y)]=3;trees.splice(i,1)}}
  for(let y=13;y<16;y++)for(let x=28;x<33;x++)t[I(x,y)]=5;for(let x=22;x<26;x++)t[I(x,12)]=5;
  const objs=stalls.filter(s=>s.who).map(s=>({k:'npc',who:s.who,label:s.label,x:s.nx*T,y:(s.y+s.h+.75)*T,face:1}));
- objs.push({k:'gate',x:17*T,y:3*T+4,label:'BRAMA LOCHÓW'},{k:'fire',x:17*T,y:15*T},{k:'forge',x:6.5*T-3.75,y:7*T+.8},{k:'sign',x:15.6*T,y:14*T-2},{k:'stash',x:13.2*T,y:13.85*T});
+ objs.push({k:'gate',x:17*T,y:3*T+4,label:'BRAMA LOCHÓW'},{k:'fire',x:17*T,y:15*T},{k:'forge',x:6.5*T-3.75,y:7*T+.8},{k:'sign',x:15.6*T,y:14*T-2},{k:'stash',x:13.2*T,y:13.85*T},{k:'xportal',cls:'archer',lbl:'PORTAL WYPRAW',x:12.5*T,y:10*T});
  objs.push({k:'stage',x:STG.x,y:STG.y},{k:'folk',who:'dancer',x:STG.dx,y:STG.dy},{k:'horse',x:HRS.x,y:HRS.y},{k:'folk',who:'bard',x:STG.x-22,y:STG.y-4},{k:'folk',who:'bogna',x:26.6*T,y:16.9*T},{k:'folk',who:'zbyszko',x:27*T,y:15*T},{k:'folk',who:'mirosz',x:30.9*T,y:18.1*T,face:-1});
  const torches=[3,7,11,23,27,31].map(x=>({x:x*T+8,y:2*T+7}));
  return{w:W,h:H,t,theme:'camp',objs,spawns:[],torches,deco:[],trees,stalls,start:{x:17*T,y:19*T},kind:'camp',lamps:stalls.filter(s=>s.who).map(s=>({x:s.nx*T,y:(s.y+s.h)*T}))};
@@ -1088,7 +1088,7 @@ function setMap(m){map=m;if(!m.cv)m.cv=renderMap(m);objs=m.objs;enemies=[];projs
  m.explored=new Uint8Array(m.w*m.h);mm=document.createElement('canvas');mm.width=m.w;mm.height=m.h;mmg=mm.getContext('2d');
  P.x=m.start.x;P.y=m.start.y;if(NET.on)placeSlot()}
 function enterCamp(mode){xForfeit();if(mode!=='scroll')recordScore();setTouchIcons();$('menu').hidden=true;hideTitle();invInit();$('ib').hidden=false;$('zb').hidden=false;$('sb').hidden=false;state='play';run=null;if(save&&!save.scr)save.scr={meteor:0,home:0};blessed=false;if(!P)P=newPlayer(0,0);setMap(campMap);if(mode==='portal'){P.x=17*T;P.y=5.4*T}else if(mode==='scroll'){P.x=17*T;P.y=19.4*T;campMap.objs=campMap.objs.filter(o=>!o.camp);objs=campMap.objs;objs.push({k:'portal',camp:1,x:(19.6+portalDX(NET.on?mySlot():0))*T,y:17.7*T,t0:tm})}if(NET.on&&(mode==='portal'||mode==='scroll'))placeSlot();if(mode!=='scroll'){ret=null;campMap.objs=campMap.objs.filter(o=>!o.camp);objs=campMap.objs}const s=stats();P.hp=s.mhp;P.mp=s.mmp;tutInit();const nq=!save.dq||save.dq.day!==dayStr();dq();persist();showBanner('Obóz',nq&&save.tut.off?'Nowe zadania dnia: bard Dobrogost przy scenie':'Kowal, handlarz i brama do lochów','#ffd257')}
-function startRun(kind,id,sd){closePanel();tut('gate');sfx('warp');if(kind==='f'){const d=DUN.find(x=>x.id===id);run={kind,d,floor:1,max:d.floors,lvl:d.lvl}}else run={kind:'r',floor:1,max:Infinity,lvl:Math.max(1,save.lvl-1),seed:sd||(rnd()*1e9)|0};loadFloor()}
+function startRun(kind,id,sd){closePanel();if(XM.on)xCancel();if(XM.room&&!xLive())netLeave();tut('gate');sfx('warp');if(kind==='f'){const d=DUN.find(x=>x.id===id);run={kind,d,floor:1,max:d.floors,lvl:d.lvl}}else run={kind:'r',floor:1,max:Infinity,lvl:Math.max(1,save.lvl-1),seed:sd||(rnd()*1e9)|0};loadFloor()}
 function loadFloor(){let theme,seed,bossF=false,bossKey;
  if(run.kind==='f'){theme=run.d.theme;seed=run.d.seed*31+run.floor;bossF=run.floor===run.max;bossKey=run.d.boss}
  else{seed=run.seed+run.floor*977;theme=['spider','crypt','fire','ice','ruins','sewer'][(RNG(seed)()*6)|0]}
@@ -1904,13 +1904,14 @@ function folkList(list,lights){for(const o of objs){
 
 
 /* ---------- interaction & panels ---------- */
-const RANGE={npc:24,folk:24,horse:30,gate:30,portal:20,altar:30,stairs:18,chest:20,stash:26};
-const LABEL={npc:'Rozmawiaj',folk:'Zagadaj',horse:'Pogłaszcz',gate:'Wybierz loch',portal:'Wróć do obozu',altar:'Złóż ofiarę',stairs:'Zejdź niżej',chest:'Otwórz',stash:'Skrzynia'};
+const RANGE={npc:24,folk:24,horse:30,gate:30,portal:20,xportal:28,altar:30,stairs:18,chest:20,stash:26};
+const LABEL={npc:'Rozmawiaj',folk:'Zagadaj',horse:'Pogłaszcz',gate:'Wybierz loch',portal:'Wróć do obozu',xportal:'Wyprawa po łup',altar:'Złóż ofiarę',stairs:'Zejdź niżej',chest:'Otwórz',stash:'Skrzynia'};
 function interact(){if(!target)return;const o=target;
  if(o.k==='npc')({smith:()=>{smithTab='up';openSmith()},shop:()=>{shopTab='buy';openShop()},guild:openGuild,fairy:()=>{fairyTab='buy';openFairy()}})[o.who]();
  else if(o.k==='folk')folkTalk(o);
  else if(o.k==='horse')horsePet(o);
  else if(o.k==='gate')openGate();
+ else if(o.k==='xportal'){sfx('warp');openXPortal()}
  else if(o.k==='portal'&&o.ghost){const g=NET.peers[o.ghost];if(g&&g.pr){sfx('warp');joinRun(g.pr);showBanner('Portal gracza '+o.num,'Wchodzisz do lochu gracza '+g.nm,'#b48aff')}}
  else if(o.k==='portal'&&o.camp){sfx('warp');backToDungeon()}
  else if(o.k==='portal'){sfx('warp');enterCamp('portal')}
@@ -1988,7 +1989,7 @@ function repHTML(){const L=repList(),L0=L,tot=L0.reduce((a,k)=>a+repCost(k),0);
  return`<h3 class="ih">Naprawa sprzętu <span>koszt = połowa ceny</span></h3><div class="rows"><button class="btn alt" style="margin:0 0 10px;width:100%" data-a="repall"${L0.length&&save.gold>=tot?'':' disabled'}>Napraw wszystko (${tot} zł)</button>${rows}</div>`}
 function openSmith(){tut('smith');const c=CLS[save.cls],s=stats(true),wc=Math.round(60*Math.pow(1.55,save.wpn)),ac=Math.round(50*Math.pow(1.55,save.arm)),nd=(c.dmg+(save.lvl-1)*c.dmgL+IB().dmg)*(1+(save.wpn+1)*.18);
  panel('Kowal',`<p class="sub">„Dobra stal nie pyta o cenę.” Masz <b class="g">${save.gold} zł</b>.</p>${tabsH('smith',smithTab,[['up','Ulepszenia'],['rep','Naprawa ('+repList().length+')'],['sell','Skup ('+save.inv.filter(k=>SMS.includes(IT[k].slot)).length+')']])}${smithTab==='rep'?repHTML():smithTab==='up'?`<div class="rows">${row(c.wpn+' +'+save.wpn,`Obrażenia ${Math.round(s.dmg)} → ${Math.round(nd)}`,'poz. '+save.wpn+'/10',save.wpn>=10?'Maks.':wc+' zł','up:wpn',save.wpn>=10||save.gold<wc)}${row('Pancerz +'+save.arm,`Zdrowie ${s.mhp} → ${s.mhp+16} · redukcja obrażeń ${Math.round(s.def*100)}% → ${Math.round(Math.min(.5,(save.arm+1)*.04)*100)}%`,'poz. '+save.arm+'/10',save.arm>=10?'Maks.':ac+' zł','up:arm',save.arm>=10||save.gold<ac)}</div>`:`<h3 class="ih">Skup broni i zbroi <span>${save.inv.length} / ${invCap()}</span></h3><div class="rows">${sellRows(it=>SMS.includes(it.slot),'Nie masz broni ani zbroi na sprzedaż.','smith')}</div>`}`,openSmith)}
-function openPause(){if(xLive()){xPause();return}panel('Menu',`<p class="sub">Gra jest wstrzymana.</p><div class="rows">${row('Wróć do gry','Zamknij menu i graj dalej.','','Wróć','camp',false)}${row('Zadania dnia',save.dq&&save.dq.all?'Komplet na dziś zrobiony.':'Trzy zadania z nagrodami. Odbierasz je w obozie, u barda przy scenie.',dq().q.filter(q=>q.p>=q.n).length+' / 3','Pokaż','quests',false)}${save.lvl>=10||talUsed()?row('Talenty',talPts()?'Masz talent do wybrania!':'Twoje wybrane talenty.',talPts()?'+'+talPts():'','Otwórz','talents',false):''}${row('Kroniki','Osiągnięcia z nagrodami i bestiariusz pokonanych potworów.',Object.keys(save.ach||{}).length+' / '+ACH.length,'Otwórz','chron',false)}${row('Kopia zapisu','Zapisz postęp do pliku lub wczytaj na innym urządzeniu.','','Otwórz','backup',false)}${row('Gra wieloosobowa',NET.on?'Pokój „'+escH(NET.code)+'”, graczy w pokoju: '+(1+Object.keys(NET.peers).length)+'.':'Co-op i Wyprawa po łup do 8 graczy przez internet (wersja alfa).','','Otwórz','mp',false)}${row('Grafika',GL.ok?'Wysoka: światło WebGL2 z cieniami od ścian, poświata, mgła i cząsteczki. Średnia: bez cieni i poświaty. Prosta: stary tryb Canvas 2D.':'Ta przeglądarka nie obsługuje WebGL2, działa grafika prosta.',GL.ok?GQN[GQ]:'Prosta','Zmień','gfx',!GL.ok)}${row('Wróć do ekranu głównego','Wynik z tej wyprawy zostanie zapisany. Postęp bohatera zapisuje się sam.','','Wyjdź','home',false)}</div>`,null)}
+function openPause(){if(xLive()){xPause();return}panel('Menu',`<p class="sub">Gra jest wstrzymana.</p><div class="rows">${row('Wróć do gry','Zamknij menu i graj dalej.','','Wróć','camp',false)}${row('Zadania dnia',save.dq&&save.dq.all?'Komplet na dziś zrobiony.':'Trzy zadania z nagrodami. Odbierasz je w obozie, u barda przy scenie.',dq().q.filter(q=>q.p>=q.n).length+' / 3','Pokaż','quests',false)}${save.lvl>=10||talUsed()?row('Talenty',talPts()?'Masz talent do wybrania!':'Twoje wybrane talenty.',talPts()?'+'+talPts():'','Otwórz','talents',false):''}${row('Kroniki','Osiągnięcia z nagrodami i bestiariusz pokonanych potworów.',Object.keys(save.ach||{}).length+' / '+ACH.length,'Otwórz','chron',false)}${row('Kopia zapisu','Zapisz postęp do pliku lub wczytaj na innym urządzeniu.','','Otwórz','backup',false)}${row('Gra wieloosobowa',NET.on?'Pokój „'+escH(NET.code)+'”, graczy w pokoju: '+(1+Object.keys(NET.peers).length)+'.':'Co-op do 8 graczy przez internet (wersja alfa). Wyprawy po łup są w portalu w obozie.','','Otwórz','mp',false)}${row('Grafika',GL.ok?'Wysoka: światło WebGL2 z cieniami od ścian, poświata, mgła i cząsteczki. Średnia: bez cieni i poświaty. Prosta: stary tryb Canvas 2D.':'Ta przeglądarka nie obsługuje WebGL2, działa grafika prosta.',GL.ok?GQN[GQ]:'Prosta','Zmień','gfx',!GL.ok)}${row('Wróć do ekranu głównego','Wynik z tej wyprawy zostanie zapisany. Postęp bohatera zapisuje się sam.','','Wyjdź','home',false)}</div>`,null)}
 function openGuild(){const s=stats(),c=CLS[save.cls];
  panel('Mistrz Gildii',`<p class="sub">${c.name}, poziom ${save.lvl}. Zdrowie ${s.mhp}, mana ${s.mmp}, obrażenia ${Math.round(s.dmg)}. Umiejętność: ${c.sk} (${c.skc} many).</p><p class="sub">${sk2().map((q,i)=>(save.lvl>=q.lv?'':'Od poziomu '+q.lv+': ')+'<b>'+q.n+'</b> ('+(i?'C':'X')+', '+q.mp+' many). '+q.d).join('<br>')}</p><div class="rows">${Object.keys(CLS).map(k=>row(CLS[k].name,CLS[k].desc,k===save.cls?'Twoja klasa':'','Wybierz','cls:'+k,k===save.cls)).join('')}</div><p class="keys">Zmiana klasy zachowuje poziom, złoto i ulepszenia. Skrzynia przy ognisku jest wspólna dla wszystkich klas. Postęp zapisuje się w tej przeglądarce.</p><button class="btn alt" data-a="reset">${resetArmed?'Na pewno? Kliknij ponownie':'Nowa gra'}</button>`,openGuild)}
 const FAIRY={str:{n:'Eliksir siły',d:'+35% obrażeń przez 2 minuty.',c:45},spd:{n:'Eliksir zwinności',d:'+25% szybkości ruchu i ataku przez 2 minuty.',c:45},def:{n:'Tarcza światła',d:'−30% otrzymanych obrażeń przez 2 minuty.',c:55}};
@@ -2028,9 +2029,10 @@ $('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');i
  if(k==='tab'){if(v==='chron')chTab=w;else if(v==='shop')shopTab=w;else if(v==='smith')smithTab=w;else fairyTab=w;sfx('ui')}
  else if(k==='gfx'){setGfx(GQ>0?GQ-1:2);sfx('ui');openPause();return}
  else if(k==='mp'){openMP();return}
- else if(k==='xteam'){XT=(XT+1)%XTEAM.length;sfx('ui');openMP();return}
- else if(k==='xrisk'){XR=XR?0:1;sfx('ui');openMP();return}
- else if(k==='xgo'){closePanel();xGo();return}
+ else if(k==='xteam'){XT=(XT+1)%XTEAM.length;sfx('ui');openXPortal();return}
+ else if(k==='xrisk'){XR=XR?0:1;sfx('ui');openXPortal();return}
+ else if(k==='xgo'){xEnter();return}
+ else if(k==='xcancel'){xCancel();closePanel();return}
  else if(k==='xres'){xResults();return}
  else if(k==='xquit'){xForfeit();X.back=1;return}
  else if(k==='mpjoin'){netJoin(($('mpcode')||{}).value);return}
@@ -2416,7 +2418,7 @@ function gpuEmit(vis){if(!GL.on()){gpT=tm;return}const dt=Math.min(.1,Math.max(0
  for(const L of vis){if(!L.fire||!L.c)continue;const c=L.c,w=L.fire>1?14:6;const big=L.fire>1;let n=dt*(big?26:4);while(n>0){if(n<1&&rnd()>n)break;n--;const k=.25+rnd()*.35;GL.emit(L.x+(rnd()-.5)*w,L.y-2+rnd()*4,rnd()*10-5,-14-rnd()*22,.8+rnd()*1.1,c[0]/255*(1-k)+k,c[1]/255*(1-k)+k*.8,c[2]/255*(1-k)+k*.4,big?(rnd()<.5?2:1.5):rnd()<.3?1.5:1,big?-14:-8,.6)}}
  for(const q of projs){if(q.k==='fireball'||q.k==='fire'){const c=FBC[q.wt|0].g;for(let i=0,n=Math.ceil(dt*45);i<n;i++)GL.emit(q.x+rnd()*4-2,q.y+rnd()*4-2,rnd()*16-8-(q.vx||0)*.08,rnd()*16-8-(q.vy||0)*.08,.25+rnd()*.35,c[0],c[1]+rnd()*.4,c[2],rnd()<.4?1.5:1,-20,2)}
   else if(q.k==='acid'){for(let i=0,n=Math.ceil(dt*20);i<n;i++)GL.emit(q.x+rnd()*4-2,q.y,rnd()*10-5,-rnd()*6,.35+rnd()*.3,.55,1,.2,1,60,1)}}
- for(const o of objs)if(o.k==='portal'&&Math.abs(o.x-cam.x-HW/2)<HW&&Math.abs(o.y-cam.y-HH/2)<HH){const pc=PTC[ptCls(o)].c,py=o.y-8;for(let i=0,n=Math.ceil(dt*14);i<n;i++){const a=rnd()*6.283,rr=6+rnd()*8;GL.emit(o.x+Math.cos(a)*rr,py+Math.sin(a)*rr*.9,-Math.sin(a)*10,-8-rnd()*14,.7+rnd()*.7,pc[0]/255,pc[1]/255,pc[2]/255,1,-6,.8)}}}
+ for(const o of objs)if((o.k==='portal'||o.k==='xportal')&&Math.abs(o.x-cam.x-HW/2)<HW&&Math.abs(o.y-cam.y-HH/2)<HH){const pc=PTC[ptCls(o)].c,py=o.y-8;for(let i=0,n=Math.ceil(dt*14);i<n;i++){const a=rnd()*6.283,rr=6+rnd()*8;GL.emit(o.x+Math.cos(a)*rr,py+Math.sin(a)*rr*.9,-Math.sin(a)*10,-8-rnd()*14,.7+rnd()*.7,pc[0]/255,pc[1]/255,pc[2]/255,1,-6,.8)}}}
 
 /* ---------- render ---------- */
 function txtWrap(s,w,sz){ctx.font=sz+'px "Press Start 2P",monospace';const o=[];let l='';for(const k of String(s||'').split(' ')){const n=l?l+' '+k:k;if(l&&ctx.measureText(n).width>w){o.push(l);l=k}else l=n}if(l)o.push(l);return o}
@@ -2446,7 +2448,7 @@ function castSh(g,q,ox,oy,c,x,y,flip,sc,v,w,lift=0,full=true){const f=footBox(c)
  const rx=w||Math.max(5,(f.w2||f.w)*k*.56),ry=rx*.3,cx=x+(w?0:fl*(f.cx2||0)*k),al=lift?.5:.8;g.setTransform(q,0,0,q,-ox*q,-oy*q);g.globalAlpha=al;g.drawImage(SHB,cx-rx*1.25,by-ry*1.45,rx*2.5,ry*2.5);g.globalAlpha=1}
 // kierunek cienia: światło otoczenia + odpychanie od ognisk, pochodni i (dla innych) światła gracza
 const SHAMB={camp:[.8,-.46],dun:[.5,.27]};
-function shCasters(){const a=[];for(const o of objs)if(o.k==='fire')a.push({x:o.x,y:o.y+4,r:150,p:1.5});else if(o.k==='forge')a.push({x:o.x,y:o.y-2,r:75,p:1});else if(o.k==='portal')a.push({x:o.x,y:o.y,r:62,p:.8});if(map.kind!=='camp'){for(const t of map.torches)a.push({x:t.x,y:t.y+6,r:95,p:1.2});if(map.props)for(const p of map.props)if(p.lt)a.push({x:p.x,y:p.y,r:75,p:1})}if(P&&state!=='menu'&&map.kind!=='camp')a.push({x:P.x,y:P.y+4,r:95,p:.7});return a}
+function shCasters(){const a=[];for(const o of objs)if(o.k==='fire')a.push({x:o.x,y:o.y+4,r:150,p:1.5});else if(o.k==='forge')a.push({x:o.x,y:o.y-2,r:75,p:1});else if(o.k==='portal'||o.k==='xportal')a.push({x:o.x,y:o.y,r:62,p:.8});if(map.kind!=='camp'){for(const t of map.torches)a.push({x:t.x,y:t.y+6,r:95,p:1.2});if(map.props)for(const p of map.props)if(p.lt)a.push({x:p.x,y:p.y,r:75,p:1})}if(P&&state!=='menu'&&map.kind!=='camp')a.push({x:P.x,y:P.y+4,r:95,p:.7});return a}
 function shDir(cs,x,y){const A=SHAMB[map.kind==='camp'?'camp':'dun'];let W=1,vx=A[0],vy=A[1];for(const c of cs){const dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy);if(d>c.r||d<3)continue;const e=1-d/c.r,w=e*e*4*c.p*Math.min(1,d/12),L=.65+.75*d/c.r;W+=w;vx+=dx/d*L*w;vy+=dy/d*L*(dy>0?.5:.72)*w}
  vx/=W;vy/=W;if(Math.abs(vy)<.2)vy=vy<0?-.2:.2;return[vx,vy]}
 function shMask(m){if(m.shm)return m.shm;const c=document.createElement('canvas');c.width=m.w*4;c.height=m.h*4;const g=c.getContext('2d');for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const v=m.t[y*m.w+x];if(v&&v!==2)g.fillRect(x*4,y*4,4,4)}return m.shm=c}
@@ -2496,7 +2498,7 @@ function render(){
  for(const o of objs){
   if(o.k==='spikes'&&spikeUp(o))drawSpr(A1('spikesup'),o.x+8,o.y+13);
   else if(o.k==='stairs'){drawSpr(A1('stairs'),o.x,o.y+9);lights.push({x:o.x,y:o.y,r:34,c:[255,210,90]})}
-  else if(o.k==='portal')portalDraw(o);
+  else if(o.k==='portal'||o.k==='xportal')portalDraw(o);
   else if(o.k==='exit')xExitDraw(o,lights);
   else if(o.k==='gate'){const gn=AS.gate_new,go=AS.gate_open,gl=AS.gate_loop;if(gn){const near=P&&Math.hypot(P.x-o.x,P.y-o.y)<60;if(near&&!(o.op>0))sfx('gate');const gdt=Math.min(.1,tm-(o.lt??tm));o.lt=tm;o.op=clamp((o.op||0)+(near?1:-1)*gdt*2.2,0,1);drawSpr(gn[(tm*5|0)%gn.length],o.x,o.y-3)}else if(go&&gl){const near=P&&Math.hypot(P.x-o.x,P.y-o.y)<60;if(near&&!(o.op>0))sfx('gate');const gdt=Math.min(.1,tm-(o.lt??tm));o.lt=tm;o.op=clamp((o.op||0)+(near?1:-1)*gdt*2.2,0,1);const fr=o.op>=1?gl[(tm*7|0)%gl.length]:go[Math.min(3,o.op*4|0)];drawSpr(fr,o.x,o.y-3)}if(AS.gate_new)lights.push({x:o.x,y:o.y-16,r:46+60*(o.op||0),c:[120,110,255]});else if((o.op||0)>.3)lights.push({x:o.x,y:o.y-16,r:40+70*o.op,c:[120,110,255]})}
   else if(o.k==='fire')lights.push({x:o.x,y:o.y-4,r:125+Math.sin(tm*11)*6,fire:2,c:[255,140,50]})}
@@ -2633,7 +2635,7 @@ function hud(){const VW=UW,VH=UH,s=stats(),c=CLS[save.cls],narrow=VW<330;
    Na czas wyprawy `save` to kopia bohatera z równym poziomem i sprzętem; prawdziwy zapis leży w X.real i nie jest ruszany (persist nic nie zapisuje).
    Każdy liczy swoje życie: atakujący wysyła trafienie (t:'xh'), reszta (drużyna, wynik, otwarte skrzynie, worki) idzie w stanie gracza. */
 const XTEAM=[['Każdy sam','#ff6a5a'],['Drużyna A','#5aa9ff'],['Drużyna B','#ffd257'],['Drużyna C','#c98aff'],['Drużyna D','#6fe39a']];
-const XC={len:420,open:90,hold:5,pvp:.6,lvl:10,up:3};
+const XC={len:420,open:90,hold:5,pvp:.6,lvl:10,up:3,join:240,max:8,spots:4};
 let X=null,XT=0,XR=0;const XSEEN=new Set; // XR: moja stawka (0 bez utraty, 1 z utratą sprzętu); celowo nie jest zapamiętywana
 const xStarter=()=>{const c=CL1[save.cls];return{weapon:'w_'+c+'0',torso:'a_'+c+'to0'}};
 // wszystko, co bohater ma na sobie i w plecaku, poza startową bronią i zbroją
@@ -2642,17 +2644,16 @@ const xLive=()=>!!X&&!X.out;
 const xNow=()=>(performance.now()-X.t0)/1000;
 const xFoe=id=>{if(!X||!(id in X.roster))return false;const t=X.roster[id];return!t||t!==X.roster[X.me]};
 const xClock=s=>{s=Math.max(0,Math.ceil(s));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
-function xGo(){if(!NET.on||!NET.tp||!P||xLive())return;const roster=[[NET.self,XT]];for(const[id,g]of Object.entries(NET.peers))if(g.ctx&&g.ctx!=='menu'&&roster.length<8)roster.push([id,g.tm|0]);
- if(XR){for(let i=roster.length;i-->1;){const g=NET.peers[roster[i][0]];if(!g||!g.xr)roster.splice(i,1)}}
- const m={t:'xs',id:rid6(),seed:1+(rnd()*1e9|0),r:roster,k:XR,lv:XR?clamp(save.lvl-1,1,40):3};const tp=NET.tp;for(const d of[0,500,1500])setTimeout(()=>{if(NET.tp===tp)tp.send(m)},d);xStart(m,NET.self)}
-function xStart(m,from){if(!P||!save||state==='menu'||xLive())return;const id=String(m.id||'').slice(0,8);if(!id||XSEEN.has(id))return;
- const roster={};for(const q of Array.isArray(m.r)?m.r.slice(0,8):[]){const pid=String(q&&q[0]).slice(0,16);roster[pid]=clamp(q[1]|0,0,4)}
- if(!(NET.self in roster)||!(from in roster))return;XSEEN.add(id);
- const risk=m.k?1:0,mlv=risk?clamp(m.lv|0,1,40):3;if(risk&&!XR){showBanner('Wyprawa z utratą sprzętu','Nie idziesz: masz ustawione „Bez utraty”.','#ffb04a');return}
+// gracze, którzy właśnie grają mecz `mid` (albo dowolny, gdy mid puste)
+const xPeers=mid=>Object.entries(NET.peers).filter(([,g])=>g.got&&g.xm&&g.xi&&!g.xo&&g.ctx==='x'+g.xm&&tm-g.seen<6&&(!mid||g.xm===mid));
+// m: {id,seed,k:stawka,lv:poziom potworów,el:ile sekund meczu już minęło}; nowy mecz ma el=0
+function xStart(m){if(!P||!save||state==='menu'||xLive())return;const id=String(m.id||'').slice(0,8);if(!id)return;XSEEN.add(id);
+ const me=NET.on&&NET.self?NET.self:'solo',others=NET.on?xPeers(id):[],roster={[me]:XT};for(const[pid,g]of others.slice(0,XC.max-1))roster[pid]=g.tm|0;
+ const risk=m.k?1:0,mlv=risk?clamp(m.lv|0,1,40):3,el=clamp(+m.el||0,0,XC.len);
  closePanel();if(run&&map&&map.kind!=='camp'){cpSave(0);recordScore();persist()}invInit();const real=save;save=JSON.parse(JSON.stringify(real));
  // z utratą: prawdziwy zapis od razu traci zabrany sprzęt (także po zamknięciu gry); wraca dopiero po udanym wyjściu
  if(risk){real.eq=xStarter();real.inv=[];try{localStorage.setItem('lochy_save',JSON.stringify(real))}catch(e){}}
- X={id,risk,seed:m.seed|0,roster,me:NET.self,real,t0:performance.now(),out:0,val:0,hold:0,opened:new Set,taken:new Set,bag:null,res:{},lastHp:0,by:''};
+ X={id,risk,seed:m.seed|0,lv:mlv,roster,me,real,t0:performance.now()-el*1000,out:0,val:0,hold:0,opened:new Set,taken:new Set,bag:null,res:{},lastHp:0,by:''};
  if(!risk)Object.assign(save,{lvl:XC.lvl,xp:0,wpn:XC.up,arm:XC.up,eq:null,inv:[],tal:{},talOffer:null,pots:{hp:3,mp:3},scr:{meteor:0,home:0},dur:{}});
  Object.assign(save,{gold:0,cp:{},rcp:null,bk:{},ach:{},tut:{off:1}});invInit();
  blessed=false;ret=null;if(!risk)for(const b in BUF)BUF[b]=0;campMap.objs=campMap.objs.filter(o=>!o.camp);
@@ -2660,8 +2661,11 @@ function xStart(m,from){if(!P||!save||state==='menu'||xLive())return;const id=St
  const rs=X.seed,rr=RNG(rs+99),theme=['spider','crypt','fire','ice','ruins','sewer'][rr()*6|0],mp=genDungeon(rs,theme,{lvl:mlv,elite:true});
  const rooms=mp.rooms,dist=(a,b)=>Math.hypot(a.cx-b.cx,a.cy-b.cy);
  const pickFar=(n,avoid)=>{const o=[];while(o.length<n){let best=null,bd=-1e9;for(const q of rooms){if(o.includes(q)||avoid.includes(q))continue;const ref=o.concat(avoid),d=ref.length?Math.min(...ref.map(r=>dist(q,r))):-q.cx;if(d>bd){bd=d;best=q}}if(!best)break;o.push(best)}return o};
- const ids=Object.keys(roster).sort(),units=[...new Set(ids.map(i=>roster[i]?'t'+roster[i]:i))],starts=pickFar(units.length,[]),exits=pickFar(3,starts);
- const myUnit=roster[X.me]?'t'+roster[X.me]:X.me,mine=starts[units.indexOf(myUnit)%starts.length];
+ // mapa zależy tylko od ziarna: te same punkty startu i wyjścia u każdego, bez względu na to, kto i kiedy wszedł
+ const starts=pickFar(XC.spots,[]),exits=pickFar(3,starts);
+ // obok kogoś z drużyny, a jeśli takiego nie ma, jak najdalej od graczy na mapie
+ const mate=XT&&others.find(([,g])=>(g.tm|0)===XT),near=q=>Math.min(1e9,...others.map(([,g])=>Math.hypot(g.tx-(q.cx*T+8),g.ty-(q.cy*T+8))));
+ const mine=others.length?starts.slice().sort((a,b)=>near(b)-near(a))[0]:starts[(rnd()*starts.length)|0];
  const at=(q,dx,dy)=>({x:(q.cx+dx)*T+8,y:(q.cy+dy)*T+8}),freeIn=q=>{for(let i=0;i<30;i++){const x=q.x+1+(rr()*Math.max(1,q.w-2)|0),y=q.y+1+(rr()*Math.max(1,q.h-2)|0);if(mp.t[y*mp.w+x]===1)return{x:x*T+8,y:y*T+10}}return{x:q.cx*T+8,y:q.cy*T+10}};
  mp.spawns=mp.spawns.filter(s=>!starts.some(q=>Math.hypot(s.x/T-q.cx,s.y/T-q.cy)<7));
  mp.objs=mp.objs.filter(o=>o.k!=='portal'&&o.k!=='stairs'&&o.k!=='chest');
@@ -2669,14 +2673,13 @@ function xStart(m,from){if(!P||!save||state==='menu'||xLive())return;const id=St
  const mid=rooms.filter(q=>!starts.includes(q)).sort((a,b)=>Math.hypot(a.cx-mp.w/2,a.cy-mp.h/2)-Math.hypot(b.cx-mp.w/2,b.cy-mp.h/2))[0]||rooms[0];
  let cid=0;const chest=(q,v,big)=>mp.objs.push({k:'chest',id:cid++,tv:v,big,gold:0,...freeIn(q)});
  chest(mid,250,1);chest(mid,80);chest(mid,80);for(const q of rooms){if(q===mid||starts.includes(q))continue;chest(q,30+(rr()*5|0)*10);if(rr()<.4)chest(q,30+(rr()*4|0)*10)}
- setMap(mp);const slot=ids.filter(i=>(roster[i]?'t'+roster[i]:i)===myUnit).indexOf(X.me),off=[[0,0],[1,0],[0,1],[1,1],[-1,0],[0,-1],[-1,-1],[1,-1]][slot]||[0,0];
- P.x=mine.cx*T+8;P.y=mine.cy*T+8;for(const[dx,dy]of[off,[0,0]]){const q=at(mine,dx,dy);if(!solidAt(q.x,q.y)){P.x=q.x;P.y=q.y;break}}
+ setMap(mp);P.x=mine.cx*T+8;P.y=mine.cy*T+8;
+ if(mate)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=mate[1].tx+dx*T,y=mate[1].ty+dy*T;if(!solidAt(x,y)){P.x=x;P.y=y;break}}
  mp.name='Wyprawa po łup';P.inv=4;X.lastHp=P.hp;$('ib').hidden=false;$('zb').hidden=false;$('sb').hidden=false;sfx('warp');
- showBanner('Wyprawa po łup',(risk?'Z UTRATĄ SPRZĘTU. ':'')+'Zbieraj skarby. Wyjścia otworzą się za '+xClock(XC.open)+'.',risk?'#ff6a5a':'#ffd257')}
+ const nOth=others.length;showBanner(nOth?'Dołączasz do wyprawy':'Nowa wyprawa',(risk?'Z UTRATĄ SPRZĘTU. ':'')+(nOth?'Graczy na mapie: '+(nOth+1)+'. ':'')+(el<XC.open?'Wyjścia otworzą się za '+xClock(XC.open-el)+'.':'Wyjścia są otwarte, koniec za '+xClock(XC.len-el)+'.'),risk?'#ff6a5a':'#ffd257')}
 // trafienie w innego gracza: liczy je atakujący, a życie odejmuje sobie trafiony
 function xHit(e,d){if(!xLive()||!NET.tp||e.inv)return;const v=Math.max(1,Math.round(d*XC.pvp));NET.tp.send({t:'xh',m:X.id,d:v},e.pvp);e.hit=.12;sfx('hit');ftext(e.x,e.y-24,''+v,'#ffb04a');puff(e.x,e.y,'#b02020',5)}
-function xNet(id,m){if(m.t==='xs'){xStart(m,id);return}
- if(m.t!=='xh'||!xLive()||m.m!==X.id||!xFoe(id)||state!=='play')return;const d=clamp(+m.d||0,0,400),sl=clamp(+m.sl||0,0,2.5);
+function xNet(id,m){if(m.t!=='xh'||!xLive()||m.m!==X.id||!xFoe(id)||state!=='play')return;const d=clamp(+m.d||0,0,400),sl=clamp(+m.sl||0,0,2.5);
  if(sl)P.slow=Math.max(P.slow,sl);if(d){X.by=NET.peers[id]?NET.peers[id].nm:'Gracz';hurtP(d)}}
 function xOut(code){if(!xLive())return;X.out=code;X.end=performance.now();
  const lost=X.risk&&code!==1?xCarried():[];X.lost=lost.length;X.banked=code===1?X.val:0;
@@ -2688,7 +2691,8 @@ function xOut(code){if(!xLive())return;X.out=code;X.end=performance.now();
   rebuildInst()}
  save.gold+=X.banked;persist();upT=0;X.back=1;const tp=NET.tp;if(tp&&NET.on&&P){const m=netMsgState();tp.send(m);setTimeout(()=>{if(NET.tp===tp)tp.send(m)},600)}}
 function xBack(){X.back=0;if(state==='dead')state='play';$('panel').hidden=true;paused=false;enterCamp('portal');xResults()}
-function xTick(dt){if(!X)return;if(X.back){xBack();return}
+function xTick(dt){if(!X)return;if(X.back){xBack();return}xKeep(dt);
+ for(const[id,g]of Object.entries(NET.peers))if(g.xm===X.id&&g.got&&!(id in X.roster)&&Object.keys(X.roster).length<16){X.roster[id]=g.tm|0;if(xLive()&&!g.xo&&xNow()>3){sfx('roar');showBanner('Ktoś wszedł na mapę',g.nm+(g.tm&&g.tm===XT?' (twoja drużyna)':''),g.tm&&g.tm===XT?'#6fe39a':'#ffb04a')}}
  for(const[id,g]of Object.entries(NET.peers))if(g.xm===X.id&&id in X.roster)X.res[id]={nm:g.nm,out:g.xo|0,val:g.xv|0};
  for(const id in X.roster)if(id!==X.me&&!NET.peers[id]){const r=X.res[id];if(!r)X.res[id]={nm:'Gracz',out:4,val:0};else if(!r.out)r.out=4}
  if(!xLive()){if(!$('panel').hidden&&$('ptitle').textContent==='Wyniki wyprawy'){const k=JSON.stringify(X.res);if(k!==X.resK){X.resK=k;xResults()}}return}const t=xNow();if(t>=XC.len){xOut(3);return}
@@ -2721,12 +2725,60 @@ function xResults(){if(!X)return;const row1=(nm,t,r)=>({nm,t,...r}),L=[row1((sav
  h+=S.map((u,i)=>`<div class="row"><div><b>${i+1}. ${escH(u.k)}</b><small>${u.who.join('<br>')}</small></div><span class="have">${u.v} zł</span></div>`).join('')+'</div>';
  panel('Wyniki wyprawy',h,xResults)}
 function xPause(){panel('Menu',`<p class="sub">Wyprawa trwa, świat się nie zatrzymuje.</p><div class="rows">${row('Wróć do gry','Zamknij menu i graj dalej.','','Wróć','camp',false)}${row('Porzuć wyprawę',X.risk?'Przepada łup, to co masz na sobie i w plecaku. Wszystko zostaje w worku na ziemi.':'Twój łup zostaje w worku na ziemi. Bohater i sprzęt są bezpieczni.','','Porzuć','xquit',false)}</div>`,null)}
-function xLobbyHTML(){if(xLive())return'';const all=Object.values(NET.peers).filter(g=>g.ctx&&g.ctx!=='menu'),mates=XR?all.filter(g=>g.xr):all,out=XR?all.filter(g=>!g.xr):[];
- let h=`<div class="rows" data-tab="Wyprawa po łup"><p class="sub">${XR?'<b style="color:#ff6a5a">Z utratą:</b> idziesz swoim bohaterem i swoim sprzętem. Śmierć, koniec czasu, porzucenie albo zamknięcie gry zabiera to, co masz na sobie i w plecaku. Cenne rzeczy zostaw w skrzyni. Po udanym wyjściu zostają też znaleziska i sprzęt z worków poległych.':'Bez utraty: wszyscy mają równego bohatera (poziom '+XC.lvl+'), własnego sprzętu nie można stracić.'} Zbierz skarby i wyjdź zielonym kręgiem przed upływem ${xClock(XC.len)}. Wyniesiony łup to też złoto.</p>`;
- h+=row('Stawka: '+(XR?'Z utratą sprzętu':'Bez utraty'),XR?'Pójdą tylko ci, którzy też wybrali utratę.':'Bezpieczna gra na równych bohaterach.','','Zmień','xrisk',false);
- h+=row('Twoja drużyna: '+XTEAM[XT][0],XT?'Gracze z tą samą drużyną nie ranią się nawzajem.':'Walczysz sam przeciw wszystkim.','','Zmień','xteam',false);
- h+=row('Start wyprawy',mates.length?'Idą: ty ('+XTEAM[XT][0]+'), '+mates.map(g=>escH(g.nm)+' ('+XTEAM[g.tm|0][0]+')').join(', ')+'.'+(out.length?' Zostają (mają „Bez utraty”): '+out.map(g=>escH(g.nm)).join(', ')+'.':''):'Idziesz sam, więc będzie to samotna wyprawa przeciw potworom.','','Start','xgo',!P||state==='menu');
- if(X)h+=row('Ostatnia wyprawa','Tabela wyników.','','Pokaż','xres',false);return h+'</div>'}
+/* ---------- portal wypraw (0.95): obóz jest bazą, portal sam dobiera mapę ----------
+   Bez własnego serwera: otwarta mapa to pokój P2P ogłoszony na liście `rooms` w Firestore (ta sama kolekcja i te same pola co pokoje graczy,
+   nazwa 'XW|stawka|start' odróżnia ją od zwykłych). Wpis odświeża zawsze jeden z żywych uczestników (o najmniejszym id).
+   W zwykłym pokoju (ze znajomymi) portal nie szuka obcych: mapa jest tylko dla tego pokoju. */
+const XM={on:false,msg:'',tk:0,room:'',name:'',hb:0};
+const xName2=start=>'XW|'+(XR?1:0)+'|'+start.toString(36);
+const xAlone=()=>!X||!xPeers(X.id).length;
+function xPub(){if(!XM.room||!NET.on)return;NET.mine={id:XM.room,name:XM.name,lock:false,n:1};lbPut();NET.mine=null}
+function xUnpub(){if(!XM.room)return;NET.mine={id:XM.room};lbDel();NET.mine=null}
+// co klatkę podczas meczu: ogłaszanie mapy i sprzątanie po niej
+function xKeep(dt){if(!XM.room||!NET.on)return;const el=xNow();
+ if(el>XC.len+10){if(!xLive())netLeave();return}
+ if((XM.hb+=dt)<15)return;XM.hb=0;const live=xPeers(X.id).map(q=>q[0]);if(xLive())live.push(X.me);if(live.length&&live.sort()[0]===X.me&&el<XC.len)xPub()}
+addEventListener('pagehide',()=>{if(XM.room&&xAlone())xUnpub()});
+const xSearching=tk=>XM.on&&XM.tk===tk&&!$('panel').hidden&&$('ptitle').textContent==='Portal wyprawy';
+const xSleep=ms=>new Promise(r=>setTimeout(r,ms));
+// czeka aż któryś gracz w pokoju przedstawi trwający mecz z naszą stawką
+async function xWait(tk,ms){const t0=Date.now();for(;;){if(!xSearching(tk))return null;
+  for(const[,g]of xPeers()){const[seed,lv,k,el]=g.xi,now=el+(performance.now()-g.xiAt)/1000;if(k===XR&&now<XC.join&&!XSEEN.has(g.xm)&&xPeers(g.xm).length<XC.max)return{id:g.xm,seed,lv,k,el:now}}
+  if(Date.now()-t0>=ms)return null;await xSleep(250)}}
+// otwarte mapy z listy: ta sama stawka i wersja, wolne miejsce, zostały co najmniej 3 minuty
+async function xList(){await lbFetch();const now=Math.floor(Date.now()/1000);return LB.list.map(r=>{const q=/^XW\|([01])\|([0-9a-z]+)$/.exec(r.name);return q&&{...r,k:+q[1],start:parseInt(q[2],36)}}).filter(r=>r&&r.k===(XR?1:0)&&r.v===VERSION&&r.n<XC.max&&now-r.start<XC.join).sort((a,b)=>b.n-a.n||a.start-b.start||(a.id<b.id?-1:1))}
+async function xConnect(tk,code){await netJoin(code,'',null,'Wspólna mapa wypraw',true);if(XM.tk!==tk||!XM.on){if(NET.on&&NET.code===code)netLeave();return false}if(!NET.on)return false;XM.room=code;XM.hb=0;return true}
+const xSay=(tk,t)=>{if(XM.tk!==tk)return;XM.msg=t;if(xSearching(tk))openXPortal()};
+function xCancel(){XM.on=false;XM.tk++;XM.msg='';if(XM.room&&!xLive())netLeave()}
+const xNew=()=>({id:rid6(),seed:1+(rnd()*1e9|0),k:XR,lv:XR?clamp(save.lvl-1,1,40):3,el:0});
+function xBegin(tk,m,note){if(!xSearching(tk)){if(XM.tk===tk)xCancel();return}XM.on=false;XM.msg='';xStart(m);if(note&&xLive())showBanner('Nowa wyprawa',note,'#ffb04a');
+ if(xLive()&&XM.room&&NET.on){if(!m.el&&!XM.name)XM.name=xName2(Math.floor(Date.now()/1000));if(!m.el)xPub()}}
+async function xEnter(){if(!P||!save||xLive()||XM.on||NET.busy)return;if(XM.room)netLeave();
+ const tk=++XM.tk;XM.on=true;XM.name='';openXPortal();
+ try{
+  if(NET.on){xSay(tk,'Sprawdzam, czy ktoś z pokoju jest już na mapie…');const w=await xWait(tk,Object.keys(NET.peers).length?1500:0);xBegin(tk,w||xNew());return}
+  xSay(tk,'Szukam otwartej mapy…');const skip=new Set;
+  for(const r of(await xList()).filter(r=>!XSEEN.has(r.id)).slice(0,3)){if(!xSearching(tk))break;xSay(tk,'Łączę z mapą, na której są gracze ('+r.n+')…');skip.add(r.id);
+   if(!await xConnect(tk,r.id))continue;XM.name=r.name;const w=await xWait(tk,18000);if(w){XSEEN.add(r.id);xBegin(tk,w);return}if(!xSearching(tk))break;netLeave()}
+  if(!xSearching(tk)){if(XM.tk===tk)xCancel();return}
+  xSay(tk,'Nie ma otwartej mapy. Tworzę nową…');const code='x'+rid6();
+  if(!await xConnect(tk,code)){if(XM.tk===tk&&XM.on)xBegin(tk,xNew(),'Brak połączenia z siecią: idziesz sam.');return}
+  XM.name=xName2(Math.floor(Date.now()/1000));xPub();await xSleep(2000);if(!xSearching(tk)){if(XM.tk===tk)xCancel();return}
+  // ktoś mógł w tej samej chwili założyć mapę: zostaje ta starsza
+  const mine=XM.name,old=(await xList()).find(r=>r.id!==code&&!skip.has(r.id)&&!XSEEN.has(r.id)&&(r.start<parseInt(mine.split('|')[2],36)||r.name===mine&&r.id<code));
+  if(old&&!xPeers().length&&!Object.keys(NET.peers).length){xUnpub();netLeave();xSay(tk,'Łączę z mapą innego gracza…');if(await xConnect(tk,old.id)){XM.name=old.name;const w=await xWait(tk,18000);if(w){XSEEN.add(old.id);xBegin(tk,w);return}netLeave()}
+   if(!await xConnect(tk,code)){xBegin(tk,xNew(),'Brak połączenia z siecią: idziesz sam.');return}XM.name=mine}
+  const w=await xWait(tk,0);XSEEN.add(code);xBegin(tk,w||xNew());
+ }catch(e){console.error(e);if(XM.tk===tk&&XM.on)xBegin(tk,xNew(),'Nie udało się połączyć: idziesz sam.')}}
+function openXPortal(){if(xLive())return;let h='<div class="rows">';
+ if(XM.on){h+=`<p class="sub">${escH(XM.msg||'Otwieram portal…')}</p>`+row('Anuluj','Zostań w obozie.','','Anuluj','xcancel',false)}
+ else{const room=NET.on&&!XM.room;
+  h+=`<p class="sub">${XR?'<b style="color:#ff6a5a">Z utratą:</b> idziesz swoim bohaterem i sprzętem. Śmierć, koniec czasu, porzucenie albo zamknięcie gry zabiera to, co masz na sobie i w plecaku. Cenne rzeczy zostaw w skrzyni.':'Bez utraty: wszyscy mają równego bohatera (poziom '+XC.lvl+'), własnego sprzętu nie można stracić.'} Zbierz skarby i wyjdź zielonym kręgiem przed upływem ${xClock(XC.len)}. Wyniesiony łup to też złoto.</p>`;
+  h+=row('Stawka: '+(XR?'Z utratą sprzętu':'Bez utraty'),'Trafiasz tylko na graczy z tą samą stawką.','','Zmień','xrisk',false);
+  h+=row('Drużyna: '+XTEAM[XT][0],XT?'Gracze z tą samą drużyną nie ranią się nawzajem i startujesz obok nich. Umów ją ze znajomymi.':'Walczysz sam przeciw wszystkim.','','Zmień','xteam',false);
+  h+=row('Wejdź w portal',room?'Jesteś w pokoju „'+escH(NET.title||NET.code)+'”, więc mapa będzie tylko dla graczy z tego pokoju.':'Dołączysz do mapy, na której już ktoś jest. Jeśli takiej nie ma, powstanie nowa.','','Wejdź','xgo',false);
+  if(X)h+=row('Ostatnia wyprawa','Tabela wyników.','','Pokaż','xres',false)}
+ panel('Portal wyprawy',h+'</div>',openXPortal)}
 function xHud(VW,tl){if(!xLive()||!map||map.kind==='camp')return;const t=xNow(),w=t<XC.open,st=w?'wyjścia za '+xClock(XC.open-t):'wyjścia otwarte',col=w?'#a3abbd':'#6fe39a';
  if(touchMode)txt(st,VW/2,Math.round(UH*.6),col,'center',6);else txt(xClock(XC.len-t)+' · '+st,6,tl+32,col,'left',6);
  if(X.hold>0){const bw=100,by=Math.round(UH*.66);bar((VW-bw)/2,by,bw,6,X.hold/XC.hold,'#2fa860','#8cf0b0');txt('Ewakuacja…',VW/2,by+10,'#8cf0b0','center',6)}}
@@ -2742,9 +2794,9 @@ const nlog=m=>{if(NET.lastM===m&&Date.now()-NET.lastT<4000)return;NET.lastM=m;NE
 function myCtx(){if(!P||state==='menu')return'menu';if(run&&run.kind==='x'&&X&&map&&map.kind!=='camp')return'x'+X.id;if(!map||map.kind==='camp')return'camp';return run?'r'+(run.d?run.d.id:run.seed)+':'+run.floor:'?'}
 function myRun(){return map&&map.kind!=='camp'&&run&&run.kind!=='x'?{k:run.kind,id:run.d?run.d.id:'',sd:run.seed|0,fl:run.floor,lv:run.lvl,wk:run.wk}:null}
 function ctxName(g){if(g.ctx==='camp')return'Obóz';if(String(g.ctx).startsWith('x'))return'Na wyprawie po łup';if(!g.run)return'?';const d=g.run.k==='f'?DUN.find(x=>x.id===g.run.id):null;return(d?d.name:'Losowe Lochy')+', piętro '+g.run.fl}
-function netMsgState(){const st=stats();return{t:'p',tm:XT,xr:XR,xm:X?X.id:'',xo:X?X.out:0,xv:X?(X.out?X.banked|0:X.val):0,xc:xLive()?[...X.opened]:[],xk:xLive()?[...X.taken]:[],xb:X&&X.bag||null,x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,fd:P.fd||'S',fa:P.face,mv:P.moving?1:0,aA:P.atkA>0?Math.round(P.atkA*100)/100:0,aM:P.atkM||.3,iv:P.inv>0?1:0,hp:Math.round(P.hp),mh:st.mhp,cls:save.cls,nm:save.name||'',lv:save.lvl,tr:myTiers(),ctx:myCtx(),run:myRun(),pr:ret&&ret.run?{k:ret.run.kind,id:ret.run.d?ret.run.d.id:'',sd:ret.run.seed|0,fl:ret.run.floor,lv:ret.run.lvl,wk:ret.run.wk}:null,ob:run&&run.ob&&run.d?{id:run.d.id,g:run.ob.g,p:run.ob.put,o:run.ob.open}:null}}
-function netApply(id,d){if(!d||typeof d!=='object')return;if(d.t==='w'){if(NET.peers[id])coApply(id,d);return}if(d.t==='xs'||d.t==='xh'){if(NET.peers[id])xNet(id,d);return}if(d.t==='c'){chatAdd(NET.peers[id]?NET.peers[id].nm:'Gracz',String(d.m||'').slice(0,120),id);return}const g=NET.peers[id]||(NET.peers[id]={x:0,y:0,tx:0,ty:0,walk:0,got:0,ping:null,nm:'?',cls:'warrior',tr:[0,0,0,0],ctx:'',run:null});const g0=!g.got;
- if(d.t==='p'){const n=v=>Math.max(-1e5,Math.min(1e5,+v||0));g.tm=clamp(d.tm|0,0,4);g.xm=String(d.xm||'').slice(0,8);g.xo=clamp(d.xo|0,0,4);g.xv=clamp(d.xv|0,0,99999);g.xc=Array.isArray(d.xc)?d.xc.slice(0,80).map(v=>v|0):[];g.xk=Array.isArray(d.xk)?d.xk.slice(0,16).map(v=>String(v).slice(0,16)):[];g.xr=d.xr?1:0;g.xb=Array.isArray(d.xb)?[n(d.xb[0]),n(d.xb[1]),clamp(d.xb[2]|0,0,99999),Array.isArray(d.xb[3])?d.xb[3].slice(0,60).map(q=>[String(q&&q[0]).slice(0,90),q&&q[1]!=null?n(q[1]):null]):[]]:null;g.tx=n(d.x);g.ty=n(d.y);const nw=performance.now();if(!g.got||g.ctx!==String(d.ctx).slice(0,40)||Math.hypot(g.tx-g.x,g.ty-g.y)>6*T){g.x=g.tx;g.y=g.ty;g.buf=[]}const B=g.buf||(g.buf=[]);if(g.lt)g.gap=(g.gap||100)*.85+Math.min(300,nw-g.lt)*.15;g.lt=nw;B.push({t:nw,x:g.tx,y:g.ty});if(B.length>30)B.shift();g.got=1;g.seen=tm;g.fd=['N','NE','SE','S','SW','NW'].includes(d.fd)?d.fd:'S';g.face=d.fa<0?-1:1;g.mv=d.mv?1:0;g.aA=n(d.aA);g.aM=Math.max(.1,n(d.aM)||.3);g.iv=d.iv?1:0;g.hp=n(d.hp);g.mh=Math.max(1,n(d.mh));g.cls=CLS[d.cls]?d.cls:'warrior';g.nm=String(d.nm||'Gracz').replace(/[<>&"]/g,'').slice(0,14);g.lv=n(d.lv)|0;g.tr=Array.isArray(d.tr)?d.tr.slice(0,4).map(v=>Math.max(0,Math.min(3,v|0))):[0,0,0,0];g.ctx=String(d.ctx).slice(0,40);
+function netMsgState(){const st=stats();return{t:'p',tm:XT,xr:XR,xm:X?X.id:'',xi:xLive()?[X.seed,X.lv,X.risk,Math.round(xNow())]:null,xo:X?X.out:0,xv:X?(X.out?X.banked|0:X.val):0,xc:xLive()?[...X.opened]:[],xk:xLive()?[...X.taken]:[],xb:X&&X.bag||null,x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,fd:P.fd||'S',fa:P.face,mv:P.moving?1:0,aA:P.atkA>0?Math.round(P.atkA*100)/100:0,aM:P.atkM||.3,iv:P.inv>0?1:0,hp:Math.round(P.hp),mh:st.mhp,cls:save.cls,nm:save.name||'',lv:save.lvl,tr:myTiers(),ctx:myCtx(),run:myRun(),pr:ret&&ret.run?{k:ret.run.kind,id:ret.run.d?ret.run.d.id:'',sd:ret.run.seed|0,fl:ret.run.floor,lv:ret.run.lvl,wk:ret.run.wk}:null,ob:run&&run.ob&&run.d?{id:run.d.id,g:run.ob.g,p:run.ob.put,o:run.ob.open}:null}}
+function netApply(id,d){if(!d||typeof d!=='object')return;if(d.t==='w'){if(NET.peers[id])coApply(id,d);return}if(d.t==='xh'){if(NET.peers[id])xNet(id,d);return}if(d.t==='c'){chatAdd(NET.peers[id]?NET.peers[id].nm:'Gracz',String(d.m||'').slice(0,120),id);return}const g=NET.peers[id]||(NET.peers[id]={x:0,y:0,tx:0,ty:0,walk:0,got:0,ping:null,nm:'?',cls:'warrior',tr:[0,0,0,0],ctx:'',run:null});const g0=!g.got;
+ if(d.t==='p'){const n=v=>Math.max(-1e5,Math.min(1e5,+v||0));g.tm=clamp(d.tm|0,0,4);g.xm=String(d.xm||'').slice(0,8);g.xi=Array.isArray(d.xi)?[d.xi[0]|0,clamp(d.xi[1]|0,1,40),d.xi[2]?1:0,clamp(+d.xi[3]||0,0,999)]:null;g.xiAt=performance.now();g.xo=clamp(d.xo|0,0,4);g.xv=clamp(d.xv|0,0,99999);g.xc=Array.isArray(d.xc)?d.xc.slice(0,250).map(v=>v|0):[];g.xk=Array.isArray(d.xk)?d.xk.slice(0,16).map(v=>String(v).slice(0,16)):[];g.xr=d.xr?1:0;g.xb=Array.isArray(d.xb)?[n(d.xb[0]),n(d.xb[1]),clamp(d.xb[2]|0,0,99999),Array.isArray(d.xb[3])?d.xb[3].slice(0,60).map(q=>[String(q&&q[0]).slice(0,90),q&&q[1]!=null?n(q[1]):null]):[]]:null;g.tx=n(d.x);g.ty=n(d.y);const nw=performance.now();if(!g.got||g.ctx!==String(d.ctx).slice(0,40)||Math.hypot(g.tx-g.x,g.ty-g.y)>6*T){g.x=g.tx;g.y=g.ty;g.buf=[]}const B=g.buf||(g.buf=[]);if(g.lt)g.gap=(g.gap||100)*.85+Math.min(300,nw-g.lt)*.15;g.lt=nw;B.push({t:nw,x:g.tx,y:g.ty});if(B.length>30)B.shift();g.got=1;g.seen=tm;g.fd=['N','NE','SE','S','SW','NW'].includes(d.fd)?d.fd:'S';g.face=d.fa<0?-1:1;g.mv=d.mv?1:0;g.aA=n(d.aA);g.aM=Math.max(.1,n(d.aM)||.3);g.iv=d.iv?1:0;g.hp=n(d.hp);g.mh=Math.max(1,n(d.mh));g.cls=CLS[d.cls]?d.cls:'warrior';g.nm=String(d.nm||'Gracz').replace(/[<>&"]/g,'').slice(0,14);g.lv=n(d.lv)|0;g.tr=Array.isArray(d.tr)?d.tr.slice(0,4).map(v=>Math.max(0,Math.min(3,v|0))):[0,0,0,0];g.ctx=String(d.ctx).slice(0,40);
   const r=d.run;const wk=v=>/^T\d{4}-\d\d$/.test(v)?v:'',lv=v=>Math.max(0,Math.min(200,v|0));g.run=r&&typeof r==='object'?{k:r.k==='f'?'f':'r',id:String(r.id||'').slice(0,20),sd:r.sd|0,fl:Math.max(1,r.fl|0),lv:lv(r.lv),wk:wk(r.wk)}:null;
   const q=d.pr;g.pr=q&&typeof q==='object'?{k:q.k==='f'?'f':'r',id:String(q.id||'').slice(0,20),sd:q.sd|0,fl:Math.max(1,q.fl|0),lv:lv(q.lv),wk:wk(q.wk)}:null;
   const u=d.ob,uc=v=>Math.max(0,Math.min(9999,v|0));g.ob=u&&typeof u==='object'?{id:String(u.id||'').slice(0,20),g:[uc(u.g&&u.g[0]),uc(u.g&&u.g[1])],p:[uc(u.p&&u.p[0]),uc(u.p&&u.p[1])],o:u.o?1:0}:null;
@@ -2823,17 +2875,17 @@ async function realTransport(code,pass){
   ping:async id=>{const r=routes(id)[0];return r?await r[0].room.ping(r[1]):null},
   via:id=>{const r=routes(id)[0];return r?(r[0].relay?'przez serwer':'P2P'):''},
   leave:()=>{dead=true;for(const l of links)try{l.room.leave()}catch(e){}}}}
-async function netJoin(code,pass,mine,title){pass=String(pass||'').trim().slice(0,32);code=String(code||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,16);if(!code){NET.err='Wpisz kod pokoju (litery i cyfry).';openMP();return}
- if(NET.on)netLeave();NET.busy=true;NET.err='';NET.log=[];openMP();nlog('Łączenie z pokojem „'+code+'”…');
+async function netJoin(code,pass,mine,title,quiet){const ui=()=>{if(!quiet)openMP()};pass=String(pass||'').trim().slice(0,32);code=String(code||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,16);if(!code){NET.err='Wpisz kod pokoju (litery i cyfry).';ui();return}
+ if(NET.on)netLeave();NET.busy=true;NET.err='';NET.log=[];ui();nlog('Łączenie z pokojem „'+code+'”…');
  try{let tp;if(window.__NETT)tp=await window.__NETT(code,pass);else{tp=await realTransport(code,pass)}
-  NET.tp=tp;NET.self=tp.self;NET.code=code;NET.title=title||'';NET.peers={};NET.on=true;NET.busy=false;NET.mine=mine?{id:code,name:mine.name,lock:!!mine.lock,n:1}:null;if(NET.mine){lbPut();clearInterval(LB.hb);LB.hb=setInterval(lbPut,20000)}setTimeout(()=>{if(NET.on&&NET.code===code&&!Object.keys(NET.peers).length)nlog('Wciąż nikogo. Sprawdź: obaj macie wersję '+VERSION+' (odśwież stronę), ten sam kod pokoju'+(pass?' i hasło':'')+'. Na telefonie spróbuj też Wi‑Fi zamiast danych.')},30000);try{localStorage.setItem('lochy_mp',code)}catch(e){}
+  NET.tp=tp;NET.self=tp.self;NET.code=code;NET.title=title||'';NET.peers={};NET.on=true;NET.busy=false;NET.mine=mine?{id:code,name:mine.name,lock:!!mine.lock,n:1}:null;if(NET.mine){lbPut();clearInterval(LB.hb);LB.hb=setInterval(lbPut,20000)}setTimeout(()=>{if(NET.on&&NET.code===code&&!Object.keys(NET.peers).length)nlog('Wciąż nikogo. Sprawdź: obaj macie wersję '+VERSION+' (odśwież stronę), ten sam kod pokoju'+(pass?' i hasło':'')+'. Na telefonie spróbuj też Wi‑Fi zamiast danych.')},30000);try{if(!quiet)localStorage.setItem('lochy_mp',code)}catch(e){}
   tp.onMsg((d,id)=>{netApply(id,d)});
-  tp.onJoin(id=>{if(!NET.peers[id])NET.peers[id]={x:0,y:0,tx:0,ty:0,walk:0,got:0,ping:null,nm:'?',cls:'warrior',tr:[0,0,0,0],ctx:'',run:null};nlog('Dołączył gracz '+id.slice(0,6));if(NET.mine)lbPut();showBanner('Dołączył gracz','Gra wieloosobowa, pokój '+code,'#6fe39a');if(P&&state!=='menu')tp.send(netMsgState(),id);if($('ptitle').textContent==='Gra wieloosobowa')openMP()});
-  tp.onLeave(id=>{nlog('Gracz wyszedł '+id.slice(0,6));if(NET.mine)setTimeout(lbPut,50);const g=NET.peers[id];if(g)showBanner('Gracz wyszedł',(g.nm||'')+' – gdy wróci, zobaczysz go tam, gdzie był.','#ffb04a');delete NET.peers[id];if($('ptitle').textContent==='Gra wieloosobowa')openMP()});
-  if($('mpb'))$('mpb').hidden=false;nlog('W pokoju. Szukam innych graczy (może to potrwać do ok. 20 s)…');showBanner('Pokój „'+code+'”','Czekam na innych graczy…','#6fe39a')}
+  tp.onJoin(id=>{if(!NET.peers[id])NET.peers[id]={x:0,y:0,tx:0,ty:0,walk:0,got:0,ping:null,nm:'?',cls:'warrior',tr:[0,0,0,0],ctx:'',run:null};nlog('Dołączył gracz '+id.slice(0,6));if(NET.mine)lbPut();if(!quiet)showBanner('Dołączył gracz','Gra wieloosobowa, pokój '+code,'#6fe39a');if(P&&state!=='menu')tp.send(netMsgState(),id);if($('ptitle').textContent==='Gra wieloosobowa')openMP()});
+  tp.onLeave(id=>{nlog('Gracz wyszedł '+id.slice(0,6));if(NET.mine)setTimeout(lbPut,50);const g=NET.peers[id];if(g&&(!quiet||xLive()))showBanner('Gracz wyszedł',(g.nm||'')+' – gdy wróci, zobaczysz go tam, gdzie był.','#ffb04a');delete NET.peers[id];if($('ptitle').textContent==='Gra wieloosobowa')openMP()});
+  if($('mpb'))$('mpb').hidden=false;nlog('W pokoju. Szukam innych graczy (może to potrwać do ok. 20 s)…');if(!quiet)showBanner('Pokój „'+code+'”','Czekam na innych graczy…','#6fe39a')}
  catch(e){NET.busy=false;NET.on=false;NET.err='Nie udało się połączyć: '+(e&&e.message||e);nlog('BŁĄD: '+(e&&e.message||e))}
- openMP()}
-function netLeave(){if(xLive()){xOut(2);X.back=1}NET.relay='';setTimeout(partySync,0);if(NET.mine){lbDel();clearInterval(LB.hb);NET.mine=null}NET.title='';try{NET.tp&&NET.tp.leave&&NET.tp.leave()}catch(e){}NET.on=false;NET.tp=null;NET.peers={};NET.code='';if($('mpb'))$('mpb').hidden=true}
+ ui()}
+function netLeave(){if(xLive()){xOut(2);X.back=1}if(XM.room){if(xAlone())xUnpub();XM.room='';XM.name=''}NET.relay='';setTimeout(partySync,0);if(NET.mine){lbDel();clearInterval(LB.hb);NET.mine=null}NET.title='';try{NET.tp&&NET.tp.leave&&NET.tp.leave()}catch(e){}NET.on=false;NET.tp=null;NET.peers={};NET.code='';if($('mpb'))$('mpb').hidden=true}
 function netTick(dt){syncPortals();NET.uacc=(NET.uacc||0)+dt;if(NET.uacc>.25){NET.uacc=0;partySync()}if(!NET.tp)return;NET.acc+=dt;NET.pacc+=dt;
  const nw=performance.now();for(const g of Object.values(NET.peers)){const B=g.buf;if(B&&B.length){const rt=nw-Math.max(90,Math.min(450,(g.gap||100)*2.2));while(B.length>2&&B[1].t<=rt)B.shift();let x,y;if(B.length>1&&B[0].t<=rt){const a=B[0],b=B[1],f=Math.min(1,(rt-a.t)/Math.max(1,b.t-a.t));x=a.x+(b.x-a.x)*f;y=a.y+(b.y-a.y)*f}else{const a=B[0];x=a.x;y=a.y}const k=Math.min(1,dt*20);g.x+=(x-g.x)*k;g.y+=(y-g.y)*k}else{const k=Math.min(1,dt*14);g.x+=(g.tx-g.x)*k;g.y+=(g.ty-g.y)*k}if(g.mv)g.walk+=dt*9;if(g.aA>0)g.aA=Math.max(0,g.aA-dt)}
  const slow=Object.values(NET.peers).some(g=>g.via==='przez serwer');if(NET.acc>=(slow?.2:.1)){NET.acc=0;if(P&&state!=='menu'&&Object.keys(NET.peers).length){const m=netMsgState(),k=JSON.stringify(m);if(k!==NET.lastK||tm-(NET.lastS||0)>1){NET.lastK=k;NET.lastS=tm;NET.tp.send(m)}}}
@@ -2847,13 +2899,13 @@ function openMP(){const rc=()=>{try{return localStorage.getItem('lochy_mp')||''}
  if(NET.err)h+=`<p class="sub" style="color:#ff6a5a">${escH(NET.err)}</p>`;
  if(!NET.on){if(!LB.busy&&Date.now()-LB.t>10000)lbFetch();
   const inp='width:100%;box-sizing:border-box;padding:8px;background:#1b202b;color:#fff;border:2px solid #2f3546;font:inherit';
-  h+=`<div class="rows" data-tab="Dołącz do gry"><div class="row"><div><b>Dostępne pokoje</b><small>${LB.busy&&!LB.list.length?'Szukam pokoi…':LB.err?escH(LB.err):LB.list.length?'Wybierz pokój. Zamknięte (🔒) wymagają hasła – wpisz je poniżej.':'Brak otwartych pokoi. Załóż swój poniżej.'}</small></div><span class="have"></span><button class="btn alt" data-a="mprefresh">Odśwież</button></div>`;
-  h+=LB.list.map(r=>{const full=r.n>=8,old=r.v!==VERSION;return row((r.lock?'🔒 ':'')+escH(r.name||'Pokój'),'Założył: '+escH(r.host)+' · graczy '+r.n+'/8'+(old?' · inna wersja gry ('+escH(r.v)+')':''),'',full?'Pełny':old?'Inna wersja':'Dołącz','mpjl:'+r.id,full||old||NET.busy)}).join('');
+  h+=`<div class="rows" data-tab="Dołącz do gry"><div class="row"><div><b>Dostępne pokoje</b><small>${LB.busy&&!LB.list.length?'Szukam pokoi…':LB.err?escH(LB.err):LB.list.some(r=>!r.name.startsWith('XW|'))?'Wybierz pokój. Zamknięte (🔒) wymagają hasła – wpisz je poniżej.':'Brak otwartych pokoi. Załóż swój poniżej.'}</small></div><span class="have"></span><button class="btn alt" data-a="mprefresh">Odśwież</button></div>`;
+  h+=LB.list.filter(r=>!r.name.startsWith('XW|')).map(r=>{const full=r.n>=8,old=r.v!==VERSION;return row((r.lock?'🔒 ':'')+escH(r.name||'Pokój'),'Założył: '+escH(r.host)+' · graczy '+r.n+'/8'+(old?' · inna wersja gry ('+escH(r.v)+')':''),'',full?'Pełny':old?'Inna wersja':'Dołącz','mpjl:'+r.id,full||old||NET.busy)}).join('');
   h+=`<div class="row"><div><b>Hasło do pokoju</b><small>Tylko do dołączenia do zamkniętego pokoju z listy.</small></div><span class="have"></span><input id="mpjpass" type="password" maxlength="32" autocomplete="new-password" value="${escH(NET.jPass||'')}" oninput="NET.jPass=this.value" style="width:130px;padding:8px;background:#1b202b;color:#fff;border:2px solid #2f3546;font:inherit"></div>`;
   h+=`<div class="row"><div><b>Dołącz kodem</b><small>Dla znajomych bez listy: wspólny kod (bez hasła).</small></div><span class="have"></span><input id="mpcode" maxlength="16" value="${escH(NET.code||rc()||new URLSearchParams(location.search).get('room')||rnd4())}" style="width:110px;padding:8px;background:#1b202b;color:#fff;border:2px solid #2f3546;font:inherit"><button class="btn alt" data-a="mpjoin"${NET.busy?' disabled':''}>Dołącz</button></div></div>`;
   h+=`<div class="rows" data-tab="Załóż pokój"><div class="row"><div><b>Załóż pokój</b><small>${NET.busy?'Łączenie… może potrwać do kilkunastu sekund.':'Nazwa widoczna na liście. Hasło (opcjonalne) zamyka pokój przed obcymi. Do 8 graczy.'}</small></div><span class="have"></span><button class="btn" data-a="mpcreate"${NET.busy?' disabled':''}>Załóż</button></div>`;
   h+=`<div style="display:flex;gap:8px;margin:0 0 8px"><input id="mpname" maxlength="24" placeholder="Nazwa pokoju" value="${escH(NET.fName||'')}" oninput="NET.fName=this.value" style="${inp}"><input id="mppass" type="password" maxlength="32" autocomplete="new-password" placeholder="Hasło (opcjonalnie)" value="${escH(NET.fPass||'')}" oninput="NET.fPass=this.value" style="${inp}"></div></div>`}
- else{const L=Object.entries(NET.peers);h+=xLobbyHTML();h+=`<div class="rows" data-tab="Pokój"><div class="row"><div><b>Pokój: ${escH(NET.title||NET.code)}</b><small>${NET.mine?'Widoczny na liście pokoi'+(NET.mine.lock?' (z hasłem)':'')+'. ':''}Kod: ${escH(NET.code)}${NET.mine&&NET.mine.lock?' (wejście tylko z hasłem)':''}</small></div><span class="have"></span><button class="btn alt" data-a="mpleave">Wyjdź z pokoju</button></div>`;
+ else{const L=Object.entries(NET.peers);h+='<p class="sub">Wyprawy po łup zaczynają się w obozie, w zielonym portalu.</p>';h+=`<div class="rows" data-tab="Pokój"><div class="row"><div><b>Pokój: ${escH(NET.title||NET.code)}</b><small>${NET.mine?'Widoczny na liście pokoi'+(NET.mine.lock?' (z hasłem)':'')+'. ':''}Kod: ${escH(NET.code)}${NET.mine&&NET.mine.lock?' (wejście tylko z hasłem)':''}</small></div><span class="have"></span><button class="btn alt" data-a="mpleave">Wyjdź z pokoju</button></div>`;
   h+=L.length?L.map(([id,g])=>{const same=g.ctx===myCtx(),can=g.ctx&&g.ctx!=='menu'&&!g.ctx.startsWith('x')&&!same&&P&&!xLive();return row(escH(g.nm)+' · '+(CLS[g.cls]?CLS[g.cls].name:'')+' · poz. '+g.lv,(g.ctx==='menu'?'W menu':ctxName(g))+(same?' · z tobą':'')+(g.via?' · '+g.via:'')+(g.ping!=null?' · '+g.ping+' ms':''),'',can?'Idź do niego':same?'Razem':'—','mpgo:'+id,!can)}).join(''):'<p class="sub">Nikogo jeszcze nie ma. Czekam na znajomych…</p>';h+='</div>'}
  if(NET.relay)h+='<p class="sub" style="color:#ffd257;font:11px monospace">'+escH(NET.relay)+'</p>';if(NET.log.length)h+='<div style="margin-top:10px;padding:8px;background:#0c0e13;font:11px monospace;color:#9aa3b8;white-space:pre-wrap">'+NET.log.map(escH).join('\n')+'</div>';
  panel('Gra wieloosobowa',h,openMP)}
@@ -2865,8 +2917,8 @@ const HEADS={};
 function headCv(cls,tr){const h8=hero8Of(cls,tr),fr=h8?(AS['h8_'+h8+'_S']||[])[0]:(heroFrOf(cls,tr)||[])[0],key=cls+'|'+tr.join('');let c=HEADS[key];if(c)return c;c=document.createElement('canvas');c.width=c.height=24;if(!fr)return c;
  try{const w=fr.width,h=fr.height,t=document.createElement('canvas');t.width=w;t.height=h;const g=t.getContext('2d');g.drawImage(fr,0,0);const d=g.getImageData(0,0,w,h).data;let x0=w,x1=0,y0=h;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y}
   const bw=Math.max(4,x1-x0),sz=Math.max(6,Math.round(bw*.62)),cx=(x0+x1)/2,cg=c.getContext('2d');cg.imageSmoothingEnabled=false;cg.drawImage(fr,Math.round(cx-sz/2),y0,sz,sz,0,0,24,24);HEADS[key]=c}catch(e){}return c}
-function partySync(){const el=$('party'),show=NET.on&&state==='play'&&Object.keys(NET.peers).length>0;el.hidden=!show;$('chatb').hidden=!(NET.on&&state==='play');if(!NET.on){$('chat').hidden=true;return}if(!show)return;
- const L=Object.entries(NET.peers).sort((a,b)=>pSlot(a[0])-pSlot(b[0])),sig=L.map(([id,g])=>id+g.cls+(g.tr||[]).join('')+g.nm+g.lv+g.ctx+(g.run?g.run.fl:'')).join('|')+xLive();
+function partySync(){const el=$('party'),L=Object.entries(NET.peers).filter(([id])=>xLive()?!xFoe(id):!XM.room).sort((a,b)=>pSlot(a[0])-pSlot(b[0])),show=NET.on&&state==='play'&&L.length>0;el.hidden=!show;$('chatb').hidden=!(NET.on&&state==='play');if(!NET.on){$('chat').hidden=true;return}if(!show)return;
+ const sig=L.map(([id,g])=>id+g.cls+(g.tr||[]).join('')+g.nm+g.lv+g.ctx+(g.run?g.run.fl:'')).join('|')+xLive();
  if(el.dataset.sig!==sig){el.dataset.sig=sig;el.innerHTML='';for(const[id,g]of L){const d=document.createElement('div');d.className='pm';d.dataset.id=id;const r1=document.createElement('div');r1.className='r1';r1.appendChild(headCv(g.cls,g.tr||[0,0,0,0]).cloneNode());const cv2=r1.firstChild;cv2.getContext('2d').drawImage(headCv(g.cls,g.tr||[0,0,0,0]),0,0);
    const tx=document.createElement('div');tx.style.minWidth='0';const b=document.createElement('b');b.textContent=(pSlot(id)+1)+'. '+g.nm+' · '+g.lv;const sm=document.createElement('small');sm.textContent=g.ctx==='menu'?'W menu':ctxName(g);tx.append(b,sm);r1.appendChild(tx);
    const hp=document.createElement('div');hp.className='hp';hp.appendChild(document.createElement('i'));const bt=document.createElement('button');bt.textContent='Przenieś';bt.disabled=!g.ctx||g.ctx==='menu';bt.hidden=xLive()||String(g.ctx).startsWith('x');bt.onclick=e=>{e.stopPropagation();netFollow(id)};d.append(r1,hp,bt);el.appendChild(d)}}
