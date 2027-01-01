@@ -339,7 +339,7 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.93.0',VL='Alpha 0.93.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.94.0',VL='Alpha 0.94.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
 function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
@@ -951,7 +951,7 @@ function rollItem(lvl,big){const tm=clamp(Math.floor((lvl+(big?3:0))/4),0,3);let
  const r=rnd(),pick=a=>a[rnd()*a.length|0],ks=Object.keys(IT).filter(k=>!k.includes('#'));
  let pool;if(r<.55){const c=CL1[save.cls];pool=ks.filter(k=>IT[k].cls===save.cls&&IT[k].tier===t)}else if(r<.72){pool=ks.filter(k=>IT[k].cls&&IT[k].cls!==save.cls&&IT[k].tier===t)}else if(r<.93){pool=ks.filter(k=>k.startsWith('j_')&&IT[k].tier<=t)}else pool=ks.filter(k=>k.startsWith('c_')&&IT[k].tier<=Math.min(2,t));
  return pick(pool.length?pool:ks.filter(k=>k.startsWith('j_')))}
-function dropItem(x,y,lvl,big,key){if(xLive())return;picks.push({k:'item',key:key||affix(rollItem(lvl,big),big),x:x+rnd()*10-5,y:y+rnd()*10-5,vy:-40-rnd()*20,z:0})}
+function dropItem(x,y,lvl,big,key){if(xLive()&&!X.risk)return;picks.push({k:'item',key:key||affix(rollItem(lvl,big),big),x:x+rnd()*10-5,y:y+rnd()*10-5,vy:-40-rnd()*20,z:0})}
 // ---- pixel icons (12x12 templates; replaced by Gemini art when ASSETS['it_'+key] exists) ----
 const ICT={
 sword:['..........oo','.........obo','........oba.','.......oba..','......oba...','..o..oba....','..oyoba.....','...oya......','..owoyo.....','.owo..o.....','owo.........','oo..........'],
@@ -2001,7 +2001,7 @@ function openFairy(){const im=window.ASSETS&&ASSETS.fairy_big?`<img src="${ASSET
  for(const k in FAIRY){const f=FAIRY[k];h+=row(f.n,f.d,BUF[k]>0?Math.ceil(BUF[k])+' s':'',f.c+' zł','buf:'+k,save.gold<f.c)}
  for(const k in SCR){const f=SCR[k];h+=row(f.n,f.d,save.scr[k]+' / 5',save.scr[k]>=5?'Pełno':f.c+' zł','scr:'+k,save.scr[k]>=5||save.gold<f.c)}
  panel('Wróżka',h+'</div>',openFairy)}
-function useScroll(k){if(state!=='play'||!save.scr)return;if(map.kind==='camp'){ftext(P.x,P.y-32,'Tylko w lochu','#a3abbd');sfx('deny');return}if(save.scr[k]<=0){ftext(P.x,P.y-32,'Brak zwojów','#a3abbd');sfx('deny');return}sfx(k==='home'?'home':'meteor');save.scr[k]--;persist();
+function useScroll(k){if(state!=='play'||!save.scr)return;if(map.kind==='camp'){ftext(P.x,P.y-32,'Tylko w lochu','#a3abbd');sfx('deny');return}if(xLive()&&k==='home'){ftext(P.x,P.y-32,'Z wyprawy wychodzi się tylko kręgiem','#ffb04a');sfx('deny');return}if(save.scr[k]<=0){ftext(P.x,P.y-32,'Brak zwojów','#a3abbd');sfx('deny');return}sfx(k==='home'?'home':'meteor');save.scr[k]--;persist();
  if(k==='home'){ret={map,run,x:P.x,y:P.y,enemies,boss,mm,mmg,picks};enterCamp('scroll');showBanner('Zwój powrotu','Portal przy ognisku prowadzi z powrotem','#b48aff');return}
  const st=stats();shake=8;let mi=0;for(const e of enemies)if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<95)meteor(e,e.x,e.y,Math.min(.35,mi++*.05),st.dmg*3);
  for(let i=0;i<9;i++){const a=i/9*6.283+rnd()*.5,d=24+rnd()*62,x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d*.8;if(!solidAt(x,y))meteor(null,x,y,rnd()*.4,0)}}
@@ -2029,6 +2029,7 @@ $('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');i
  else if(k==='gfx'){setGfx(GQ>0?GQ-1:2);sfx('ui');openPause();return}
  else if(k==='mp'){openMP();return}
  else if(k==='xteam'){XT=(XT+1)%XTEAM.length;sfx('ui');openMP();return}
+ else if(k==='xrisk'){XR=XR?0:1;sfx('ui');openMP();return}
  else if(k==='xgo'){closePanel();xGo();return}
  else if(k==='xres'){xResults();return}
  else if(k==='xquit'){xForfeit();X.back=1;return}
@@ -2240,7 +2241,7 @@ function update(dt){tm+=dt;if(NET.on){netTick(dt);coTick(dt)}xTick(dt);SND.music
 }
 const spikeUp=o=>((tm+o.ph)%2.6)<1;
 // ---- rozwalane beczki, skrzynie i skrzynki ----
-function openChest(o){if(o.tv){if(!xLive()||o.open)return;o.open=1;sfx('chest');X.opened.add(o.id);X.val+=o.tv;ftext(o.x,o.y-20,'+'+o.tv+' łupu','#ffd257',1);return}o.open=1;sfx('chest');save.chests=(save.chests|0)+1;if(o.ms&&save.rch)save.rch.f[o.ms]=1;dqAdd('chest');{const lv=run?run.lvl+run.floor-1:save.lvl;if(o.big||rnd()<.5)dropItem(o.x,o.y+8,lv,o.big);if(o.big)dropItem(o.x,o.y+8,lv,1)}save.gold+=o.gold;if(ofGoldRun())ofAdd(o.gold);ftext(o.x,o.y-20,'x'+o.gold,'#f5c542',1);puff(o.x,o.y-6,'#ffd84a',24,80);if(o.big){save.pots.hp=Math.min(9,save.pots.hp+2);save.pots.mp=Math.min(9,save.pots.mp+1);ftext(o.x,o.y-34,'+2 mikstury życia','#ff7a6a',1)}persist()}
+function openChest(o){if(o.tv){if(!xLive()||o.open)return;o.open=1;sfx('chest');X.opened.add(o.id);X.val+=o.tv;if(X.risk){const k=affix(rollItem(run.lvl,o.big),o.big);if(addItem(k)){const it=IT[k];ftext(o.x,o.y-32,it.n,icol(it),1)}else dropItem(o.x,o.y+10,run.lvl,0,k)}ftext(o.x,o.y-20,'+'+o.tv+' łupu','#ffd257',1);return}o.open=1;sfx('chest');save.chests=(save.chests|0)+1;if(o.ms&&save.rch)save.rch.f[o.ms]=1;dqAdd('chest');{const lv=run?run.lvl+run.floor-1:save.lvl;if(o.big||rnd()<.5)dropItem(o.x,o.y+8,lv,o.big);if(o.big)dropItem(o.x,o.y+8,lv,1)}save.gold+=o.gold;if(ofGoldRun())ofAdd(o.gold);ftext(o.x,o.y-20,'x'+o.gold,'#f5c542',1);puff(o.x,o.y-6,'#ffd84a',24,80);if(o.big){save.pots.hp=Math.min(9,save.pots.hp+2);save.pots.mp=Math.min(9,save.pots.mp+1);ftext(o.x,o.y-34,'+2 mikstury życia','#ff7a6a',1)}persist()}
 const PSTR={barrel:'d_bar',crate:'d_crate',chest:'d_chest'};
 function propCtr(o){return o.k==='chest'?{x:o.x,y:o.y-4}:{x:o.tx*T+8,y:o.ty*T+8}}
 function canBreak(o){return(o.k==='prop'&&o.br==null)||(o.k==='chest'&&!o.big&&!o.tv&&!o.open&&o.br==null)}
@@ -2633,22 +2634,30 @@ function hud(){const VW=UW,VH=UH,s=stats(),c=CLS[save.cls],narrow=VW<330;
    Każdy liczy swoje życie: atakujący wysyła trafienie (t:'xh'), reszta (drużyna, wynik, otwarte skrzynie, worki) idzie w stanie gracza. */
 const XTEAM=[['Każdy sam','#ff6a5a'],['Drużyna A','#5aa9ff'],['Drużyna B','#ffd257'],['Drużyna C','#c98aff'],['Drużyna D','#6fe39a']];
 const XC={len:420,open:90,hold:5,pvp:.6,lvl:10,up:3};
-let X=null,XT=0;const XSEEN=new Set;
+let X=null,XT=0,XR=0;const XSEEN=new Set; // XR: moja stawka (0 bez utraty, 1 z utratą sprzętu); celowo nie jest zapamiętywana
+const xStarter=()=>{const c=CL1[save.cls];return{weapon:'w_'+c+'0',torso:'a_'+c+'to0'}};
+// wszystko, co bohater ma na sobie i w plecaku, poza startową bronią i zbroją
+const xCarried=()=>{const d=Object.values(xStarter());return[...Object.values(save.eq||{}),...(save.inv||[])].filter(k=>k&&IT[k]&&!d.includes(k)).slice(0,60)};
 const xLive=()=>!!X&&!X.out;
 const xNow=()=>(performance.now()-X.t0)/1000;
 const xFoe=id=>{if(!X||!(id in X.roster))return false;const t=X.roster[id];return!t||t!==X.roster[X.me]};
 const xClock=s=>{s=Math.max(0,Math.ceil(s));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
 function xGo(){if(!NET.on||!NET.tp||!P||xLive())return;const roster=[[NET.self,XT]];for(const[id,g]of Object.entries(NET.peers))if(g.ctx&&g.ctx!=='menu'&&roster.length<8)roster.push([id,g.tm|0]);
- const m={t:'xs',id:rid6(),seed:1+(rnd()*1e9|0),r:roster};const tp=NET.tp;for(const d of[0,500,1500])setTimeout(()=>{if(NET.tp===tp)tp.send(m)},d);xStart(m,NET.self)}
+ if(XR){for(let i=roster.length;i-->1;){const g=NET.peers[roster[i][0]];if(!g||!g.xr)roster.splice(i,1)}}
+ const m={t:'xs',id:rid6(),seed:1+(rnd()*1e9|0),r:roster,k:XR,lv:XR?clamp(save.lvl-1,1,40):3};const tp=NET.tp;for(const d of[0,500,1500])setTimeout(()=>{if(NET.tp===tp)tp.send(m)},d);xStart(m,NET.self)}
 function xStart(m,from){if(!P||!save||state==='menu'||xLive())return;const id=String(m.id||'').slice(0,8);if(!id||XSEEN.has(id))return;
  const roster={};for(const q of Array.isArray(m.r)?m.r.slice(0,8):[]){const pid=String(q&&q[0]).slice(0,16);roster[pid]=clamp(q[1]|0,0,4)}
  if(!(NET.self in roster)||!(from in roster))return;XSEEN.add(id);
- closePanel();if(run&&map&&map.kind!=='camp'){cpSave(0);recordScore();persist()}const real=save;save=JSON.parse(JSON.stringify(real));
- X={id,seed:m.seed|0,roster,me:NET.self,real,t0:performance.now(),out:0,val:0,hold:0,opened:new Set,taken:new Set,bag:null,res:{},lastHp:0,by:''};
- Object.assign(save,{lvl:XC.lvl,xp:0,wpn:XC.up,arm:XC.up,eq:null,inv:[],gold:0,tal:{},talOffer:null,pots:{hp:3,mp:3},scr:{meteor:0,home:0},dur:{},cp:{},rcp:null,bk:{},ach:{},tut:{off:1}});invInit();
- blessed=false;ret=null;for(const b in BUF)BUF[b]=0;campMap.objs=campMap.objs.filter(o=>!o.camp);
- run={kind:'x',floor:1,max:1,lvl:3,rec:1,kills:0,pts:0};state='play';P=newPlayer(0,0);P.inv=4;setTouchIcons();hideTitle();
- const rs=X.seed,rr=RNG(rs+99),theme=['spider','crypt','fire','ice','ruins','sewer'][rr()*6|0],mp=genDungeon(rs,theme,{lvl:3,elite:true});
+ const risk=m.k?1:0,mlv=risk?clamp(m.lv|0,1,40):3;if(risk&&!XR){showBanner('Wyprawa z utratą sprzętu','Nie idziesz: masz ustawione „Bez utraty”.','#ffb04a');return}
+ closePanel();if(run&&map&&map.kind!=='camp'){cpSave(0);recordScore();persist()}invInit();const real=save;save=JSON.parse(JSON.stringify(real));
+ // z utratą: prawdziwy zapis od razu traci zabrany sprzęt (także po zamknięciu gry); wraca dopiero po udanym wyjściu
+ if(risk){real.eq=xStarter();real.inv=[];try{localStorage.setItem('lochy_save',JSON.stringify(real))}catch(e){}}
+ X={id,risk,seed:m.seed|0,roster,me:NET.self,real,t0:performance.now(),out:0,val:0,hold:0,opened:new Set,taken:new Set,bag:null,res:{},lastHp:0,by:''};
+ if(!risk)Object.assign(save,{lvl:XC.lvl,xp:0,wpn:XC.up,arm:XC.up,eq:null,inv:[],tal:{},talOffer:null,pots:{hp:3,mp:3},scr:{meteor:0,home:0},dur:{}});
+ Object.assign(save,{gold:0,cp:{},rcp:null,bk:{},ach:{},tut:{off:1}});invInit();
+ blessed=false;ret=null;if(!risk)for(const b in BUF)BUF[b]=0;campMap.objs=campMap.objs.filter(o=>!o.camp);
+ run={kind:'x',floor:1,max:1,lvl:mlv,rec:1,kills:0,pts:0};state='play';P=newPlayer(0,0);P.inv=4;setTouchIcons();hideTitle();
+ const rs=X.seed,rr=RNG(rs+99),theme=['spider','crypt','fire','ice','ruins','sewer'][rr()*6|0],mp=genDungeon(rs,theme,{lvl:mlv,elite:true});
  const rooms=mp.rooms,dist=(a,b)=>Math.hypot(a.cx-b.cx,a.cy-b.cy);
  const pickFar=(n,avoid)=>{const o=[];while(o.length<n){let best=null,bd=-1e9;for(const q of rooms){if(o.includes(q)||avoid.includes(q))continue;const ref=o.concat(avoid),d=ref.length?Math.min(...ref.map(r=>dist(q,r))):-q.cx;if(d>bd){bd=d;best=q}}if(!best)break;o.push(best)}return o};
  const ids=Object.keys(roster).sort(),units=[...new Set(ids.map(i=>roster[i]?'t'+roster[i]:i))],starts=pickFar(units.length,[]),exits=pickFar(3,starts);
@@ -2663,15 +2672,21 @@ function xStart(m,from){if(!P||!save||state==='menu'||xLive())return;const id=St
  setMap(mp);const slot=ids.filter(i=>(roster[i]?'t'+roster[i]:i)===myUnit).indexOf(X.me),off=[[0,0],[1,0],[0,1],[1,1],[-1,0],[0,-1],[-1,-1],[1,-1]][slot]||[0,0];
  P.x=mine.cx*T+8;P.y=mine.cy*T+8;for(const[dx,dy]of[off,[0,0]]){const q=at(mine,dx,dy);if(!solidAt(q.x,q.y)){P.x=q.x;P.y=q.y;break}}
  mp.name='Wyprawa po łup';P.inv=4;X.lastHp=P.hp;$('ib').hidden=false;$('zb').hidden=false;$('sb').hidden=false;sfx('warp');
- showBanner('Wyprawa po łup','Zbieraj skarby. Wyjścia otworzą się za '+xClock(XC.open)+'.','#ffd257')}
+ showBanner('Wyprawa po łup',(risk?'Z UTRATĄ SPRZĘTU. ':'')+'Zbieraj skarby. Wyjścia otworzą się za '+xClock(XC.open)+'.',risk?'#ff6a5a':'#ffd257')}
 // trafienie w innego gracza: liczy je atakujący, a życie odejmuje sobie trafiony
 function xHit(e,d){if(!xLive()||!NET.tp||e.inv)return;const v=Math.max(1,Math.round(d*XC.pvp));NET.tp.send({t:'xh',m:X.id,d:v},e.pvp);e.hit=.12;sfx('hit');ftext(e.x,e.y-24,''+v,'#ffb04a');puff(e.x,e.y,'#b02020',5)}
 function xNet(id,m){if(m.t==='xs'){xStart(m,id);return}
  if(m.t!=='xh'||!xLive()||m.m!==X.id||!xFoe(id)||state!=='play')return;const d=clamp(+m.d||0,0,400),sl=clamp(+m.sl||0,0,2.5);
  if(sl)P.slow=Math.max(P.slow,sl);if(d){X.by=NET.peers[id]?NET.peers[id].nm:'Gracz';hurtP(d)}}
 function xOut(code){if(!xLive())return;X.out=code;X.end=performance.now();
- if(code===1){X.banked=X.val}else{if(X.val>0&&P)X.bag=[Math.round(P.x),Math.round(P.y),X.val];X.banked=0}
- save=X.real;save.gold+=X.banked;persist();upT=0;X.back=1;const tp=NET.tp;if(tp&&NET.on&&P){const m=netMsgState();tp.send(m);setTimeout(()=>{if(NET.tp===tp)tp.send(m)},600)}}
+ const lost=X.risk&&code!==1?xCarried():[];X.lost=lost.length;X.banked=code===1?X.val:0;
+ if(code!==1&&P&&(X.val>0||lost.length))X.bag=[Math.round(P.x),Math.round(P.y),X.val,lost.map(k=>[k,save.dur&&save.dur[k]!=null?Math.round(save.dur[k]):null])];
+ const c=save;save=X.real;
+ if(X.risk){save.pots=c.pots;save.scr=c.scr;save.uid=Math.max(save.uid|0,c.uid|0);
+  if(code===1){X.kept=(c.inv||[]).length;save.eq=c.eq;save.inv=c.inv;save.dur=c.dur;save.uq=Object.assign({},save.uq,c.uq)}
+  else for(const k of lost){const u=k.split('#')[0];if(IT[u]&&IT[u].uniq&&save.uq)delete save.uq[u]}
+  rebuildInst()}
+ save.gold+=X.banked;persist();upT=0;X.back=1;const tp=NET.tp;if(tp&&NET.on&&P){const m=netMsgState();tp.send(m);setTimeout(()=>{if(NET.tp===tp)tp.send(m)},600)}}
 function xBack(){X.back=0;if(state==='dead')state='play';$('panel').hidden=true;paused=false;enterCamp('portal');xResults()}
 function xTick(dt){if(!X)return;if(X.back){xBack();return}
  for(const[id,g]of Object.entries(NET.peers))if(g.xm===X.id&&id in X.roster)X.res[id]={nm:g.nm,out:g.xo|0,val:g.xv|0};
@@ -2686,9 +2701,10 @@ function xTick(dt){if(!X)return;if(X.back){xBack();return}
  // skrzynie i worki zabrane przez innych
  for(const g of Object.values(NET.peers)){if(g.xm!==X.id)continue;for(const c of g.xc||[])if(!X.opened.has(c)){X.opened.add(c);const o=objs.find(o=>o.k==='chest'&&o.id===c);if(o)o.open=1}for(const k of g.xk||[])X.taken.add(k)}
  objs=objs.filter(o=>o.k!=='bag'||!X.taken.has(o.id));
- for(const[id,g]of Object.entries(NET.peers))if(g.xm===X.id&&g.xb&&!X.taken.has(id)&&!objs.some(o=>o.k==='bag'&&o.id===id))objs.push({k:'bag',id,x:g.xb[0],y:g.xb[1],v:g.xb[2]});
+ for(const[id,g]of Object.entries(NET.peers))if(g.xm===X.id&&g.xb&&!X.taken.has(id)&&!objs.some(o=>o.k==='bag'&&o.id===id))objs.push({k:'bag',id,x:g.xb[0],y:g.xb[1],v:g.xb[2],it:g.xb[3]});
  map.objs=objs;
- for(const o of objs)if(o.k==='bag'&&Math.hypot(o.x-P.x,o.y-P.y)<12){X.taken.add(o.id);X.val+=o.v;sfx('coin');ftext(P.x,P.y-34,'Worek z łupem +'+o.v,'#ffd257',1)}
+ for(const o of objs)if(o.k==='bag'&&Math.hypot(o.x-P.x,o.y-P.y)<12){X.taken.add(o.id);X.val+=o.v;sfx('coin');ftext(P.x,P.y-34,'Worek z łupem +'+o.v,'#ffd257',1);
+   if(X.risk){let n=0;for(const[key,dur]of o.it||[]){const k=coImport(key,dur);if(!k)continue;n++;if(!addItem(k))picks.push({k:'item',key:k,x:o.x+rnd()*16-8,y:o.y+rnd()*12-6,vy:-30,z:0,cool:.6})}if(n)ftext(P.x,P.y-46,'Sprzęt: '+n,'#7be08a',1)}}
  if(P.hp<X.lastHp)X.hold=0;X.lastHp=P.hp;
  const ex=t>=XC.open&&objs.find(o=>o.k==='exit'&&Math.hypot(o.x-P.x,(o.y-P.y)*1.4)<20);
  if(ex){X.hold+=dt;if(X.hold>=XC.hold){sfx('warp');xOut(1)}}else X.hold=0;
@@ -2700,15 +2716,16 @@ function xResults(){if(!X)return;const row1=(nm,t,r)=>({nm,t,...r}),L=[row1((sav
  const over=L.every(q=>q.out)||(performance.now()-X.t0)/1000>=XC.len+5,units={};
  for(const q of L){const k=q.t?XTEAM[q.t][0]:q.nm+(q.me?' (ty)':'');const u=units[k]||(units[k]={k,v:0,who:[]});u.v+=q.val;u.who.push(escH(q.nm)+' – '+['w lochu','wyszedł z łupem '+q.val,'poległ','nie zdążył','rozłączony'][q.out])}
  const S=Object.values(units).sort((a,b)=>b.v-a.v);
- let h=`<p class="sub">${X.out===1?'Udało się wyjść. Do twojej sakiewki trafia <b class="g">'+X.banked+' zł</b>.':X.out===2?'Poległeś'+(X.by?' (ostatni cios: '+escH(X.by)+')':'')+'. Twój łup został w worku na ziemi.':X.out===3?'Loch się zawalił, łup przepadł.':'Wyprawa trwa.'} Twój bohater i jego sprzęt są bezpieczni.</p>`;
+ let h=`<p class="sub">${X.out===1?'Udało się wyjść. Do twojej sakiewki trafia <b class="g">'+X.banked+' zł</b>.'+(X.risk?' Sprzęt i znaleziska zostają u ciebie.':''):X.out===2?'Poległeś'+(X.by?' (ostatni cios: '+escH(X.by)+')':'')+'. Twój łup został w worku na ziemi.':X.out===3?'Loch się zawalił, łup przepadł.':'Wyprawa trwa.'} ${!X.risk?'Twój bohater i jego sprzęt są bezpieczni.':X.out&&X.out!==1?(X.lost?'Przepadło przedmiotów: '+X.lost+'.':'Nie było czego stracić.')+' Skrzynia w obozie, złoto, poziom i ulepszenia zostają.':''}</p>`;
  h+='<p class="sub">'+(over?(S[0].v>0&&(S.length<2||S[0].v>S[1].v)?'Wygrywa: <b class="g">'+escH(S[0].k)+'</b>':S[0].v>0?'Remis na szczycie.':'Nikt nie wyniósł łupu.'):'Wyniki odświeżają się, dopóki inni są w lochu.')+'</p><div class="rows">';
  h+=S.map((u,i)=>`<div class="row"><div><b>${i+1}. ${escH(u.k)}</b><small>${u.who.join('<br>')}</small></div><span class="have">${u.v} zł</span></div>`).join('')+'</div>';
  panel('Wyniki wyprawy',h,xResults)}
-function xPause(){panel('Menu',`<p class="sub">Wyprawa trwa, świat się nie zatrzymuje.</p><div class="rows">${row('Wróć do gry','Zamknij menu i graj dalej.','','Wróć','camp',false)}${row('Porzuć wyprawę','Twój łup zostaje w worku na ziemi. Bohater i sprzęt są bezpieczni.','','Porzuć','xquit',false)}</div>`,null)}
-function xLobbyHTML(){if(xLive())return'';const mates=Object.values(NET.peers).filter(g=>g.ctx&&g.ctx!=='menu');
- let h=`<div class="rows" data-tab="Wyprawa po łup"><p class="sub">Wszyscy wchodzą do jednego lochu z równym bohaterem (poziom ${XC.lvl}, te same ulepszenia). Zbierz skarby i wyjdź zielonym kręgiem przed upływem ${xClock(XC.len)}. Kto zginie, gubi łup. Wyniesiony łup to złoto dla twojego bohatera.</p>`;
+function xPause(){panel('Menu',`<p class="sub">Wyprawa trwa, świat się nie zatrzymuje.</p><div class="rows">${row('Wróć do gry','Zamknij menu i graj dalej.','','Wróć','camp',false)}${row('Porzuć wyprawę',X.risk?'Przepada łup, to co masz na sobie i w plecaku. Wszystko zostaje w worku na ziemi.':'Twój łup zostaje w worku na ziemi. Bohater i sprzęt są bezpieczni.','','Porzuć','xquit',false)}</div>`,null)}
+function xLobbyHTML(){if(xLive())return'';const all=Object.values(NET.peers).filter(g=>g.ctx&&g.ctx!=='menu'),mates=XR?all.filter(g=>g.xr):all,out=XR?all.filter(g=>!g.xr):[];
+ let h=`<div class="rows" data-tab="Wyprawa po łup"><p class="sub">${XR?'<b style="color:#ff6a5a">Z utratą:</b> idziesz swoim bohaterem i swoim sprzętem. Śmierć, koniec czasu, porzucenie albo zamknięcie gry zabiera to, co masz na sobie i w plecaku. Cenne rzeczy zostaw w skrzyni. Po udanym wyjściu zostają też znaleziska i sprzęt z worków poległych.':'Bez utraty: wszyscy mają równego bohatera (poziom '+XC.lvl+'), własnego sprzętu nie można stracić.'} Zbierz skarby i wyjdź zielonym kręgiem przed upływem ${xClock(XC.len)}. Wyniesiony łup to też złoto.</p>`;
+ h+=row('Stawka: '+(XR?'Z utratą sprzętu':'Bez utraty'),XR?'Pójdą tylko ci, którzy też wybrali utratę.':'Bezpieczna gra na równych bohaterach.','','Zmień','xrisk',false);
  h+=row('Twoja drużyna: '+XTEAM[XT][0],XT?'Gracze z tą samą drużyną nie ranią się nawzajem.':'Walczysz sam przeciw wszystkim.','','Zmień','xteam',false);
- h+=row('Start wyprawy',mates.length?'Idą: ty ('+XTEAM[XT][0]+'), '+mates.map(g=>escH(g.nm)+' ('+XTEAM[g.tm|0][0]+')').join(', ')+'.':'Nikogo poza tobą nie ma, więc będzie to samotny trening z potworami.','','Start','xgo',!P||state==='menu');
+ h+=row('Start wyprawy',mates.length?'Idą: ty ('+XTEAM[XT][0]+'), '+mates.map(g=>escH(g.nm)+' ('+XTEAM[g.tm|0][0]+')').join(', ')+'.'+(out.length?' Zostają (mają „Bez utraty”): '+out.map(g=>escH(g.nm)).join(', ')+'.':''):'Idziesz sam, więc będzie to samotna wyprawa przeciw potworom.','','Start','xgo',!P||state==='menu');
  if(X)h+=row('Ostatnia wyprawa','Tabela wyników.','','Pokaż','xres',false);return h+'</div>'}
 function xHud(VW,tl){if(!xLive()||!map||map.kind==='camp')return;const t=xNow(),w=t<XC.open,st=w?'wyjścia za '+xClock(XC.open-t):'wyjścia otwarte',col=w?'#a3abbd':'#6fe39a';
  if(touchMode)txt(st,VW/2,Math.round(UH*.6),col,'center',6);else txt(xClock(XC.len-t)+' · '+st,6,tl+32,col,'left',6);
@@ -2725,9 +2742,9 @@ const nlog=m=>{if(NET.lastM===m&&Date.now()-NET.lastT<4000)return;NET.lastM=m;NE
 function myCtx(){if(!P||state==='menu')return'menu';if(run&&run.kind==='x'&&X&&map&&map.kind!=='camp')return'x'+X.id;if(!map||map.kind==='camp')return'camp';return run?'r'+(run.d?run.d.id:run.seed)+':'+run.floor:'?'}
 function myRun(){return map&&map.kind!=='camp'&&run&&run.kind!=='x'?{k:run.kind,id:run.d?run.d.id:'',sd:run.seed|0,fl:run.floor,lv:run.lvl,wk:run.wk}:null}
 function ctxName(g){if(g.ctx==='camp')return'Obóz';if(String(g.ctx).startsWith('x'))return'Na wyprawie po łup';if(!g.run)return'?';const d=g.run.k==='f'?DUN.find(x=>x.id===g.run.id):null;return(d?d.name:'Losowe Lochy')+', piętro '+g.run.fl}
-function netMsgState(){const st=stats();return{t:'p',tm:XT,xm:X?X.id:'',xo:X?X.out:0,xv:X?(X.out?X.banked|0:X.val):0,xc:xLive()?[...X.opened]:[],xk:xLive()?[...X.taken]:[],xb:X&&X.bag||null,x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,fd:P.fd||'S',fa:P.face,mv:P.moving?1:0,aA:P.atkA>0?Math.round(P.atkA*100)/100:0,aM:P.atkM||.3,iv:P.inv>0?1:0,hp:Math.round(P.hp),mh:st.mhp,cls:save.cls,nm:save.name||'',lv:save.lvl,tr:myTiers(),ctx:myCtx(),run:myRun(),pr:ret&&ret.run?{k:ret.run.kind,id:ret.run.d?ret.run.d.id:'',sd:ret.run.seed|0,fl:ret.run.floor,lv:ret.run.lvl,wk:ret.run.wk}:null,ob:run&&run.ob&&run.d?{id:run.d.id,g:run.ob.g,p:run.ob.put,o:run.ob.open}:null}}
+function netMsgState(){const st=stats();return{t:'p',tm:XT,xr:XR,xm:X?X.id:'',xo:X?X.out:0,xv:X?(X.out?X.banked|0:X.val):0,xc:xLive()?[...X.opened]:[],xk:xLive()?[...X.taken]:[],xb:X&&X.bag||null,x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,fd:P.fd||'S',fa:P.face,mv:P.moving?1:0,aA:P.atkA>0?Math.round(P.atkA*100)/100:0,aM:P.atkM||.3,iv:P.inv>0?1:0,hp:Math.round(P.hp),mh:st.mhp,cls:save.cls,nm:save.name||'',lv:save.lvl,tr:myTiers(),ctx:myCtx(),run:myRun(),pr:ret&&ret.run?{k:ret.run.kind,id:ret.run.d?ret.run.d.id:'',sd:ret.run.seed|0,fl:ret.run.floor,lv:ret.run.lvl,wk:ret.run.wk}:null,ob:run&&run.ob&&run.d?{id:run.d.id,g:run.ob.g,p:run.ob.put,o:run.ob.open}:null}}
 function netApply(id,d){if(!d||typeof d!=='object')return;if(d.t==='w'){if(NET.peers[id])coApply(id,d);return}if(d.t==='xs'||d.t==='xh'){if(NET.peers[id])xNet(id,d);return}if(d.t==='c'){chatAdd(NET.peers[id]?NET.peers[id].nm:'Gracz',String(d.m||'').slice(0,120),id);return}const g=NET.peers[id]||(NET.peers[id]={x:0,y:0,tx:0,ty:0,walk:0,got:0,ping:null,nm:'?',cls:'warrior',tr:[0,0,0,0],ctx:'',run:null});const g0=!g.got;
- if(d.t==='p'){const n=v=>Math.max(-1e5,Math.min(1e5,+v||0));g.tm=clamp(d.tm|0,0,4);g.xm=String(d.xm||'').slice(0,8);g.xo=clamp(d.xo|0,0,4);g.xv=clamp(d.xv|0,0,99999);g.xc=Array.isArray(d.xc)?d.xc.slice(0,80).map(v=>v|0):[];g.xk=Array.isArray(d.xk)?d.xk.slice(0,16).map(v=>String(v).slice(0,16)):[];g.xb=Array.isArray(d.xb)?[n(d.xb[0]),n(d.xb[1]),clamp(d.xb[2]|0,0,99999)]:null;g.tx=n(d.x);g.ty=n(d.y);const nw=performance.now();if(!g.got||g.ctx!==String(d.ctx).slice(0,40)||Math.hypot(g.tx-g.x,g.ty-g.y)>6*T){g.x=g.tx;g.y=g.ty;g.buf=[]}const B=g.buf||(g.buf=[]);if(g.lt)g.gap=(g.gap||100)*.85+Math.min(300,nw-g.lt)*.15;g.lt=nw;B.push({t:nw,x:g.tx,y:g.ty});if(B.length>30)B.shift();g.got=1;g.seen=tm;g.fd=['N','NE','SE','S','SW','NW'].includes(d.fd)?d.fd:'S';g.face=d.fa<0?-1:1;g.mv=d.mv?1:0;g.aA=n(d.aA);g.aM=Math.max(.1,n(d.aM)||.3);g.iv=d.iv?1:0;g.hp=n(d.hp);g.mh=Math.max(1,n(d.mh));g.cls=CLS[d.cls]?d.cls:'warrior';g.nm=String(d.nm||'Gracz').replace(/[<>&"]/g,'').slice(0,14);g.lv=n(d.lv)|0;g.tr=Array.isArray(d.tr)?d.tr.slice(0,4).map(v=>Math.max(0,Math.min(3,v|0))):[0,0,0,0];g.ctx=String(d.ctx).slice(0,40);
+ if(d.t==='p'){const n=v=>Math.max(-1e5,Math.min(1e5,+v||0));g.tm=clamp(d.tm|0,0,4);g.xm=String(d.xm||'').slice(0,8);g.xo=clamp(d.xo|0,0,4);g.xv=clamp(d.xv|0,0,99999);g.xc=Array.isArray(d.xc)?d.xc.slice(0,80).map(v=>v|0):[];g.xk=Array.isArray(d.xk)?d.xk.slice(0,16).map(v=>String(v).slice(0,16)):[];g.xr=d.xr?1:0;g.xb=Array.isArray(d.xb)?[n(d.xb[0]),n(d.xb[1]),clamp(d.xb[2]|0,0,99999),Array.isArray(d.xb[3])?d.xb[3].slice(0,60).map(q=>[String(q&&q[0]).slice(0,90),q&&q[1]!=null?n(q[1]):null]):[]]:null;g.tx=n(d.x);g.ty=n(d.y);const nw=performance.now();if(!g.got||g.ctx!==String(d.ctx).slice(0,40)||Math.hypot(g.tx-g.x,g.ty-g.y)>6*T){g.x=g.tx;g.y=g.ty;g.buf=[]}const B=g.buf||(g.buf=[]);if(g.lt)g.gap=(g.gap||100)*.85+Math.min(300,nw-g.lt)*.15;g.lt=nw;B.push({t:nw,x:g.tx,y:g.ty});if(B.length>30)B.shift();g.got=1;g.seen=tm;g.fd=['N','NE','SE','S','SW','NW'].includes(d.fd)?d.fd:'S';g.face=d.fa<0?-1:1;g.mv=d.mv?1:0;g.aA=n(d.aA);g.aM=Math.max(.1,n(d.aM)||.3);g.iv=d.iv?1:0;g.hp=n(d.hp);g.mh=Math.max(1,n(d.mh));g.cls=CLS[d.cls]?d.cls:'warrior';g.nm=String(d.nm||'Gracz').replace(/[<>&"]/g,'').slice(0,14);g.lv=n(d.lv)|0;g.tr=Array.isArray(d.tr)?d.tr.slice(0,4).map(v=>Math.max(0,Math.min(3,v|0))):[0,0,0,0];g.ctx=String(d.ctx).slice(0,40);
   const r=d.run;const wk=v=>/^T\d{4}-\d\d$/.test(v)?v:'',lv=v=>Math.max(0,Math.min(200,v|0));g.run=r&&typeof r==='object'?{k:r.k==='f'?'f':'r',id:String(r.id||'').slice(0,20),sd:r.sd|0,fl:Math.max(1,r.fl|0),lv:lv(r.lv),wk:wk(r.wk)}:null;
   const q=d.pr;g.pr=q&&typeof q==='object'?{k:q.k==='f'?'f':'r',id:String(q.id||'').slice(0,20),sd:q.sd|0,fl:Math.max(1,q.fl|0),lv:lv(q.lv),wk:wk(q.wk)}:null;
   const u=d.ob,uc=v=>Math.max(0,Math.min(9999,v|0));g.ob=u&&typeof u==='object'?{id:String(u.id||'').slice(0,20),g:[uc(u.g&&u.g[0]),uc(u.g&&u.g[1])],p:[uc(u.p&&u.p[0]),uc(u.p&&u.p[1])],o:u.o?1:0}:null;
