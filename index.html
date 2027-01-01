@@ -2612,7 +2612,7 @@ function hud(){const VW=UW,VH=UH,s=stats(),c=CLS[save.cls],narrow=VW<330;
  skTouch();
  if(!touchMode){const L2=sk2(),sx=Math.round(VW/2-((6+L2.length)*26+6)/2),ex=L2.length*26,pre=VH-50;slot(sx,pre,save.cls,clamp(P.atkCd/s.cd,0,1),'LPM');slot(sx+26,pre,'skill',clamp(P.skCd/c.skcd,0,1),'PPM/F');L2.forEach((sk,i)=>skSlot(sx+52+i*26,pre,sk,i,i?'C':'X'));slot(sx+52+ex,pre,'hp',0,'Q',save.pots.hp);{const k=UZ*SC,L=Math.round((sx+76+ex)*k-26),Tp=Math.round(pre*k-58),ib=$('ib');if(ib._p!==L+','+Tp){ib._p=L+','+Tp;ib.style.left=L+'px';ib.style.top=Tp+'px'}}slot(sx+78+ex,pre,'mp',0,'R',save.pots.mp);if(save.scr){slot(sx+110+ex,pre,'meteor',0,'1',save.scr.meteor);slot(sx+136+ex,pre,'home',0,'2',save.scr.home)}}
  txt(narrow?'Poz. '+save.lvl:(save.name?save.name+' · '+c.name:c.name)+' · Poz. '+save.lvl,6,tl,'#e8ebf2');bar(6,tl+12,narrow?60:96,3,save.xp/xpNeed(save.lvl),'#9b6bff','#c9a8ff');
- R(7,tl+20,6,6,'#f5c542');R(8,tl+21,2,2,'#fff6c0');R(7,tl+25,6,1,'#a07a10');txt(xLive()?'Łup '+X.val:''+save.gold,17,tl+19,'#f5c542');
+ R(7,tl+20,6,6,'#f5c542');R(8,tl+21,2,2,'#fff6c0');R(7,tl+25,6,1,'#a07a10');txt(xLive()?'Łup '+X.val+(touchMode?' · '+xClock(XC.len-xNow()):''):''+save.gold,17,tl+19,'#f5c542');
  if(touchMode)touchCounts();
  else if(!xLive())txt(map.name||'Obóz',6,tl+32,'#a3abbd','left',8);
  {let by=tl+(touchMode?41:44);const BN={str:['Siła','#ff8a6a'],spd:['Zwinność','#8ae0a0'],def:['Tarcza','#9ad0ff']};if(blessed){txt('Błogosławieństwo',6,by,'#f0c8ff','left',6);by+=9}for(const b in BUF)if(BUF[b]>0){txt(BN[b][0]+' '+Math.ceil(BUF[b])+'s',6,by,BN[b][1],'left',6);by+=9}}
@@ -2710,8 +2710,8 @@ function xLobbyHTML(){if(xLive())return'';const mates=Object.values(NET.peers).f
  h+=row('Twoja drużyna: '+XTEAM[XT][0],XT?'Gracze z tą samą drużyną nie ranią się nawzajem.':'Walczysz sam przeciw wszystkim.','','Zmień','xteam',false);
  h+=row('Start wyprawy',mates.length?'Idą: ty ('+XTEAM[XT][0]+'), '+mates.map(g=>escH(g.nm)+' ('+XTEAM[g.tm|0][0]+')').join(', ')+'.':'Nikogo poza tobą nie ma, więc będzie to samotny trening z potworami.','','Start','xgo',!P||state==='menu');
  if(X)h+=row('Ostatnia wyprawa','Tabela wyników.','','Pokaż','xres',false);return h+'</div>'}
-function xHud(VW,tl){if(!xLive()||!map||map.kind==='camp')return;const t=xNow(),w=t<XC.open,y=tl+(touchMode?44:32);
- txt(xClock(XC.len-t)+' · '+(w?'wyjścia za '+xClock(XC.open-t):'wyjścia otwarte'),6,y,w?'#a3abbd':'#6fe39a','left',6);
+function xHud(VW,tl){if(!xLive()||!map||map.kind==='camp')return;const t=xNow(),w=t<XC.open,st=w?'wyjścia za '+xClock(XC.open-t):'wyjścia otwarte',col=w?'#a3abbd':'#6fe39a';
+ if(touchMode)txt(st,VW/2,Math.round(UH*.6),col,'center',6);else txt(xClock(XC.len-t)+' · '+st,6,tl+32,col,'left',6);
  if(X.hold>0){const bw=100,by=Math.round(UH*.66);bar((VW-bw)/2,by,bw,6,X.hold/XC.hold,'#2fa860','#8cf0b0');txt('Ewakuacja…',VW/2,by+10,'#8cf0b0','center',6)}}
 function xExitDraw(o,lights){const on=xNow()>=XC.open,r=20;ctx.save();ctx.lineWidth=1.5;ctx.strokeStyle=on?'#6fe39a':'#55605a';ctx.fillStyle=on?'rgba(80,230,140,'+(.18+.08*Math.sin(tm*4))+')':'rgba(90,100,95,.12)';ctx.beginPath();ctx.ellipse(o.x,o.y+2,r,r/1.4,0,0,6.283);ctx.fill();ctx.stroke();ctx.restore();if(on){lights.push({x:o.x,y:o.y-4,r:56,c:[80,230,140]});if(rnd()<.3)parts.push({x:o.x+rnd()*30-15,y:o.y+rnd()*14-7,vx:0,vy:-18-rnd()*14,life:.7,c:'#8cf0b0',s:1,glow:1})}}
 function xBagDraw(o){return{y:o.y,f:()=>{const b=Math.sin(tm*4+o.x);R(o.x-5,o.y-7,10,8,'#6b4a20');R(o.x-4,o.y-6,8,6,'#9a6c2c');R(o.x-2,o.y-10,4,3,'#6b4a20');R(o.x-1,o.y-5+(b>0?0:1),2,2,'#f5c542')}}}
