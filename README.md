@@ -29,6 +29,7 @@ Na telefonie pojawia się joystick i przyciski.
 
 Numer wersji widać w menu i w prawym dolnym rogu ekranu gry (stała `VERSION` w `index.html`).
 
+- **0.93.0** – nowy tryb „Wyprawa po łup” (extraction) dla 1–8 graczy: każdy sam lub drużyny A–D (1 vs 1, 2 vs 2, 3 vs 1, każdy na każdego). Równy bohater, skrzynie ze skarbami, potwory, walka między graczami, worek z łupem po poległym, trzy wyjścia otwierane po 1:30, koniec po 7:00. Wyniesiony łup to złoto dla twojego bohatera; sprzętu nie można stracić. Start: Gra wieloosobowa → pokój → Wyprawa po łup. Pokój mieści teraz 8 graczy.
 - **0.92.0** – mgła wojny: w lochu widać tylko to, co już odkryte (tak jak na minimapie). Reszta jest czarna, z miękką krawędzią, która odsłania się w miarę chodzenia.
 - **0.91.0** – wszystkie okna mieszczą się na ekranie bez przewijania (telefon pionowo i poziomo, komputer): w razie potrzeby układają się w dwie kolumny, robią się ciaśniejsze albo dzielą na zakładki i strony.
 - **0.90.0** – co-op: w tym samym lochu i na tym samym piętrze gracze walczą z tymi samymi potworami i bossami (wspólne życie, +60% za każdego kolejnego gracza). Przedmioty z potworów są wspólne, kto pierwszy, ten bierze, a wyrzucony przedmiot może podnieść znajomy. Złoto i doświadczenie dostaje każdy, ofiary dla bossa liczą się razem, unikaty i skrzynie każdy ma swoje.
