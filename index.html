@@ -343,10 +343,14 @@ load('assets.js',15091843,0,.5).then(function(){return load('assets2.js',1592913
 </script>
 <script id="main" type="text/plain">
 {
-const VERSION='0.98.0',VL='Alpha 0.98.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
+const VERSION='0.99.0',VL='Alpha 0.99.0',CS=2,CE=1.5,CB=1.2,ESC=e=>e.sc*(e.d.boss?CB:CE),T=16,$=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc.getContext('2d');
 let VW=480,VH=270,SC=2;const LQ=.5;const MZ=2,ZL=[1.5,2,3],ZN=['Daleko','Normalnie','Blisko'];let zi=1;try{const v=+localStorage.getItem('lochy_zoom');if(v>=0&&v<3&&localStorage.getItem('lochy_zoom')!==null)zi=v}catch(e){}let Z=ZL[zi];let HW=240,HH=135,UZ=1,UW=480,UH=270;
-function resize(){const w=innerWidth,h=innerHeight,D=Math.max(1,Math.min(2,Math.round(devicePixelRatio||1))),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
+// Safari (WebKit) kopiuje płótna między 2D a WebGL dużo wolniej niż Chrome, więc na Macu domyślnie gramy w „Średniej” i bez pełnej rozdzielczości Retina
+const WK=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg\/|OPR\/|Android/.test(navigator.userAgent),MACWK=WK&&(navigator.maxTouchPoints||0)<2;
+let lowRes=MACWK;try{if(localStorage.getItem('lochy_gfx')==='2')lowRes=false}catch(e){}
+const pxRatio=()=>lowRes?1:Math.max(1,Math.min(2,Math.round(devicePixelRatio||1)));
+function resize(){const w=innerWidth,h=innerHeight,D=pxRatio(),s0=(w<700||h<460)?1:Math.max(1,Math.round(Math.min(w/800,h/480)));SC=1/D;Z=ZL[zi]*s0*D;VW=Math.ceil(w*D);VH=Math.ceil(h*D);cv.width=VW;cv.height=VH;cv.style.width=w+'px';cv.style.height=h+'px';lc.width=Math.ceil(VW*LQ);lc.height=Math.ceil(VH*LQ);HW=VW/Z;HH=VH/Z;UZ=(s0>=2?1:2)*s0*D;UW=VW/UZ;UH=VH/UZ;ctx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 /* ---------- sound: synthesized SFX + generative folk-fantasy music ---------- */
 const SND=(()=>{
@@ -2088,7 +2092,7 @@ function repHTML(){const L=repList(),L0=L,tot=L0.reduce((a,k)=>a+repCost(k),0);
  return`<h3 class="ih">Naprawa sprzętu <span>koszt = połowa ceny</span></h3><div class="rows"><button class="btn alt" style="margin:0 0 10px;width:100%" data-a="repall"${L0.length&&save.gold>=tot?'':' disabled'}>Napraw wszystko (${tot} zł)</button>${rows}</div>`}
 function openSmith(){tut('smith');const c=CLS[save.cls],s=stats(true),wc=Math.round(60*Math.pow(1.55,save.wpn)),ac=Math.round(50*Math.pow(1.55,save.arm)),nd=(c.dmg+(save.lvl-1)*c.dmgL+IB().dmg)*(1+(save.wpn+1)*.18);
  panel('Kowal',`<p class="sub">„Dobra stal nie pyta o cenę.” Masz <b class="g">${save.gold} zł</b>.</p>${nqRow('smith')}${tabsH('smith',smithTab,[['up','Ulepszenia'],['rep','Naprawa ('+repList().length+')'],['sell','Skup ('+save.inv.filter(k=>SMS.includes(IT[k].slot)).length+')']])}${smithTab==='rep'?repHTML():smithTab==='up'?`<div class="rows">${row(c.wpn+' +'+save.wpn,`Obrażenia ${Math.round(s.dmg)} → ${Math.round(nd)}`,'poz. '+save.wpn+'/10',save.wpn>=10?'Maks.':wc+' zł','up:wpn',save.wpn>=10||save.gold<wc)}${row('Pancerz +'+save.arm,`Zdrowie ${s.mhp} → ${s.mhp+16} · redukcja obrażeń ${Math.round(s.def*100)}% → ${Math.round(Math.min(.5,(save.arm+1)*.04)*100)}%`,'poz. '+save.arm+'/10',save.arm>=10?'Maks.':ac+' zł','up:arm',save.arm>=10||save.gold<ac)}</div>`:`<h3 class="ih">Skup broni i zbroi <span>${save.inv.length} / ${invCap()}</span></h3><div class="rows">${sellRows(it=>SMS.includes(it.slot),'Nie masz broni ani zbroi na sprzedaż.','smith')}</div>`}`,openSmith)}
-function openPause(){if(xLive()){xPause();return}panel('Menu',`<p class="sub">Gra jest wstrzymana.</p><div class="rows">${row('Wróć do gry','Zamknij menu i graj dalej.','','Wróć','camp',false)}${row('Zadania dnia',save.dq&&save.dq.all?'Komplet na dziś zrobiony.':'Trzy zadania z nagrodami. Odbierasz je w obozie, u barda przy scenie.',dq().q.filter(q=>q.p>=q.n).length+' / 3','Pokaż','quests',false)}${save.lvl>=10||talUsed()?row('Talenty',talPts()?'Masz talent do wybrania!':'Twoje wybrane talenty.',talPts()?'+'+talPts():'','Otwórz','talents',false):''}${row('Drzewko wyprawy','Umiejętności działające na wyprawie po łup.',xtPts()?'+'+xtPts():'','Otwórz','xtree',false)}${row('Kroniki','Osiągnięcia z nagrodami i bestiariusz pokonanych potworów.',Object.keys(save.ach||{}).length+' / '+ACH.length,'Otwórz','chron',false)}${row('Kopia zapisu','Zapisz postęp do pliku lub wczytaj na innym urządzeniu.','','Otwórz','backup',false)}${row('Gra wieloosobowa',NET.on?'Pokój „'+escH(NET.code)+'”, graczy w pokoju: '+(1+Object.keys(NET.peers).length)+'.':'Co-op do 8 graczy przez internet (wersja alfa). Wyprawy po łup są w portalu w obozie.','','Otwórz','mp',false)}${row('Grafika',GL.ok?'Wysoka: światło WebGL2 z cieniami od ścian, poświata, mgła i cząsteczki. Średnia: bez cieni i poświaty. Prosta: stary tryb Canvas 2D.':'Ta przeglądarka nie obsługuje WebGL2, działa grafika prosta.',GL.ok?GQN[GQ]:'Prosta','Zmień','gfx',!GL.ok)}${row('Wróć do ekranu głównego','Wynik z tej wyprawy zostanie zapisany. Postęp bohatera zapisuje się sam.','','Wyjdź','home',false)}</div>`,null)}
+function openPause(){if(xLive()){xPause();return}panel('Menu',`<p class="sub">Gra jest wstrzymana.</p><div class="rows">${row('Wróć do gry','Zamknij menu i graj dalej.','','Wróć','camp',false)}${row('Zadania dnia',save.dq&&save.dq.all?'Komplet na dziś zrobiony.':'Trzy zadania z nagrodami. Odbierasz je w obozie, u barda przy scenie.',dq().q.filter(q=>q.p>=q.n).length+' / 3','Pokaż','quests',false)}${save.lvl>=10||talUsed()?row('Talenty',talPts()?'Masz talent do wybrania!':'Twoje wybrane talenty.',talPts()?'+'+talPts():'','Otwórz','talents',false):''}${row('Drzewko wyprawy','Umiejętności działające na wyprawie po łup.',xtPts()?'+'+xtPts():'','Otwórz','xtree',false)}${row('Kroniki','Osiągnięcia z nagrodami i bestiariusz pokonanych potworów.',Object.keys(save.ach||{}).length+' / '+ACH.length,'Otwórz','chron',false)}${row('Kopia zapisu','Zapisz postęp do pliku lub wczytaj na innym urządzeniu.','','Otwórz','backup',false)}${row('Gra wieloosobowa',NET.on?'Pokój „'+escH(NET.code)+'”, graczy w pokoju: '+(1+Object.keys(NET.peers).length)+'.':'Co-op do 8 graczy przez internet (wersja alfa). Wyprawy po łup są w portalu w obozie.','','Otwórz','mp',false)}${row('Grafika',GL.ok?'Wysoka: światło WebGL2 z cieniami od ścian, poświata, mgła i cząsteczki. Średnia: bez cieni i poświaty. Prosta: stary tryb Canvas 2D.'+(MACWK?' W Safari „Wysoka” włącza też pełną rozdzielczość Retina i może przycinać.':'')+' Teraz: ok. '+Math.round(fpsAvg)+' kl./s.':'Ta przeglądarka nie obsługuje WebGL2, działa grafika prosta.',GL.ok?GQN[GQ]:'Prosta','Zmień','gfx',!GL.ok)}${row('Wróć do ekranu głównego','Wynik z tej wyprawy zostanie zapisany. Postęp bohatera zapisuje się sam.','','Wyjdź','home',false)}</div>`,null)}
 function openGuild(){const s=stats(),c=CLS[save.cls];
  panel('Mistrz Gildii',`<p class="sub">${c.name}, poziom ${save.lvl}. Zdrowie ${s.mhp}, mana ${s.mmp}, obrażenia ${Math.round(s.dmg)}. Umiejętność: ${c.sk} (${c.skc} many).</p>${nqRow('guild')}<p class="sub">${sk2().map((q,i)=>(save.lvl>=q.lv?'':'Od poziomu '+q.lv+': ')+'<b>'+q.n+'</b> ('+(i?'C':'X')+', '+q.mp+' many). '+q.d).join('<br>')}</p><div class="rows">${Object.keys(CLS).map(k=>row(CLS[k].name,CLS[k].desc,k===save.cls?'Twoja klasa':'','Wybierz','cls:'+k,k===save.cls)).join('')}</div><p class="keys">Zmiana klasy zachowuje poziom, złoto i ulepszenia. Skrzynia przy ognisku jest wspólna dla wszystkich klas. Postęp zapisuje się w tej przeglądarce.</p><button class="btn alt" data-a="reset">${resetArmed?'Na pewno? Kliknij ponownie':'Nowa gra'}</button>`,openGuild)}
 const FAIRY={str:{n:'Eliksir siły',d:'+35% obrażeń przez 2 minuty.',c:45},spd:{n:'Eliksir zwinności',d:'+25% szybkości ruchu i ataku przez 2 minuty.',c:45},def:{n:'Tarcza światła',d:'−30% otrzymanych obrażeń przez 2 minuty.',c:55}};
@@ -2131,6 +2135,7 @@ $('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');i
  else if(k==='xteam'){XT=(XT+1)%XTEAM.length;sfx('ui');openXPortal();return}
  else if(k==='xrisk'){XR=XR?0:1;sfx('ui');openXPortal();return}
  else if(k==='xgo'){xEnter();return}
+ else if(k==='xgopub'){netLeave();xEnter();return}
  else if(k==='xcancel'){xCancel();closePanel();return}
  else if(k==='xres'){xResults();return}
  else if(k==='xquit'){xForfeit();X.back=1;return}
@@ -2205,7 +2210,7 @@ let mpAfter=false;
 function titleAct(k){sfx('ui');if(k==='mp'){mpAfter=true;$('tmenu').hidden=true;showMenu()}else if(k==='play'){mpAfter=false;$('tmenu').hidden=true;showMenu()}else if(k==='opt')titleStage('opt');else if(k==='cred')titleStage('cred');else if(k==='hs'){renderHS();titleStage('hs')}else if(k==='back')titleStage('menu')}
 function showTitle(st){xForfeit();SND.init();$('title').hidden=false;$('zb').hidden=true;$('sb').hidden=true;$('ib').hidden=true;$('menu').hidden=true;state='menu';if(!TS.on){TS.on=true;TS.t0=performance.now()}titleStage(st||'press')}
 function hideTitle(){$('title').hidden=true;TS.on=false}
-function titleDraw(now){const cv2=$('tcv'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
+function titleDraw(now){const cv2=$('tcv'),dpr=lowRes?1:Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
  if(cv2.width!==Math.round(W*dpr)||cv2.height!==Math.round(H*dpr)){cv2.width=Math.round(W*dpr);cv2.height=Math.round(H*dpr)}
  const g=cv2.getContext('2d'),T=(now-TS.t0)/1000,I=TS.im;SND.music('dungeon');
  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#05060a';g.fillRect(0,0,cv2.width,cv2.height);
@@ -2382,7 +2387,7 @@ function propDraw(o){
 function splash(q){if(q.sp)return;q.sp=1;sfx('boom');atkFx('fe'+(q.wt|0),q.x,q.y,.34);for(const e of enemies)if(!e.dead&&!(q.hs&&q.hs.has(e))&&Math.hypot(e.x-q.x,e.y-q.y)<q.splash+e.r&&seeE(q.x,q.y,e))hurt(e,q.dmg*.5,null);hitProps(q.x,q.y,q.splash)}
 
 /* ---------- grafika WebGL2: światło z cieniami (0.56), bloom + mgła + winieta (0.57), cząsteczki GPU (0.58) · zapas: stary Canvas 2D ---------- */
-let GQ=2;try{const v=localStorage.getItem('lochy_gfx');if(v!==null&&+v>=0&&+v<=2)GQ=+v}catch(e){}
+let GQ=MACWK?1:2;try{const v=localStorage.getItem('lochy_gfx');if(v!==null&&+v>=0&&+v<=2)GQ=+v}catch(e){}
 const GQN=['Prosta','Średnia','Wysoka'];
 const GL=(()=>{
  const cv=document.createElement('canvas');let g=null,ok=false,pP,pD,vaE,vaP,pbuf,PN=6144,PD=new Float32Array(6144*12),ph=0,dLo=1e9,dHi=-1,pT=0,SV=0,SVW=0,SVH=0,pL,pB,pBr,pBl,pC,b1,b2,tS=null,SW=0,SH=0,BW=0,BH=0,fb,tM,tA,tO,buf,LW=0,LH=0,CW=0,CH=0,occM=null,occF=0,ambS='',amb=[.26,.26,.3];
@@ -2495,9 +2500,11 @@ precision mediump float;in vec2 v;uniform sampler2D uT;out vec4 o;void main(){o=
   ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.drawImage(cv,0,0,VW,VH,0,0,VW,VH);ctx.globalCompositeOperation='source-over'}
  // Po efektach czarów: bloom (świecenie jasnych miejsc) + mgła lochu, doklejane trybem lighter.
  let fogC=[.5,.55,.65],fogK='';
+ let bsC=null;
+ function bloomSrc(src){if(!WK)return src;if(!bsC)bsC=document.createElement('canvas');const w=BW*2,h=BH*2;if(bsC.width!==w||bsC.height!==h){bsC.width=w;bsC.height=h}bsC.getContext('2d').drawImage(src,0,0,w,h);return bsC}
  function post(ctx,src,ox,oy,Z,VW,VH,m,TH,t){if(!ok||GQ<1||!LW)return;try{
   pT=t;const bloom=GQ>=2,fog=m&&m.kind!=='camp'?.11:0;if(bloom||fog){
-  if(bloom){g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tS);
+  if(bloom){src=bloomSrc(src);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tS);
    if(SW!==src.width||SH!==src.height){SW=src.width;SH=src.height;g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,src)}else g.texSubImage2D(g.TEXTURE_2D,0,0,0,g.RGBA,g.UNSIGNED_BYTE,src);
    g.bindFramebuffer(g.FRAMEBUFFER,b1.f);g.viewport(0,0,BW,BH);g.useProgram(pBr);g.uniform1i(pBr.u.uT,0);g.uniform2f(pBr.u.uPx,1/SW,1/SH);g.uniform1f(pBr.u.uTh,m&&m.kind==='camp'?.8:.66);g.drawArrays(g.TRIANGLES,0,3);
    g.useProgram(pBl);g.uniform1i(pBl.u.uT,0);
@@ -2512,7 +2519,8 @@ precision mediump float;in vec2 v;uniform sampler2D uT;out vec4 o;void main(){o=
   parts(ctx,ox,oy,Z,VW,VH,m,t)}catch(e){console.warn('WebGL2 post-process: błąd, wyłączam',e);ok=false}}
  return{light,post,emit,on,get ok(){return ok},set t(v){pT=v},cv};
 })();
-function setGfx(v){GQ=v;try{localStorage.setItem('lochy_gfx',v)}catch(e){}}
+function gfxRes(){const l=MACWK&&GQ<2;if(l!==lowRes){lowRes=l;resize()}}
+function setGfx(v){GQ=v;try{localStorage.setItem('lochy_gfx',v)}catch(e){}gfxRes()}
 const HXC={};function hexRGB(c){let v=HXC[c];if(v)return v;let r=1,g=1,b=1;const m=/^#([0-9a-f]{6})$/i.exec(c);if(m){const n=parseInt(m[1],16);r=(n>>16)/255;g=(n>>8&255)/255;b=(n&255)/255}else{const q=/(\d+),\s*(\d+),\s*(\d+)/.exec(c);if(q){r=q[1]/255;g=q[2]/255;b=q[3]/255}}return HXC[c]=[r,g,b]}
 function sparks(x,y,c,n,sp,life=.7,grav=50){if(!GL.on())return;GL.t=tm;const[r,g,b]=Array.isArray(c)?c:hexRGB(c);for(let i=0;i<n;i++){const a=rnd()*6.283,s=sp*(.3+rnd()*.9);GL.emit(x,y,Math.cos(a)*s,Math.sin(a)*s*.8-sp*.25,life*(.5+rnd()*.8),r*1.1,g*1.1,b*1.1,rnd()<.25?1.5:1,grav,2.5)}}
 let gpT=0;
@@ -2544,7 +2552,8 @@ function silh(c){let o=SIL.get(c);if(o)return o;const M=7,k=Math.min(1,84/Math.m
   const box=(src,r)=>{const o=new Float32Array(W*H),n=2*r+1;for(let y=0;y<H;y++){let v=0;for(let x=-r;x<W;x++){if(x+r<W)v+=src[y*W+x+r];if(x-r-1>=0)v-=src[y*W+x-r-1];if(x>=0)t[y*W+x]=v/n}}for(let x=0;x<W;x++){let v=0;for(let y=-r;y<H;y++){if(y+r<H)v+=t[(y+r)*W+x];if(y-r-1>=0)v-=t[(y-r-1)*W+x];if(y>=0)o[y*W+x]=v/n}}return o};
   const n1=box(box(a,1),1),n3=box(box(a,2),3);
   for(let y=0;y<H;y++){const u=clamp((B-y)/Math.max(1,B-M),0,1),f=1-u*.55;for(let x=0;x<W;x++){const i=y*W+x;d[i*4]=d[i*4+1]=d[i*4+2]=0;d[i*4+3]=(n1[i]*(1-u)+n3[i]*u)*f}}g.putImageData(I,0,0)}catch(e){}
- o={s,k,B,W};SIL.set(c,o);return o}
+ const a=document.createElement('canvas');a.width=W;a.height=H;a.getContext('2d').drawImage(s,0,0);
+ o={s:a,k,B,W};SIL.set(c,o);return o}
 // q – skala docelowa, ox/oy – lewy górny róg w jednostkach świata, v – [kierunek x, kierunek y] na jednostkę wysokości
 function castSh(g,q,ox,oy,c,x,y,flip,sc,v,w,lift=0,full=true){const f=footBox(c),k=(c.hr?1/(MZ*c.hr):1)*sc,by=y-f.pad*k,fl=flip?-1:1;
  if(full){const o=silh(c),kk=k/o.k;g.setTransform(q*kk*fl,0,-q*kk*v[0],-q*kk*v[1],(x+lift*v[0]-ox)*q,(by+lift*v[1]-oy)*q);g.globalAlpha=.88;g.drawImage(o.s,-o.W/2,-o.B)}
@@ -2596,7 +2605,7 @@ function render0(){
  if(map.kind!=='camp'&&state!=='menu'){cam.x=q2(fx0-HW/2);cam.y=q2(fy0-HH/2)}else{cam.x=q2(mw<HW?(mw-HW)/2:clamp(fx0-HW/2,0,mw-HW));cam.y=q2(mh<HH?(mh-HH)/2:clamp(fy0-HH/2,0,mh-HH));}
  const ox=cam.x+(shake?Math.round((rnd()-.5)*shake):0),oy=cam.y+(shake?Math.round((rnd()-.5)*shake):0);
  const W2=(x,y)=>ctx.setTransform(Z,0,0,Z,-ox*Z,-oy*Z);
- W2();ctx.drawImage(map.cv,0,0,mw,mh);
+ W2();{const k=map.cv.width/mw,x0=Math.max(0,Math.floor(ox)-2),y0=Math.max(0,Math.floor(oy)-2),x1=Math.min(mw,Math.ceil(ox+HW)+2),y1=Math.min(mh,Math.ceil(oy+HH)+2);if(x1>x0&&y1>y0)ctx.drawImage(map.cv,x0*k,y0*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0)}
  const TH=th(map.theme==='camp'?'spider':map.theme),lights=[];LGT=lights;
  for(const o of objs){
   if(o.k==='spikes'&&spikeUp(o))drawSpr(A1('spikesup'),o.x+8,o.y+13);
@@ -2904,7 +2913,9 @@ function openXPortal(){if(xLive())return;let h='<div class="rows">';
   h+=row('Stawka: '+(XR?'Z utratą sprzętu':'Bez utraty'),'Trafiasz tylko na graczy z tą samą stawką.','','Zmień','xrisk',false);
   h+=row('Drużyna: '+XTEAM[XT][0],XT?'Gracze z tą samą drużyną nie ranią się nawzajem i startujesz obok nich. Umów ją ze znajomymi.':'Walczysz sam przeciw wszystkim.','','Zmień','xteam',false);
   h+=row('Drzewko wyprawy','Umiejętności działające tylko na wyprawie.',xtPts()?'+'+xtPts()+' pkt':'','Otwórz','xtree',false);
-  h+=row('Wejdź w portal',room?'Jesteś w pokoju „'+escH(NET.title||NET.code)+'”, więc mapa będzie tylko dla graczy z tego pokoju.':'Dołączysz do mapy, na której już ktoś jest. Jeśli takiej nie ma, powstanie nowa.','','Wejdź','xgo',false);
+  const empty=room&&!Object.keys(NET.peers).length;
+  h+=row('Wejdź w portal',room?'Jesteś w pokoju „'+escH(NET.title||NET.code)+'”, więc mapa będzie tylko dla graczy z tego pokoju.'+(empty?' Na razie nikogo w nim nie ma.':''):'Dołączysz do mapy, na której już ktoś jest. Jeśli takiej nie ma, powstanie nowa.','','Wejdź','xgo',false);
+  if(empty)h+=row('Szukaj graczy','Wyjdź z pustego pokoju i dołącz do otwartej mapy z innymi graczami (albo załóż publiczną).','','Szukaj','xgopub',false);
   if(X)h+=row('Ostatnia wyprawa','Tabela wyników.','','Pokaż','xres',false)}
  panel('Portal wyprawy',h+'</div>',openXPortal)}
 function xHud(VW,tl){if(!xLive()||!map||map.kind==='camp')return;const t=xNow(),w=t<XC.open,st=w?'wyjścia za '+xClock(XC.open-t):'wyjścia otwarte',col=w?'#a3abbd':'#6fe39a';
@@ -3120,8 +3131,8 @@ $('chatf').onsubmit=e=>{e.preventDefault();const i=$('chati'),m=i.value.replace(
 $('chati').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')chatToggle(false)});
 addEventListener('keydown',e=>{if(e.key==='Enter'&&NET.on&&state==='play'&&$('chat').hidden&&!(e.target&&e.target.tagName==='INPUT')&&$('panel').hidden){e.preventDefault();chatToggle(true)}});
 
-let gfxSlow=0;
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(GQ>0&&GL.ok&&!TS.on&&state==='play'&&!paused&&!document.hidden){gfxSlow=dt>.036?gfxSlow+dt:Math.max(0,gfxSlow-dt*.5);if(gfxSlow>6){gfxSlow=0;GQ--;if(P)ftext(P.x,P.y-34,'Grafika: '+GQN[GQ]+' (płynniej)','#a3abbd')}}try{if(TS.on)titleDraw(now);else{update(dt);render()}}catch(err){console.error(err)}requestAnimationFrame(frame)}
+let gfxSlow=0,fpsAvg=60;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);if(now>last&&now-last<500&&!paused)fpsAvg+=(1000/(now-last)-fpsAvg)*.05;last=now;if(GQ>0&&GL.ok&&!TS.on&&state==='play'&&!paused&&!document.hidden){gfxSlow=dt>.036?gfxSlow+dt:Math.max(0,gfxSlow-dt*.5);if(gfxSlow>6){gfxSlow=0;GQ--;gfxRes();if(P)ftext(P.x,P.y-34,'Grafika: '+GQN[GQ]+' (płynniej)','#a3abbd')}}try{if(TS.on)titleDraw(now);else{update(dt);render()}}catch(err){console.error(err)}requestAnimationFrame(frame)}
 function start(data){save=(data&&data.save)||load();rebuildInst();campMap=genCamp();P=null;map=campMap;campMap.cv=renderMap(campMap);objs=campMap.objs;titleInit();showTitle('press');requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot?.(()=>({save}));
 if(/github\.io$/.test(location.hostname))setTimeout(()=>{fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/const VERSION='([^']+)'/.exec(t);if(m&&m[1]!==VERSION){let k='';try{k=sessionStorage.getItem('lochy_rl')}catch(e){}if(k!==m[1]){try{sessionStorage.setItem('lochy_rl',m[1])}catch(e){}if(!NET.on&&(!P||state==='menu'))location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);else showBanner('Nowa wersja '+m[1],'Odśwież stronę, żeby grać na najnowszej.','#ffd257')}}}).catch(()=>{})},1500);
